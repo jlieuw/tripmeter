@@ -8,7 +8,7 @@ fun feed(odo: RawOdometer, track: List<Pair<Fix, Long>>): List<RawStep> =
     track.map { (f, t) -> odo.add(f, t) }
 
 /** Chord from the current anchor to the last accepted point, scaled by the factor. */
-fun lastChord(odo: RawOdometer, track: List<Pair<Fix, Long>> = Tracks.straightLine()): Double {
+fun lastChord(odo: RawOdometer, track: List<Pair<Fix, Long>>): Double {
     val last = track.last().first
     return Geo.distance(odo.anchor!!, GeoPoint(last.lat, last.lon)) * odo.factor
 }

@@ -19,6 +19,28 @@ object Tracks {
     fun straightLine(): List<Pair<Fix, Long>> =
         (0..50).map { i -> Fix(northM(20.0 * i), LON0, 20.0, 5.0) to i * 1000L }
 
+    /** Straight drive where every 5th fix has no accuracy and every 7th (otherwise) has 60 m (gated out). */
+    fun mixedAccuracy(): List<Pair<Fix, Long>> =
+        (0..50).map { i ->
+            val acc: Double? = when {
+                i % 5 == 0 -> null
+                i % 7 == 0 -> 60.0
+                else -> 5.0
+            }
+            Fix(northM(20.0 * i), LON0, if (acc == null) null else 20.0, acc) to i * 1000L
+        }
+
+    /** 6000 jittery fixes, accuracy 49 m: never commits, trail exceeds 5000 points (decimation). */
+    fun noisyLong(): List<Pair<Fix, Long>> {
+        val rnd = Random(7)
+        return (0 until 6000).map { i ->
+            val n = (rnd.nextDouble() * 2 - 1) * 15.0
+            val e = (rnd.nextDouble() * 2 - 1) * 15.0
+            val (lat, lon) = offset(n, e)
+            Fix(lat, lon, 0.0, 49.0) to i * 1000L
+        }
+    }
+
     fun withGap(): List<Pair<Fix, Long>> =
         straightLine().filter { (_, t) -> t <= 10_000L || t >= 40_000L }
 
