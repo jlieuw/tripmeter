@@ -13,6 +13,8 @@ data class LiaisonState(
     val lastTcEpochSecond: Long? = null,
     val lastTcNano: Int = 0,
     val allowedSeconds: Long? = null,
+    /** Ideal distance of the liaison section in metres, as given by the organiser. */
+    val idealDistanceM: Double? = null,
 )
 
 object Liaison {
@@ -34,4 +36,14 @@ object Liaison {
 
     fun secondsToTc(next: LocalDateTime, rallyNow: LocalDateTime): Long =
         ceil(Duration.between(rallyNow, next).toMillis() / 1000.0).toLong()
+
+    /**
+     * Average speed (m/s) required from now on to cover the rest of [idealDistanceM] in [secondsLeft];
+     * null when there is no ideal distance or time left, or the ideal distance is already covered.
+     */
+    fun requiredSpeedMps(idealDistanceM: Double?, travelledM: Double, secondsLeft: Long?): Double? {
+        if (idealDistanceM == null || secondsLeft == null || secondsLeft <= 0) return null
+        val remaining = idealDistanceM - travelledM
+        return if (remaining <= 0) null else remaining / secondsLeft
+    }
 }

@@ -4,6 +4,8 @@ import java.time.Duration
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneOffset
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -19,4 +21,27 @@ class ClockLiaisonTest {
     @Test fun seconds_to_tc_ceil_and_negative() { val n = LocalDateTime.of(2026, 5, 1, 15, 17); assertEquals(1L, Liaison.secondsToTc(n, n.minusNanos(400_000_000))); assertEquals(-5L, Liaison.secondsToTc(n, n.plusSeconds(5))) }
     @Test fun hold_repeat_schedule() { assertEquals(listOf(0, 4, 8, 12, 14, 16), (0..16).filter(HoldRepeat::firesOnTick)); assertTrue((31..40).all(HoldRepeat::firesOnTick)) }
     @Test fun next_second_alignment() = assertEquals(260L, RallyClock.msUntilNextSecond(1_000_750))
+
+    @Test fun required_speed_at_start() = assertEquals(40.0 / 3.6, Liaison.requiredSpeedMps(30_000.0, 0.0, 45 * 60L)!!, 1e-9)
+    @Test fun required_speed_rises_when_behind() {
+        // 10 km done with 15 min left of 45: 20 km / 900 s = 80 km/h (behind schedule)
+        assertEquals(80.0 / 3.6, Liaison.requiredSpeedMps(30_000.0, 10_000.0, 15 * 60L)!!, 1e-9)
+    }
+    @Test fun required_speed_dash_cases() {
+        assertNull(Liaison.requiredSpeedMps(null, 0.0, 600))
+        assertNull(Liaison.requiredSpeedMps(30_000.0, 0.0, null))
+        assertNull(Liaison.requiredSpeedMps(30_000.0, 0.0, 0))
+        assertNull(Liaison.requiredSpeedMps(30_000.0, 0.0, -5))
+        assertNull(Liaison.requiredSpeedMps(30_000.0, 30_000.0, 600))
+        assertNull(Liaison.requiredSpeedMps(30_000.0, 30_500.0, 600))
+    }
+    @Test fun required_speed_one_second_left() = assertEquals(1000.0, Liaison.requiredSpeedMps(30_000.0, 29_000.0, 1)!!, 1e-9)
+    @Test fun old_json_without_ideal_distance_loads() {
+        val s = Json { ignoreUnknownKeys = true }.decodeFromString<LiaisonState>("""{"lastTcEpochSecond":100,"lastTcNano":5,"allowedSeconds":600}""")
+        assertEquals(LiaisonState(100L, 5, 600L, null), s)
+    }
+    @Test fun ideal_distance_round_trips() {
+        val s = LiaisonState(100L, 0, 600L, 12_500.0)
+        assertEquals(s, Json.decodeFromString<LiaisonState>(Json.encodeToString(s)))
+    }
 }
