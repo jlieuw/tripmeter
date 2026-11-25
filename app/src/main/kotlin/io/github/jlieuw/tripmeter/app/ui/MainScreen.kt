@@ -251,6 +251,8 @@ private fun ModeContent(
         Mode.LIAISON -> {
             val last = Liaison.lastTc(settings.liaison)
             val next = Liaison.nextTc(settings.liaison)
+            val t2 = trips.getValue(TripId.TRIP2).distanceAt(reading)
+            val sch = Liaison.schedule(settings.liaison, t2, rallyNow)
             val ui = LiaisonUi(
                 lastTc = last?.let { Format.tcTime(it.toLocalTime()) } ?: NOT_SET,
                 allowed = settings.liaison.allowedSeconds?.let { Format.allowedTime(Duration.ofSeconds(it)) } ?: NOT_SET,
@@ -259,9 +261,14 @@ private fun ModeContent(
                 countdownSet = next != null,
                 recommended = Liaison.requiredSpeedMps(
                     settings.liaison.idealDistanceM,
-                    trips.getValue(TripId.TRIP2).distanceAt(reading),
+                    t2,
                     next?.let { Liaison.secondsToTc(it, rallyNow) },
                 )?.let { Format.speed(it, settings.speedUnit, settings.extraSpeedDecimal) } ?: "–",
+                idealDistance = settings.liaison.idealDistanceM?.let { Format.trip(it, settings.effectiveTrip2Unit) } ?: "–",
+                idealDistanceUnit = settings.liaison.idealDistanceM?.let { settings.effectiveTrip2Unit.label },
+                schedule = sch?.let { Format.scheduleStatus(it.penaltyMinutes) } ?: "–",
+                scheduleDetail = sch?.let { Format.scheduleDeviation(it.deviationSeconds) } ?: "",
+                scheduleOff = (sch?.penaltyMinutes ?: 0L) != 0L,
             )
             LiaisonMode(ui, trip1, trip2, avg, speed, speedUnit, onOpenTimeControls)
         }

@@ -2,7 +2,7 @@
 
 Install the debug build (`adb install -r app\build\outputs\apk\debug\app-debug.apk`), walk every item on the
 phone and fill in the Result column (pass / fail + a short note). Items 1–12 come from the original plan;
-items 13–20 were added after the final branch review; items 21–25 cover changes made after the first
+items 13–20 were added after the final branch review; items 21–26 cover changes made after the first
 device test.
 
 | Device | Android version | Build (commit) | Date | Tester |
@@ -33,6 +33,7 @@ device test.
 | 23 | Standing-still filter, stop-and-go: drive, stop for 1–2 min, drive on; the trip neither jumps nor loses distance compared with a known distance. | [ ] | |
 | 24 | Standing-still filter off: the setting switches back to the baseline behaviour (parked drift reappears in poor GPS). | [ ] | |
 | 25 | Liaison recommended average ("Rec. avg"): set Last TC = now, Allowed 45 m, Ideal distance 30 (km) with Trip 2 at 0 → about 40 km/h, rising slowly while parked (time runs, distance doesn't); driving faster than needed lowers it; Clear removes it ('–'). The three bottom panels (Average, Rec. avg, Speed) show their labels and units on one line in portrait and landscape. | [ ] | |
+| 26 | Schedule (secret TCs): with Last TC = now, Allowed 45 m, Ideal 30 km, parked with Trip 2 = 0: shows ON TIME ("on schedule" counting into "late"), then "1 MIN LATE" once the rally clock reaches the next minute; driving faster than 40 km/h turns it EARLY; the Ideal dist panel shows 30.00 km and opens Time Controls when tapped. | [ ] | |
 
 ## Passed (first run)
 

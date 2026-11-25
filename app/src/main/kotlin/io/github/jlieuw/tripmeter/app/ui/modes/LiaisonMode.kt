@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import io.github.jlieuw.tripmeter.app.ui.components.LabeledValuePanel
+import io.github.jlieuw.tripmeter.app.ui.components.SchedulePanel
 import io.github.jlieuw.tripmeter.app.ui.components.SpeedPanel
 
 /** Display values of the liaison rows A and B, plus the recommended average for row D. */
@@ -18,6 +19,13 @@ data class LiaisonUi(
     val countdownSet: Boolean,
     /** Average speed required from now on to cover the remaining ideal distance by Next TC, or "–". */
     val recommended: String,
+    /** Ideal distance in Trip 2's unit, or "–". */
+    val idealDistance: String,
+    val idealDistanceUnit: String?,
+    /** Secret-TC status ("ON TIME" / "1 MIN EARLY" / "–"), exact deviation, and whether a point would be lost. */
+    val schedule: String,
+    val scheduleDetail: String,
+    val scheduleOff: Boolean,
 )
 
 @Composable
@@ -38,11 +46,18 @@ fun LiaisonMode(
                 LabeledValuePanel("Allowed", liaison.allowed, null, onOpenTimeControls, Modifier.weight(1f).fillMaxSize())
                 LabeledValuePanel("Next TC", liaison.nextTc, null, onOpenTimeControls, Modifier.weight(1f).fillMaxSize())
             }
-            LabeledValuePanel(
-                "Time to TC", liaison.countdown, null,
-                if (liaison.countdownSet) null else onOpenTimeControls,
-                Modifier.weight(1f).fillMaxSize(),
-            )
+            Row(Modifier.weight(1f).fillMaxSize()) {
+                LabeledValuePanel(
+                    "Time to TC", liaison.countdown, null,
+                    if (liaison.countdownSet) null else onOpenTimeControls,
+                    Modifier.weight(1f).fillMaxSize(),
+                )
+                LabeledValuePanel(
+                    "Ideal dist", liaison.idealDistance, liaison.idealDistanceUnit, onOpenTimeControls,
+                    Modifier.weight(1f).fillMaxSize(),
+                )
+                SchedulePanel(liaison.schedule, liaison.scheduleDetail, liaison.scheduleOff, Modifier.weight(1f).fillMaxSize())
+            }
         }
     }
     val rowsCD: @Composable (Modifier) -> Unit = { m ->

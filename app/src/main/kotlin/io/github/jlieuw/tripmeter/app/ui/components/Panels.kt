@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -84,6 +85,23 @@ fun LabeledValuePanel(
                 }
             }
             AutoSizeNumber(value, Modifier.weight(1f).fillMaxWidth())
+        }
+    }
+}
+
+/** Secret-TC schedule: large status ("ON TIME" / "1 MIN LATE"), small exact deviation underneath. */
+@Composable
+fun SchedulePanel(status: String, detail: String, highlight: Boolean, modifier: Modifier = Modifier) {
+    PanelFrame(modifier, onClick = null) {
+        Column(Modifier.fillMaxWidth()) {
+            Text("Schedule", color = LabelColor, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            AutoSizeNumber(status, Modifier.weight(1f).fillMaxWidth(), color = if (highlight) AccentColor else Color.White)
+            if (detail.isNotEmpty()) {
+                Text(
+                    detail, color = LabelColor, fontSize = 14.sp, maxLines = 1, textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         }
     }
 }

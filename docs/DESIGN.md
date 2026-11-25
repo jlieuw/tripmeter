@@ -9,7 +9,7 @@ Phone GPS only, English UI, dark theme, large tabular numbers readable at a glan
 
 - **Tripmeter:** Trip 1 and Trip 2 (stacked when tall, side by side when wide) above current speed (5:3).
 - **Average speed:** as Tripmeter, with the bottom row [Average speed (Trip 2) | Speed].
-- **Liaison:** [Last TC | Allowed time | Next TC], "Time to TC" countdown, [Trip 1 | Trip 2],
+- **Liaison:** [Last TC | Allowed time | Next TC], [Time to TC | Ideal dist | Schedule], [Trip 1 | Trip 2],
   [Average (Trip 2) | Rec. avg | Speed]. Portrait: time controls above trips (3:4); landscape: side by side.
 
 The app bar shows the rally clock (tap to set). The drawer switches modes, opens Settings, and
@@ -84,6 +84,12 @@ recovered. Display: 2 decimals, truncated; km or mi (per-trip override possible)
   Next TC, i.e. the average needed from now on to arrive on time; it rises when behind and drops
   when ahead. Shows "–" without an ideal distance or Next TC, when time is up, or once Trip 2 has
   covered the ideal distance.
+- **Schedule (secret time controls):** with an even pace over the section, the ideal time at the
+  current position = Last TC + Trip 2 × (allowed time ÷ ideal distance). A secret control scores
+  per clock minute (only the minute counts), so the large line shows the clock-minute difference
+  between rally time now and that ideal time ("ON TIME", "1 MIN EARLY", "2 MIN LATE"; early/late
+  in the accent colour) and the small line the exact deviation ("0:38 early"). "–" without Last TC,
+  allowed time or ideal distance. A wrong Trip 2 (e.g. after a wrong turn) shifts it equally.
 
 ## Calibration
 

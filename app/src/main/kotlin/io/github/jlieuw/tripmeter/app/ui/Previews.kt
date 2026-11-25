@@ -11,7 +11,9 @@ import io.github.jlieuw.tripmeter.app.ui.theme.TripmeterTheme
 
 private val t1 = TripUi("Trip 1", "12.34", "km", hint = "Long press to reset")
 private val t2 = TripUi("Trip 2", "105.07", "km", paused = true, reversed = true)
-private val liaison = LiaisonUi("10:15", "1h 5m 30s", "11:20:30", "12:34", countdownSet = true, recommended = "62.5")
+private val liaison = LiaisonUi("10:15", "1h 5m 30s", "11:20:30", "12:34", countdownSet = true, recommended = "62.5",
+    idealDistance = "30.00", idealDistanceUnit = "km", schedule = "ON TIME", scheduleDetail = "0:38 early", scheduleOff = false,
+)
 
 private const val PORTRAIT = "spec:width=411dp,height=891dp"
 private const val LANDSCAPE = "spec:width=891dp,height=411dp"
