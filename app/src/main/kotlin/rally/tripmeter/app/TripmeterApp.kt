@@ -7,6 +7,12 @@ import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.runBlocking
+import rally.tripmeter.app.data.Settings
 import rally.tripmeter.app.data.SettingsRepository
 import rally.tripmeter.app.data.StateStore
 
@@ -24,9 +30,19 @@ class TripmeterApp : Application() {
     lateinit var repo: TripmeterRepository
         private set
 
+    /**
+     * Latest settings, shared by all screens. Seeded with the stored value before any UI exists, so
+     * screens (also after recreation) never flash the defaults.
+     */
+    lateinit var settingsState: StateFlow<Settings>
+        private set
+
     override fun onCreate() {
         super.onCreate()
         settings = SettingsRepository(this)
+        // Small preferences file; read once up front (like the trip state below) to avoid a defaults flash.
+        val initial = runBlocking { settings.settings.first() }
+        settingsState = settings.settings.stateIn(appScope, SharingStarted.Eagerly, initial)
         repo = TripmeterRepository(this, settings, StateStore(File(filesDir, "trips.json")), appScope)
     }
 }

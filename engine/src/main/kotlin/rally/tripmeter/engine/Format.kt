@@ -72,12 +72,16 @@ object Format {
 /** Converts a distance typed in [u] (e.g. trip-input value in km or mi) to meters. */
 fun tripInputToMeters(value: Double, u: DistanceUnit): Double = value * 1000 * u.factor
 
+/** Smallest average speed (in the chosen speed unit) accepted for deriving an elapsed time. */
+const val MIN_AVERAGE_SPEED = 0.1
+
 /**
- * Time in milliseconds to cover [distanceM] at average speed [avg] (in [u]).
- * Returns 0 when [avg] is not positive.
+ * Time in milliseconds to cover [distanceM] at average speed [avg] (in [u]). The distance's sign is
+ * ignored (a reversed trip may be negative; time is never negative). Returns 0 when [avg] is below
+ * [MIN_AVERAGE_SPEED] (which would give an absurdly long time).
  */
 fun elapsedFromAverage(distanceM: Double, avg: Double, u: SpeedUnit): Long? {
-    if (avg <= 0) return 0L
+    if (avg < MIN_AVERAGE_SPEED) return 0L
     val mps = avg * u.factor / 3.6
-    return (distanceM / mps * 1000).roundToLong()
+    return (abs(distanceM) / mps * 1000).roundToLong()
 }

@@ -11,7 +11,7 @@
     <application
         android:name=".TripmeterApp"
         android:label="Rally Tripmeter"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        android:theme="@style/Theme.Tripmeter">
         <activity
             android:name=".MainActivity"
             android:exported="true">

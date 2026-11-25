@@ -41,12 +41,14 @@ fun TripPanel(
     reversed: Boolean,
     hint: String?,
     modifier: Modifier = Modifier,
+    stopped: Boolean = false,
 ) {
     PanelFrame(modifier, onClick = null) {
         Column(Modifier.fillMaxWidth()) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(label, color = LabelColor, fontSize = 16.sp)
+                    if (stopped) Text("STOPPED", color = AccentColor, fontSize = 14.sp)
                     if (paused) Text("PAUSED", color = AccentColor, fontSize = 14.sp)
                     if (reversed) Text("REVERSED", color = AccentColor, fontSize = 14.sp)
                 }

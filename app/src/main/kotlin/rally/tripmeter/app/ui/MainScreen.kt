@@ -68,7 +68,7 @@ fun MainScreen(
     bottomBar: @Composable () -> Unit = {},
 ) {
     val app = LocalContext.current.applicationContext as TripmeterApp
-    val settings by app.settings.settings.collectAsState(initial = Settings())
+    val settings by app.settingsState.collectAsState()
     val status by app.repo.locationStatus.collectAsState()
     val rallyNow by rememberRallyNow(Duration.ofMillis(settings.rallyOffsetMs))
     val actions = rememberLocationActions()
@@ -220,6 +220,7 @@ private fun ModeContent(
             paused = t.config.paused,
             reversed = t.config.reversed,
             hint = resetHint(id, settings),
+            stopped = t.data?.stopped == true,
         )
     }
 

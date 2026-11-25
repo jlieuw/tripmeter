@@ -17,5 +17,7 @@ class FormatTest {
     @Test fun tc_time() { assertEquals("14:32", Format.tcTime(LocalTime.of(14, 32))); assertEquals("14:32:05", Format.tcTime(LocalTime.of(14, 32, 5))) }
     @Test fun countdown() { assertEquals("18:48", Format.countdown(1128)); assertEquals("1:02:03", Format.countdown(3723)); assertEquals("-00:05", Format.countdown(-5)) }
     @Test fun elapsed_from_average() { assertEquals(50_000L, elapsedFromAverage(1000.0, 72.0, SpeedUnit.KMH)); assertEquals(0L, elapsedFromAverage(1000.0, 0.0, SpeedUnit.KMH)) }
+    @Test fun elapsed_from_average_ignores_distance_sign() = assertEquals(50_000L, elapsedFromAverage(-1000.0, 72.0, SpeedUnit.KMH))
+    @Test fun elapsed_from_average_rejects_tiny_average() { assertEquals(0L, elapsedFromAverage(1000.0, 0.09, SpeedUnit.KMH)); assertEquals(0L, elapsedFromAverage(1000.0, -5.0, SpeedUnit.KMH)); assertEquals(36_000_000L, elapsedFromAverage(1000.0, 0.1, SpeedUnit.KMH)) }
     @Test fun parse_decimal_rejects_non_finite() { assertNull(Format.parseDecimal("NaN")); assertNull(Format.parseDecimal("Infinity")) }
 }

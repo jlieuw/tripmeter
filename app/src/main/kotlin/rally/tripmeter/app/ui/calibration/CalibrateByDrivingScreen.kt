@@ -69,7 +69,7 @@ fun CalibrateByDrivingScreen(onBack: () -> Unit) {
     val app = LocalContext.current.applicationContext as TripmeterApp
     val repo = app.repo
     val vm: CalibrationViewModel = viewModel()
-    val settings by app.settings.settings.collectAsState(initial = Settings())
+    val settings by app.settingsState.collectAsState()
     val session = vm.session
     val phase by session.phase.collectAsState()
     val locStatus by repo.locationStatus.collectAsState()

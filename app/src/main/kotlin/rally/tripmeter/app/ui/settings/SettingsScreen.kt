@@ -63,7 +63,7 @@ private fun Set<InputAction>.summary(): String =
 @Composable
 fun SettingsScreen(onBack: () -> Unit, onCalibrateByDriving: () -> Unit) {
     val app = LocalContext.current.applicationContext as TripmeterApp
-    val settings by app.settings.settings.collectAsState(initial = Settings())
+    val settings by app.settingsState.collectAsState()
     val scope = rememberCoroutineScope()
     var showCalibration by rememberSaveable { mutableStateOf(false) }
     var picker by rememberSaveable { mutableStateOf<String?>(null) }

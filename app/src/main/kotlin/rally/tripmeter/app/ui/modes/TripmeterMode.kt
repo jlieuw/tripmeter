@@ -17,11 +17,12 @@ data class TripUi(
     val paused: Boolean = false,
     val reversed: Boolean = false,
     val hint: String? = null,
+    val stopped: Boolean = false,
 )
 
 @Composable
 fun TripPanel(t: TripUi, modifier: Modifier = Modifier) =
-    TripPanel(t.label, t.value, t.unit, t.paused, t.reversed, t.hint, modifier)
+    TripPanel(t.label, t.value, t.unit, t.paused, t.reversed, t.hint, modifier, t.stopped)
 
 @Composable
 fun TripmeterMode(trip1: TripUi, trip2: TripUi, speed: String, speedUnit: String, modifier: Modifier = Modifier) {

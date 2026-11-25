@@ -24,7 +24,6 @@ import androidx.compose.ui.unit.dp
 import rally.tripmeter.app.TripId
 import rally.tripmeter.app.TripmeterRepository
 import rally.tripmeter.app.data.Settings
-import rally.tripmeter.engine.Format
 import rally.tripmeter.engine.TripOps
 import rally.tripmeter.engine.elapsedFromAverage
 import rally.tripmeter.engine.tripInputToMeters
@@ -32,6 +31,7 @@ import rally.tripmeter.engine.tripInputToMeters
 /**
  * Sets a trip's distance (in that trip's unit) and optionally its elapsed time from an average speed
  * (in the speed unit). Blank distance with an average keeps the current distance; both blank closes.
+ * Malformed input or an average below 0.1 shows an inline error and keeps the sheet open.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -39,6 +39,9 @@ fun TripEditSheet(repo: TripmeterRepository, settings: Settings, onDismiss: () -
     var trip by rememberSaveable { mutableStateOf(TripId.TRIP1) }
     var distance by rememberSaveable { mutableStateOf("") }
     var average by rememberSaveable { mutableStateOf("") }
+    // Errors are shown after a failed Apply and update live while the user corrects the input.
+    var attempted by rememberSaveable { mutableStateOf(false) }
+    val invalid = if (attempted) parseTripEdit(distance, average) as? TripEditInput.Invalid else null
     val unit = if (trip == TripId.TRIP1) settings.effectiveTrip1Unit else settings.effectiveTrip2Unit
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
@@ -53,6 +56,8 @@ fun TripEditSheet(repo: TripmeterRepository, settings: Settings, onDismiss: () -
                 value = distance,
                 onValueChange = { v -> distance = v.filter { it in "0123456789.,-" } },
                 label = { Text("Distance (${unit.label})") },
+                isError = invalid?.distanceError != null,
+                supportingText = invalid?.distanceError?.let { e -> { Text(e) } },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
                 modifier = Modifier.fillMaxWidth(),
@@ -61,22 +66,26 @@ fun TripEditSheet(repo: TripmeterRepository, settings: Settings, onDismiss: () -
                 value = average,
                 onValueChange = { v -> average = v.filter { it in "0123456789.," } },
                 label = { Text("Average speed (${settings.speedUnit.label}, optional)") },
+                isError = invalid?.averageError != null,
+                supportingText = invalid?.averageError?.let { e -> { Text(e) } },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.fillMaxWidth(),
             )
             Button(
                 onClick = {
-                    val dist = Format.parseDecimal(distance)
-                    val avg = Format.parseDecimal(average)
-                    if (dist != null || avg != null) {
-                        repo.apply(setOf(trip)) { t, r, geo ->
-                            val distM = dist?.let { tripInputToMeters(it, unit) } ?: t.distanceAt(r)
-                            val elapsed = avg?.let { elapsedFromAverage(distM, it, settings.speedUnit) }
-                            TripOps.set(t, r, distM, elapsed, geo)
+                    when (val input = parseTripEdit(distance, average)) {
+                        TripEditInput.Empty -> onDismiss()
+                        is TripEditInput.Invalid -> attempted = true // keep the sheet open, show errors
+                        is TripEditInput.Valid -> {
+                            repo.apply(setOf(trip)) { t, r, geo ->
+                                val distM = input.distance?.let { tripInputToMeters(it, unit) } ?: t.distanceAt(r)
+                                val elapsed = input.average?.let { elapsedFromAverage(distM, it, settings.speedUnit) }
+                                TripOps.set(t, r, distM, elapsed, geo)
+                            }
+                            onDismiss()
                         }
                     }
-                    onDismiss()
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) { Text("Apply") }

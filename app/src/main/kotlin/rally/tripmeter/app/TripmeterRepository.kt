@@ -36,6 +36,7 @@ import rally.tripmeter.app.location.PermissionState
 import rally.tripmeter.engine.Fix
 import rally.tripmeter.engine.GeoPoint
 import rally.tripmeter.engine.LocationStatus
+import rally.tripmeter.engine.OdoFix
 import rally.tripmeter.engine.OdoReading
 import rally.tripmeter.engine.OdometerEngine
 import rally.tripmeter.engine.Trip
@@ -73,6 +74,15 @@ internal fun bindPending(t: Trip, r: OdoReading): Trip {
 internal fun Trip.isRunning(): Boolean {
     val d = data ?: return false
     return !d.stopped && !config.paused
+}
+
+/** A speed older than this (no new engine state) is shown as 0 instead of freezing on the last fix. */
+internal const val SPEED_STALE_MS = 3000L
+
+/** Speed to display at [nowMs]: the last engine state's speed, or 0 when there is none or it is stale. */
+internal fun liveSpeedMps(state: OdoFix?, nowMs: Long): Double {
+    val s = state ?: return 0.0
+    return if (nowMs - s.timeMs > SPEED_STALE_MS) 0.0 else s.speedMps
 }
 
 /** Back-off before retry [attempt] (0-based) of a failed location flow: 2 s, 4 s, ... capped at 30 s. */
@@ -142,7 +152,7 @@ class TripmeterRepository(
 
     fun reading(): OdoReading = synchronized(lock) { engine.read(SystemClock.elapsedRealtime()) }
 
-    fun speedMps(): Double = synchronized(lock) { engine.state?.speedMps ?: 0.0 }
+    fun speedMps(): Double = synchronized(lock) { liveSpeedMps(engine.state, SystemClock.elapsedRealtime()) }
 
     /** Applies [op] to the given trips at the current reading and position, then saves. */
     fun apply(ids: Set<TripId>, op: (Trip, OdoReading, GeoPoint?) -> Trip) {
