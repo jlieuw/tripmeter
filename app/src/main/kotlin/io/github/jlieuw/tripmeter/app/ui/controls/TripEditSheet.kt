@@ -59,7 +59,7 @@ fun TripEditSheet(repo: TripmeterRepository, settings: Settings, onDismiss: () -
                 isError = invalid?.distanceError != null,
                 supportingText = invalid?.distanceError?.let { e -> { Text(e) } },
                 singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(

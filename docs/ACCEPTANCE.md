@@ -18,7 +18,7 @@ items 13–20 were added after the final branch review.
 | 4 | +/− taps change both trips by 0.01; holding accelerates. | [ ] | |
 | 5 | Reverse counts down; pause freezes. | [ ] | |
 | 6 | Edit sets the distance (with a comma), and the average speed field changes Avg. | [ ] | |
-| 7 | Long-press on the screen resets both trips; volume-up resets Trip 1; the media volume is unchanged. | [ ] | |
+| 7 | Tap on the screen resets Trip 1, long-press resets Trip 2; volume-up resets Trip 1; the media volume is unchanged. | [ ] | |
 | 8 | Rally clock set to +30 s shows correctly; Reset returns it to device time. | [ ] | |
 | 9 | Liaison: Last TC 23:59:30 with 1 m allowed → Next TC 00:00:30, and the countdown is correct (test by setting the rally offset). | [ ] | |
 | 10 | Calibrate by driving over 1 km, then Apply; the drawer shows the factor. | [ ] | |

@@ -60,7 +60,7 @@ recovered. Display: 2 decimals, truncated; km or mi (per-trip override possible)
   − / + tap = ±0.01 (unit), hold = ±0.1 repeating with acceleration.
 - **Edit:** set distance and optionally average speed (sets elapsed time) for a chosen trip.
 - **Setup:** per-trip unit override and start/stop.
-- **Screen / volume keys** (configurable): long-press screen resets both trips, volume-up resets
+- **Screen / volume keys** (configurable): tap screen resets Trip 1, long-press screen resets Trip 2, volume-up resets
   Trip 1, volume-down long-press resets both trips. Volume keys never change media volume while the
   app is in front.
 

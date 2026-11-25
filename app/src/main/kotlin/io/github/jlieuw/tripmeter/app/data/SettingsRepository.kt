@@ -1,6 +1,7 @@
 package io.github.jlieuw.tripmeter.app.data
 
 import android.content.Context
+import androidx.datastore.core.DataMigration
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.MutablePreferences
@@ -9,6 +10,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -25,6 +27,7 @@ private val Context.settingsDataStore: DataStore<Preferences> by preferencesData
     name = "settings",
     // A corrupt settings file is replaced by defaults instead of failing every read.
     corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+    produceMigrations = { listOf(GestureDefaultsMigration) },
 )
 
 internal object SettingsKeys {
@@ -44,6 +47,7 @@ internal object SettingsKeys {
     val volUpTapActions = stringPreferencesKey("volUpTapActions")
     val volDownLongPressActions = stringPreferencesKey("volDownLongPressActions")
     val liaison = stringPreferencesKey("liaison")
+    val gestureDefaultsVersion = intPreferencesKey("gestureDefaultsVersion")
 }
 
 private val json = Json { ignoreUnknownKeys = true }
@@ -100,6 +104,36 @@ internal fun MutablePreferences.writeSettings(s: Settings) {
     this[SettingsKeys.volUpTapActions] = encodeActions(s.volUpTapActions)
     this[SettingsKeys.volDownLongPressActions] = encodeActions(s.volDownLongPressActions)
     this[SettingsKeys.liaison] = json.encodeToString(LiaisonState.serializer(), s.liaison)
+}
+
+private val OLD_TAP_DEFAULT = emptySet<InputAction>()
+private val OLD_LONG_PRESS_DEFAULT = setOf(InputAction.RESET_TRIP1, InputAction.RESET_TRIP2)
+
+internal fun Preferences.needsGestureDefaultsMigration(): Boolean =
+    (this[SettingsKeys.gestureDefaultsVersion] ?: 0) < 1
+
+/**
+ * One-time switch to the v2 gesture defaults (tap = reset Trip 1, long press = reset Trip 2).
+ * Only replaces the screen gestures when they still hold the old v1 defaults, so a user's own
+ * choice is kept.
+ */
+internal fun MutablePreferences.migrateGestureDefaults() {
+    if (!needsGestureDefaultsMigration()) return
+    val tap = parseActions(this[SettingsKeys.tapActions], OLD_TAP_DEFAULT)
+    val long = parseActions(this[SettingsKeys.longPressActions], OLD_LONG_PRESS_DEFAULT)
+    if (tap == OLD_TAP_DEFAULT && long == OLD_LONG_PRESS_DEFAULT) {
+        val defaults = Settings()
+        this[SettingsKeys.tapActions] = encodeActions(defaults.tapActions)
+        this[SettingsKeys.longPressActions] = encodeActions(defaults.longPressActions)
+    }
+    this[SettingsKeys.gestureDefaultsVersion] = 1
+}
+
+private object GestureDefaultsMigration : DataMigration<Preferences> {
+    override suspend fun shouldMigrate(currentData: Preferences) = currentData.needsGestureDefaultsMigration()
+    override suspend fun migrate(currentData: Preferences): Preferences =
+        currentData.toMutablePreferences().apply { migrateGestureDefaults() }
+    override suspend fun cleanUp() = Unit
 }
 
 class SettingsRepository(context: Context) {

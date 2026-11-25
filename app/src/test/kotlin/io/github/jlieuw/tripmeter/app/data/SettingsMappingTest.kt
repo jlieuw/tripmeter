@@ -31,3 +31,38 @@ class SettingsMappingTest {
         assertEquals(setOf(InputAction.PLUS_100), s.longPressActions)
     }
 }
+
+class GestureDefaultsMigrationTest {
+    @Test fun new_defaults_tap_resets_trip1_long_press_resets_trip2() {
+        assertEquals(setOf(InputAction.RESET_TRIP1), Settings().tapActions)
+        assertEquals(setOf(InputAction.RESET_TRIP2), Settings().longPressActions)
+    }
+
+    @Test fun old_stored_defaults_are_switched() {
+        val p = mutablePreferencesOf()
+        p[SettingsKeys.tapActions] = ""
+        p[SettingsKeys.longPressActions] = "RESET_TRIP1,RESET_TRIP2"
+        p.migrateGestureDefaults()
+        val s = p.toSettings()
+        assertEquals(setOf(InputAction.RESET_TRIP1), s.tapActions)
+        assertEquals(setOf(InputAction.RESET_TRIP2), s.longPressActions)
+        assertEquals(false, p.needsGestureDefaultsMigration())
+    }
+
+    @Test fun customised_gestures_are_kept() {
+        val p = mutablePreferencesOf()
+        p[SettingsKeys.tapActions] = "PLUS_10"
+        p[SettingsKeys.longPressActions] = "RESET_TRIP1,RESET_TRIP2"
+        p.migrateGestureDefaults()
+        assertEquals(setOf(InputAction.PLUS_10), p.toSettings().tapActions)
+        assertEquals(setOf(InputAction.RESET_TRIP1, InputAction.RESET_TRIP2), p.toSettings().longPressActions)
+    }
+
+    @Test fun runs_only_once() {
+        val p = mutablePreferencesOf()
+        p.migrateGestureDefaults()
+        p[SettingsKeys.tapActions] = ""
+        p[SettingsKeys.longPressActions] = "RESET_TRIP1,RESET_TRIP2"
+        assertEquals(false, p.needsGestureDefaultsMigration())
+    }
+}
