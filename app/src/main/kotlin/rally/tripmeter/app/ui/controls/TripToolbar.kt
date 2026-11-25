@@ -1,6 +1,11 @@
 package rally.tripmeter.app.ui.controls
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
@@ -16,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
@@ -23,6 +29,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
@@ -69,11 +78,15 @@ fun TripToolbar(
     }
 }
 
+/**
+ * `clickable` keeps an in-progress press alive when [onClick] changes (it captures the trips map,
+ * which changes on every fix), and gives ripple feedback and the Button role.
+ */
 @Composable
 private fun RowScope.ToolbarButton(label: String, active: Boolean, onClick: () -> Unit) {
     Box(
         Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(8.dp)).background(PanelColor)
-            .pointerInput(onClick) { awaitEachGesture { awaitFirstDown(); if (waitForUpOrCancellation() != null) onClick() } },
+            .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { Text(label, color = if (active) AccentColor else LabelColor, fontSize = 14.sp) }
 }
@@ -88,27 +101,37 @@ private fun RowScope.HoldButton(label: String, settings: Settings, tap: InputAct
     val s by rememberUpdatedState(settings)
     val scope = rememberCoroutineScope()
     val timeout = LocalViewConfiguration.current.longPressTimeoutMillis
+    val interactions = remember { MutableInteractionSource() }
     Box(
         Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(8.dp)).background(PanelColor)
+            .indication(interactions, LocalIndication.current)
+            .semantics { role = Role.Button }
             .pointerInput(tap, hold) {
                 awaitEachGesture {
-                    awaitFirstDown()
-                    // null = timed out (still down), Unit = cancelled, else the up change.
-                    val up: Any? = withTimeoutOrNull(timeout) { waitForUpOrCancellation() ?: Unit }
-                    when (up) {
-                        null -> { // still down after the timeout: hold-repeat
-                            val job = scope.launch {
-                                var i = 0
-                                while (true) {
-                                    if (HoldRepeat.firesOnTick(i)) InputActions.execute(setOf(hold), repo, s)
-                                    i++
-                                    delay(HoldRepeat.TICK_MS)
+                    val down = awaitFirstDown()
+                    // Press feedback only: the tap-vs-hold logic below is unchanged.
+                    val press = PressInteraction.Press(down.position)
+                    interactions.tryEmit(press)
+                    try {
+                        // null = timed out (still down), Unit = cancelled, else the up change.
+                        val up: Any? = withTimeoutOrNull(timeout) { waitForUpOrCancellation() ?: Unit }
+                        when (up) {
+                            null -> { // still down after the timeout: hold-repeat
+                                val job = scope.launch {
+                                    var i = 0
+                                    while (true) {
+                                        if (HoldRepeat.firesOnTick(i)) InputActions.execute(setOf(hold), repo, s)
+                                        i++
+                                        delay(HoldRepeat.TICK_MS)
+                                    }
                                 }
+                                try { waitForUpOrCancellation() } finally { job.cancel() }
                             }
-                            try { waitForUpOrCancellation() } finally { job.cancel() }
+                            Unit -> Unit // cancelled before the timeout: nothing
+                            else -> InputActions.execute(setOf(tap), repo, s)
                         }
-                        Unit -> Unit // cancelled before the timeout: nothing
-                        else -> InputActions.execute(setOf(tap), repo, s)
+                    } finally {
+                        interactions.tryEmit(PressInteraction.Release(press))
                     }
                 }
             },
