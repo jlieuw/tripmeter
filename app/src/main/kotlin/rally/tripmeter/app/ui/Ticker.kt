@@ -33,7 +33,8 @@ fun rememberRallyNow(offset: Duration): State<LocalDateTime> {
     LaunchedEffect(Unit) {
         while (true) {
             state.value = RallyClock.rallyNow(LocalDateTime.now(), offsetState.value)
-            delay(RallyClock.msUntilNextSecond(System.currentTimeMillis()))
+            // Rally ms = device ms + offset, so the rally second phase is -offset.
+            delay(RallyClock.msUntilNextSecond(System.currentTimeMillis(), -offsetState.value.toMillis()))
         }
     }
     // Reflect an offset change immediately rather than at the next second.
