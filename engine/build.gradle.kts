@@ -24,5 +24,11 @@ dependencies {
 }
 
 tasks.test {
-    useJUnitPlatform()
+    useJUnitPlatform {
+        if (project.hasProperty("includeTags")) {
+            includeTags(project.property("includeTags").toString())
+        } else {
+            excludeTags("fixtures")
+        }
+    }
 }
