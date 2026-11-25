@@ -39,6 +39,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import java.time.Duration
+import java.time.LocalDateTime
+import rally.tripmeter.app.ui.time.RallyClockSheet
+import rally.tripmeter.app.ui.time.TimeControlsSheet
+import rally.tripmeter.app.ui.time.withAllowedSeconds
+import rally.tripmeter.app.ui.time.withLastTc
+import rally.tripmeter.engine.RallyClock
 import kotlinx.coroutines.launch
 import rally.tripmeter.app.TripId
 import rally.tripmeter.app.TripmeterApp
@@ -59,8 +65,6 @@ private const val NOT_SET = "Tap to set"
 @Composable
 fun MainScreen(
     onOpenSettings: () -> Unit,
-    onOpenClockSetter: () -> Unit,
-    onOpenTimeControls: () -> Unit,
     bottomBar: @Composable () -> Unit = {},
 ) {
     val app = LocalContext.current.applicationContext as TripmeterApp
@@ -72,6 +76,8 @@ fun MainScreen(
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     var showEdit by rememberSaveable { mutableStateOf(false) }
     var showSetup by rememberSaveable { mutableStateOf(false) }
+    var showClock by rememberSaveable { mutableStateOf(false) }
+    var showTimeControls by rememberSaveable { mutableStateOf(false) }
 
     // First launch: ask for location permission once automatically.
     var autoAsked by rememberSaveable { mutableStateOf(false) }
@@ -131,7 +137,7 @@ fun MainScreen(
                     title = {
                         Text(
                             Format.clock(rallyNow.toLocalTime()),
-                            modifier = Modifier.clickable(onClick = onOpenClockSetter),
+                            modifier = Modifier.clickable { showClock = true },
                         )
                     },
                     navigationIcon = {
@@ -161,11 +167,31 @@ fun MainScreen(
                         )
                     },
                 ) {
-                    ModeContent(app, settings, rallyNow, onOpenTimeControls)
+                    ModeContent(app, settings, rallyNow) { showTimeControls = true }
                 }
             }
         }
         if (showEdit) TripEditSheet(app.repo, settings, onDismiss = { showEdit = false })
+        if (showClock) {
+            RallyClockSheet(
+                currentRallyNow = rallyNow,
+                onSet = { picked ->
+                    val offset = RallyClock.offsetFor(picked, LocalDateTime.now()).toMillis()
+                    scope.launch { app.settings.update { it.copy(rallyOffsetMs = offset) } }
+                },
+                onReset = { scope.launch { app.settings.update { it.copy(rallyOffsetMs = 0) } } },
+                onDismiss = { showClock = false },
+            )
+        }
+        if (showTimeControls) {
+            TimeControlsSheet(
+                state = settings.liaison,
+                rallyNow = rallyNow,
+                onSetLastTc = { picked -> scope.launch { app.settings.update { it.copy(liaison = it.liaison.withLastTc(picked, rallyNow)) } } },
+                onSetAllowed = { d -> scope.launch { app.settings.update { it.copy(liaison = it.liaison.withAllowedSeconds(d.seconds)) } } },
+                onDismiss = { showTimeControls = false },
+            )
+        }
         if (showSetup) TripSetupSheet(app.repo, app.settings, settings, onDismiss = { showSetup = false })
     }
 }

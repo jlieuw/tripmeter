@@ -29,8 +29,6 @@ class MainActivity : ComponentActivity() {
             TripmeterTheme {
                 MainScreen(
                     onOpenSettings = { /* TODO(Task 12): open the settings screen. */ },
-                    onOpenClockSetter = { /* TODO(Task 13): open the rally clock setter sheet. */ },
-                    onOpenTimeControls = { /* TODO(Task 13): open the time controls sheet. */ },
                 )
             }
         }
