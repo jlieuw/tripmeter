@@ -28,6 +28,10 @@ android {
     buildFeatures {
         compose = true
     }
+
+    testOptions {
+        unitTests.all { it.useJUnitPlatform() }
+    }
 }
 
 dependencies {
@@ -39,4 +43,7 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.play.services.location)
     implementation(libs.androidx.datastore.preferences)
+
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
