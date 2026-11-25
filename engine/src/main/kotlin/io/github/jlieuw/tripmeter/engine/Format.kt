@@ -64,6 +64,21 @@ object Format {
         }
     }
 
+    /** Secret-TC score right now: "ON TIME", "N MIN EARLY" (negative) or "N MIN LATE" (positive). */
+    fun scheduleStatus(penaltyMinutes: Long): String = when {
+        penaltyMinutes == 0L -> "ON TIME"
+        penaltyMinutes < 0 -> "${-penaltyMinutes} MIN EARLY"
+        else -> "$penaltyMinutes MIN LATE"
+    }
+
+    /** Exact deviation from the schedule: "M:SS early" (positive), "M:SS late" or "on schedule". */
+    fun scheduleDeviation(deviationSeconds: Long): String {
+        if (deviationSeconds == 0L) return "on schedule"
+        val a = abs(deviationSeconds)
+        val text = String.format(Locale.US, "%d:%02d", a / 60, a % 60)
+        return if (deviationSeconds > 0) "$text early" else "$text late"
+    }
+
     /** Clock time as "HH:mm:ss". */
     fun clock(t: LocalTime): String =
         String.format(Locale.US, "%02d:%02d:%02d", t.hour, t.minute, t.second)
