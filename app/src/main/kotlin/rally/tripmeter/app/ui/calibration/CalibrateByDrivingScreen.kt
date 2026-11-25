@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -42,13 +41,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import java.util.Locale
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import rally.tripmeter.app.TripmeterApp
 import rally.tripmeter.app.data.Settings
 import rally.tripmeter.engine.Calibration
 import rally.tripmeter.engine.CalibrationPhase
-import rally.tripmeter.engine.CalibrationSession
 import rally.tripmeter.engine.Format
 import rally.tripmeter.engine.GpsStatus
 import rally.tripmeter.engine.LocationStatus
@@ -60,7 +60,7 @@ internal fun formatElapsed(ms: Long): String {
     val h = s / 3600
     val m = (s % 3600) / 60
     val sec = s % 60
-    return if (h > 0) "%d:%02d:%02d".format(h, m, sec) else "%d:%02d".format(m, sec)
+    return if (h > 0) "%d:%02d:%02d".format(Locale.US, h, m, sec) else "%d:%02d".format(Locale.US, m, sec)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -68,20 +68,18 @@ internal fun formatElapsed(ms: Long): String {
 fun CalibrateByDrivingScreen(onBack: () -> Unit) {
     val app = LocalContext.current.applicationContext as TripmeterApp
     val repo = app.repo
+    val vm: CalibrationViewModel = viewModel()
     val settings by app.settings.settings.collectAsState(initial = Settings())
-    val session = remember { CalibrationSession(nowMs = SystemClock::elapsedRealtime) }
+    val session = vm.session
     val phase by session.phase.collectAsState()
     val locStatus by repo.locationStatus.collectAsState()
     val lastFix by repo.lastFix.collectAsState()
     val scope = rememberCoroutineScope()
 
-    var stopping by remember { mutableStateOf(false) }
+    val stopping by vm.stopping.collectAsState()
     // Periodic tick: refreshes the live distance, elapsed time and GPS chip.
     var nowTick by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
 
-    LaunchedEffect(session) {
-        repo.calibrationFixes.collect { (fix, now) -> session.onFix(fix, now) }
-    }
     LaunchedEffect(Unit) {
         while (true) {
             nowTick = SystemClock.elapsedRealtime()
@@ -108,14 +106,14 @@ fun CalibrateByDrivingScreen(onBack: () -> Unit) {
         },
     ) { padding ->
         Column(
-            Modifier.fillMaxSize().padding(padding).navigationBarsPadding().padding(16.dp),
+            Modifier.fillMaxSize().padding(padding).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             if (phase == CalibrationPhase.RESULT) {
                 ResultContent(
                     measuredM = session.measuredM,
                     settings = settings,
-                    onDiscard = { session.discard() },
+                    onDiscard = { vm.discard() },
                     onApply = { f ->
                         scope.launch {
                             app.settings.update { it.copy(calibrationFactor = f) }
@@ -138,16 +136,10 @@ fun CalibrateByDrivingScreen(onBack: () -> Unit) {
                 if (stopping) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) { CircularProgressIndicator() }
                 } else if (phase == CalibrationPhase.READY) {
-                    BigButton("START", Color(0xFF2E7D32)) { session.start() }
+                    BigButton("START", Color(0xFF2E7D32)) { vm.start() }
                 } else {
                     BigButton("STOP", Color(0xFFC62828)) {
-                        stopping = true
-                        session.stop()
-                        scope.launch {
-                            delay(3000)
-                            session.finish()
-                            stopping = false
-                        }
+                        vm.stop()
                     }
                 }
             }
