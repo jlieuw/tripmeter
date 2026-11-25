@@ -7,7 +7,7 @@ Minor findings from the per-task and final reviews of v1 that were deliberately 
 - **Task 6:** secondsToTc ms precision; missing ±12h / tie / nanos / HoldRepeat boundary tests
 - **Task 7:** CalibrationSession lastTimed/afterStop track fixes the 50 m gate ignores (start interpolation lost if first post-start fix >50 m); unused lastFix; session test doesn't exercise mid-segment start interpolation; nowMs shadowing
 - **Task 9:** fixes from the old provider may still arrive right after toggling "Force Android location manager"; fix age uses the provider's elapsedRealtimeNanos rather than processing time; small disk reads on the main thread at startup
-- **Task 10:** rallyNow read in MainScreen body recomposes scaffold each second; 100 ms ModeContent allocations; @Suppress tick trick; hardcoded Color.White in drawer; calibration "tile" is plain text; display cutout insets in landscape; COARSE-only result path opens app settings
+- **Task 10:** rallyNow read in MainScreen body recomposes scaffold each second; 100 ms ModeContent allocations; @Suppress tick trick; hardcoded Color.White in drawer; calibration "tile" is plain text; COARSE-only result path opens app settings
 - **Task 10:** tickers not lifecycle-aware (keep ticking when stopped); no unit test pinning rally tick phase sign
 - **Task 11:** volume keys not intercepted while a ModalBottomSheet is open (volume changes, action not run)
 - **Task 12:** allowed ≥24h coerced to 23h in wheel; only Set button clickable (not whole card); sheets skip hide animation
