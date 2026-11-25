@@ -14,7 +14,14 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.DisposableEffect
+import androidx.navigation.NavController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
 import rally.tripmeter.app.ui.MainScreen
+import rally.tripmeter.app.ui.calibration.CalibrateByDrivingScreen
+import rally.tripmeter.app.ui.settings.SettingsScreen
 import rally.tripmeter.app.ui.theme.TripmeterTheme
 
 class MainActivity : ComponentActivity() {
@@ -27,19 +34,33 @@ class MainActivity : ComponentActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         setContent {
             TripmeterTheme {
-                MainScreen(
-                    onOpenSettings = { /* TODO(Task 12): open the settings screen. */ },
-                )
+                val nav = rememberNavController()
+                DisposableEffect(nav) {
+                    val l = NavController.OnDestinationChangedListener { _, d, _ -> currentRoute = d.route }
+                    nav.addOnDestinationChangedListener(l)
+                    onDispose { nav.removeOnDestinationChangedListener(l) }
+                }
+                NavHost(navController = nav, startDestination = "main") {
+                    composable("main") { MainScreen(onOpenSettings = { nav.navigate("settings") }) }
+                    composable("settings") {
+                        SettingsScreen(onBack = { nav.popBackStack() }, onCalibrateByDriving = { nav.navigate("calibrate") })
+                    }
+                    composable("calibrate") { CalibrateByDrivingScreen(onBack = { nav.popBackStack() }) }
+                }
             }
         }
     }
 
     private var volumeLongFired = false
 
+    /** Current nav route; volume actions only run on the main screen (keys are consumed everywhere). */
+    private var currentRoute: String? = "main"
+
     private fun isVolumeKey(code: Int) = code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN
 
     /** Runs the configured actions with the latest settings; keys are always consumed. */
     private fun runVolumeActions(pick: (Settings) -> Set<InputAction>) {
+        if (currentRoute != "main") return
         val app = application as TripmeterApp
         lifecycleScope.launch {
             val s = app.settings.settings.first()
