@@ -32,7 +32,7 @@ device test.
 | 22 | Standing-still filter (Settings → "Ignore GPS drift when standing still", on): reset Trip 2 while parked; for 5 min the trip stays 0.00 and Avg stays 0.0, and Speed shows 0. | [ ] | First run (before the filter): Avg jumped to ~4 km/h after a reset while parked, then decayed to 0.2–0.3. |
 | 23 | Standing-still filter, stop-and-go: drive, stop for 1–2 min, drive on; the trip neither jumps nor loses distance compared with a known distance. | [ ] | |
 | 24 | Standing-still filter off: the setting switches back to the baseline behaviour (parked drift reappears in poor GPS). | [ ] | |
-| 25 | Liaison recommended average: set Last TC = now, Allowed 45 m, Ideal distance 30 (km) → Recommended shows 40.0 km/h while Trip 2 is 0; driving behind schedule raises it; Clear removes it ('–'). | [ ] | |
+| 25 | Liaison recommended average ("Rec. avg"): set Last TC = now, Allowed 45 m, Ideal distance 30 (km) with Trip 2 at 0 → about 40 km/h, rising slowly while parked (time runs, distance doesn't); driving faster than needed lowers it; Clear removes it ('–'). The three bottom panels (Average, Rec. avg, Speed) show their labels and units on one line in portrait and landscape. | [ ] | |
 
 ## Passed (first run)
 

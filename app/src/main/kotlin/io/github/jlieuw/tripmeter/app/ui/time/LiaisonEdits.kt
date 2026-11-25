@@ -1,5 +1,7 @@
 package io.github.jlieuw.tripmeter.app.ui.time
 
+import java.math.BigDecimal
+import java.math.RoundingMode
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneOffset
@@ -24,3 +26,7 @@ fun parseIdealDistanceInput(text: String, unit: DistanceUnit): Double? {
     val v = Format.parseDecimal(text) ?: return null
     return if (v > 0) tripInputToMeters(v, unit) else null
 }
+
+/** Stored ideal distance as dialog text in [unit]: up to 3 decimals, no trailing zeros, '.' separator. */
+fun formatIdealDistanceForInput(m: Double, unit: DistanceUnit): String =
+    BigDecimal(m / 1000.0 / unit.factor).setScale(3, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()

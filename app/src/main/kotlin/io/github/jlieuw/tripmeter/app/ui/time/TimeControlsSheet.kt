@@ -99,7 +99,8 @@ fun TimeControlsSheet(
             ) { DurationWheels(ih, im, isec) { nh, nm, ns -> h = nh; m = nm; s = ns } }
         }
         Editing.IDEAL -> {
-            var text by remember { mutableStateOf(state.idealDistanceM?.let { Format.trip(it, idealUnit) } ?: "") }
+            val initialText = remember { state.idealDistanceM?.let { formatIdealDistanceForInput(it, idealUnit) } ?: "" }
+            var text by remember { mutableStateOf(initialText) }
             val metres = parseIdealDistanceInput(text, idealUnit)
             AlertDialog(
                 onDismissRequest = { editing = Editing.NONE },
@@ -113,7 +114,14 @@ fun TimeControlsSheet(
                     )
                 },
                 confirmButton = {
-                    TextButton(onClick = { onSetIdealDistance(metres); editing = Editing.NONE }, enabled = metres != null) { Text("Set") }
+                    TextButton(
+                        onClick = {
+                            // Unchanged text keeps the stored value exactly (no re-rounding).
+                            if (text != initialText) onSetIdealDistance(metres)
+                            editing = Editing.NONE
+                        },
+                        enabled = metres != null,
+                    ) { Text("Set") }
                 },
                 dismissButton = { TextButton(onClick = { editing = Editing.NONE }) { Text("Cancel") } },
             )

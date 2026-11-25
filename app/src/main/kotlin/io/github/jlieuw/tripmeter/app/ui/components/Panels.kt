@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
@@ -73,8 +74,14 @@ fun LabeledValuePanel(
     PanelFrame(modifier, onClick) {
         Column(Modifier.fillMaxWidth()) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(label, color = LabelColor, fontSize = 16.sp)
-                if (unit != null) Text(unit, color = LabelColor, fontSize = 16.sp)
+                // Label yields space and ellipsizes; the unit always stays on one line.
+                Text(
+                    label, color = LabelColor, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                if (unit != null) {
+                    Text(unit, color = LabelColor, fontSize = 16.sp, maxLines = 1, softWrap = false, modifier = Modifier.padding(start = 4.dp))
+                }
             }
             AutoSizeNumber(value, Modifier.weight(1f).fillMaxWidth())
         }

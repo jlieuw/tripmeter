@@ -10,7 +10,7 @@ Phone GPS only, English UI, dark theme, large tabular numbers readable at a glan
 - **Tripmeter:** Trip 1 and Trip 2 (stacked when tall, side by side when wide) above current speed (5:3).
 - **Average speed:** as Tripmeter, with the bottom row [Average speed (Trip 2) | Speed].
 - **Liaison:** [Last TC | Allowed time | Next TC], "Time to TC" countdown, [Trip 1 | Trip 2],
-  [Average speed (Trip 2) | Recommended | Speed]. Portrait: time controls above trips (3:4); landscape: side by side.
+  [Average (Trip 2) | Rec. avg | Speed]. Portrait: time controls above trips (3:4); landscape: side by side.
 
 The app bar shows the rally clock (tap to set). The drawer switches modes, opens Settings, and
 shows the calibration factor when it is not 1.0. The last mode is remembered. A status bar

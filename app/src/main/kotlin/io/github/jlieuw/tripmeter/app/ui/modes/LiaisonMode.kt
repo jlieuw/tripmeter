@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import io.github.jlieuw.tripmeter.app.ui.components.AverageSpeedPanel
 import io.github.jlieuw.tripmeter.app.ui.components.LabeledValuePanel
 import io.github.jlieuw.tripmeter.app.ui.components.SpeedPanel
 
@@ -53,8 +52,9 @@ fun LiaisonMode(
                 TripPanel(trip2, Modifier.weight(1f).fillMaxSize())
             }
             Row(Modifier.weight(1f).fillMaxSize()) {
-                AverageSpeedPanel(averageSpeed, speedUnit, Modifier.weight(1f).fillMaxSize())
-                LabeledValuePanel("Recommended", liaison.recommended, speedUnit, null, Modifier.weight(1f).fillMaxSize())
+                // Short labels: three panels share the row.
+                LabeledValuePanel("Average", averageSpeed, speedUnit, null, Modifier.weight(1f).fillMaxSize())
+                LabeledValuePanel("Rec. avg", liaison.recommended, speedUnit, null, Modifier.weight(1f).fillMaxSize())
                 SpeedPanel(speed, speedUnit, Modifier.weight(1f).fillMaxSize())
             }
         }

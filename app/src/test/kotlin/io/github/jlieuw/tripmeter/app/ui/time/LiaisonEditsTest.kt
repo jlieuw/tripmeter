@@ -39,4 +39,11 @@ class LiaisonEditsTest {
         assertEquals(5000.0, s.idealDistanceM)
         assertEquals(LiaisonState(100L, 0, 600L, null), s.withIdealDistanceM(null))
     }
+
+    @Test fun ideal_prefill_keeps_three_decimals_and_round_trips() {
+        assertEquals("12.345", formatIdealDistanceForInput(12_345.0, DistanceUnit.KM))
+        assertEquals("30", formatIdealDistanceForInput(30_000.0, DistanceUnit.KM))
+        assertEquals("12.5", formatIdealDistanceForInput(12_500.0, DistanceUnit.KM))
+        assertEquals(12_345.0, parseIdealDistanceInput(formatIdealDistanceForInput(12_345.0, DistanceUnit.KM), DistanceUnit.KM)!!, 1e-9)
+    }
 }
