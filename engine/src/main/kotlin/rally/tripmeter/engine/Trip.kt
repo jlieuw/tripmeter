@@ -53,7 +53,7 @@ object TripOps {
 
     fun reset(t: Trip, r: OdoReading, geo: GeoPoint?): Trip {
         val d = t.data ?: fresh(r, geo)
-        return t.copy(data = d.copy(odoA = r, accumulatedDistanceM = 0.0, accumulatedTimeMs = 0L, maxSpeedMps = null, geoB = geo ?: d.geoB))
+        return t.copy(data = d.copy(odoA = r, accumulatedDistanceM = 0.0, accumulatedTimeMs = 0L, maxSpeedMps = null, geoA = geo, geoB = geo ?: d.geoB))
     }
 
     fun add(t: Trip, r: OdoReading, deltaM: Double, geo: GeoPoint?): Trip {
@@ -80,7 +80,7 @@ object TripOps {
 
     fun start(t: Trip, r: OdoReading, geo: GeoPoint?): Trip {
         val base = if (t.data == null) t.copy(data = fresh(r, geo)) else t
-        return base.copy(data = rebased(base, r, geo).copy(stopped = false, maxSpeedMps = null, geoA = geo))
+        return base.copy(data = rebased(base, r, geo).copy(stopped = false, maxSpeedMps = null, geoA = geo, geoB = null))
     }
 
     fun stop(t: Trip, r: OdoReading, geo: GeoPoint?): Trip {

@@ -22,4 +22,21 @@ class TripTest {
     @Test fun max_speed_only_when_running_and_not_paused() { var t = TripOps.setPaused(TripOps.initialRunning(r(0.0, 0), null), r(0.0, 0), true, null); t = TripOps.onPosition(t, GeoPoint(52.0, 5.0), 40.0); assertNull(t.data!!.maxSpeedMps) }
     @Test fun snapshot_restore_preserves_reversed_paused_value() { var t = TripOps.set(TripOps.initialRunning(r(0.0, 0), null), r(0.0, 0), 1234.0, null, null); t = TripOps.setReversed(t, r(0.0, 0), true, null); t = TripOps.setPaused(t, r(100.0, 1000), true, null); val json = Json.encodeToString(t.snapshot(r(100.0, 1000))); val back = Json.decodeFromString<TripSnapshot>(json).restore(r(0.0, 0)); assertEquals(1134.0, back.distanceAt(r(0.0, 0)), 1e-9); assertTrue(back.config.reversed && back.config.paused); assertEquals(1134.0, back.distanceAt(r(500.0, 5000)), 1e-9) }
     @Test fun restored_running_trip_continues_from_saved_value() { val s = TripOps.initialRunning(r(0.0, 0), null).snapshot(r(300.0, 1000)); val back = s.restore(r(0.0, 0)); assertEquals(350.0, back.distanceAt(r(50.0, 2000)), 1e-9) }
+    @Test fun reset_sets_geoA_to_current_geo_or_null() {
+        val g1 = GeoPoint(52.0, 5.0); val g2 = GeoPoint(53.0, 6.0)
+        var t = TripOps.initialRunning(r(0.0, 0), g1)
+        t = TripOps.reset(t, r(10.0, 1), g2)
+        assertEquals(g2, t.data!!.geoA)
+        t = TripOps.reset(t, r(20.0, 2), null)
+        assertNull(t.data!!.geoA)
+    }
+    @Test fun start_clears_geoB_and_sets_geoA() {
+        val g1 = GeoPoint(52.0, 5.0); val g2 = GeoPoint(53.0, 6.0)
+        var t = TripOps.initialRunning(r(0.0, 0), null)
+        t = TripOps.stop(t, r(10.0, 1), g1)
+        assertEquals(g1, t.data!!.geoB)
+        t = TripOps.start(t, r(20.0, 2), g2)
+        assertNull(t.data!!.geoB)
+        assertEquals(g2, t.data!!.geoA)
+    }
 }
