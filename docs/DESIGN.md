@@ -33,8 +33,15 @@ poor signal, unavailable) with a button to fix them.
   previous)`). Speed is the minimum of chord speed, step speed and GPS speed (× calibration
   factor), and reads 0 when no fix arrived for 3 s. Between fixes the reading is dead-reckoned at
   the current speed for at most 3 s.
+- **Standing-still filter** (setting "Ignore GPS drift when standing still", default on): a fix
+  whose Doppler speed is below **1 m/s** (3.6 km/h) adds no distance and sets speed to 0, so GPS
+  position wander while parked cannot inflate trips or the average speed. This matters most when
+  the wander exceeds the reported accuracy (e.g. under a roof), where the chord logic alone would
+  commit phantom distance. Nothing real is lost: the next moving fix measures from the last
+  anchor. Fixes without a speed are never filtered. Off = exact baseline behaviour.
 - **Calibration factor** (default 1.0) multiplies all new distance.
-- Golden test data in `engine/src/test/resources/golden/` pins the engine's numeric behaviour.
+- Golden test data in `engine/src/test/resources/golden/` pins the engine's numeric behaviour
+  (filter off).
 
 ## Trips
 

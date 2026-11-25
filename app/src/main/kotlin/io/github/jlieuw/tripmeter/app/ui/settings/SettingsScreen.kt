@@ -95,6 +95,11 @@ fun SettingsScreen(onBack: () -> Unit, onCalibrateByDriving: () -> Unit) {
                 if (v && Build.VERSION.SDK_INT >= 33) notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
             SwitchRow("Force Android location manager", null, settings.forceLocationManager) { v -> update { it.copy(forceLocationManager = v) } }
+            SwitchRow(
+                "Ignore GPS drift when standing still",
+                "No distance is added while GPS speed is below 3.6 km/h. Off = original behaviour.",
+                settings.stationaryFilter,
+            ) { v -> update { it.copy(stationaryFilter = v) } }
             HorizontalDivider()
             Section("Display")
             SwitchRow("Show trip toolbar", null, settings.showTripToolbar) { v -> update { it.copy(showTripToolbar = v) } }

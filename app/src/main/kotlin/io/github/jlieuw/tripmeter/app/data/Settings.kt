@@ -17,6 +17,8 @@ data class Settings(
     val calibrationFactor: Double = 1.0,
     val backgroundGps: Boolean = false,
     val forceLocationManager: Boolean = false,
+    /** Ignore GPS position wander while the Doppler speed says the car is standing still. */
+    val stationaryFilter: Boolean = true,
     val showTripToolbar: Boolean = true,
     val rallyOffsetMs: Long = 0,
     val lastMode: Mode = Mode.TRIPMETER,

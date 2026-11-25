@@ -9,8 +9,12 @@ data class OdoReading(val distanceM: Double, val timeMs: Long)
 
 /**
  * Turns GPS fixes into the session odometer (distance, speed) and dead-reckons readings between fixes.
+ *
+ * [stationaryBelowMps]: when set, a fix whose Doppler speed is below it is treated as standing still:
+ * position wander is ignored (no distance, speed 0). Nothing real is lost — the next moving fix
+ * measures from the last anchor. When null (default) the engine matches the reference behaviour exactly.
  */
-class OdometerEngine {
+class OdometerEngine(var stationaryBelowMps: Double? = null) {
     private val raw = RawOdometer()
     private var committedBase = 0.0
     private var floor = 0.0
@@ -24,6 +28,12 @@ class OdometerEngine {
 
     /** Returns the new state, or null when the step was Ignored/Reanchored. */
     fun onFix(fix: Fix, nowMs: Long): OdoFix? {
+        val prevState = state
+        val limit = stationaryBelowMps
+        if (prevState != null && limit != null && fix.speedMps != null && fix.speedMps < limit) {
+            state = OdoFix(prevState.distanceM, 0.0, nowMs)
+            return state
+        }
         val factor = raw.factor
         val r = raw.add(fix, nowMs)
         val gpsSpeed = max(fix.speedMps ?: 0.0, 0.0) * factor

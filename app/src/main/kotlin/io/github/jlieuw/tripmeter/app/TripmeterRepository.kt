@@ -198,7 +198,12 @@ class TripmeterRepository(
         var lastForce: Boolean? = null
         scope.launch {
             combine(settings.settings, fineGranted) { s, granted -> s to granted }
-                .onEach { (s, _) -> synchronized(lock) { engine.setCalibrationFactor(s.calibrationFactor) } }
+                .onEach { (s, _) ->
+                    synchronized(lock) {
+                        engine.setCalibrationFactor(s.calibrationFactor)
+                        engine.stationaryBelowMps = if (s.stationaryFilter) STATIONARY_BELOW_MPS else null
+                    }
+                }
                 .map { (s, granted) -> s.forceLocationManager to granted }
                 .distinctUntilChanged()
                 .flatMapLatest { (force, granted) ->
@@ -318,5 +323,8 @@ class TripmeterRepository(
 
     private companion object {
         const val TAG = "TripmeterRepository"
+
+        /** Doppler speed below which the car counts as standing still (1 m/s = 3.6 km/h). */
+        const val STATIONARY_BELOW_MPS = 1.0
     }
 }

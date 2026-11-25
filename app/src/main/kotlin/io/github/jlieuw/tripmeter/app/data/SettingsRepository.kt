@@ -39,6 +39,7 @@ internal object SettingsKeys {
     val calibrationFactor = doublePreferencesKey("calibrationFactor")
     val backgroundGps = booleanPreferencesKey("backgroundGps")
     val forceLocationManager = booleanPreferencesKey("forceLocationManager")
+    val stationaryFilter = booleanPreferencesKey("stationaryFilter")
     val showTripToolbar = booleanPreferencesKey("showTripToolbar")
     val rallyOffsetMs = longPreferencesKey("rallyOffsetMs")
     val lastMode = stringPreferencesKey("lastMode")
@@ -73,6 +74,7 @@ internal fun Preferences.toSettings(): Settings {
         calibrationFactor = this[SettingsKeys.calibrationFactor] ?: d.calibrationFactor,
         backgroundGps = this[SettingsKeys.backgroundGps] ?: d.backgroundGps,
         forceLocationManager = this[SettingsKeys.forceLocationManager] ?: d.forceLocationManager,
+        stationaryFilter = this[SettingsKeys.stationaryFilter] ?: d.stationaryFilter,
         showTripToolbar = this[SettingsKeys.showTripToolbar] ?: d.showTripToolbar,
         rallyOffsetMs = this[SettingsKeys.rallyOffsetMs] ?: d.rallyOffsetMs,
         lastMode = parseEnum<Mode>(this[SettingsKeys.lastMode]) ?: d.lastMode,
@@ -96,6 +98,7 @@ internal fun MutablePreferences.writeSettings(s: Settings) {
     this[SettingsKeys.calibrationFactor] = s.calibrationFactor
     this[SettingsKeys.backgroundGps] = s.backgroundGps
     this[SettingsKeys.forceLocationManager] = s.forceLocationManager
+    this[SettingsKeys.stationaryFilter] = s.stationaryFilter
     this[SettingsKeys.showTripToolbar] = s.showTripToolbar
     this[SettingsKeys.rallyOffsetMs] = s.rallyOffsetMs
     this[SettingsKeys.lastMode] = s.lastMode.name

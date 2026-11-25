@@ -14,7 +14,7 @@ class SettingsMappingTest {
     @Test fun round_trip() {
         val s = Settings(
             distanceUnit = DistanceUnit.MI, trip1Unit = DistanceUnit.KM, speedUnit = SpeedUnit.MPH,
-            calibrationFactor = 1.02, rallyOffsetMs = -1500, lastMode = Mode.LIAISON,
+            calibrationFactor = 1.02, rallyOffsetMs = -1500, lastMode = Mode.LIAISON, stationaryFilter = false,
             tapActions = setOf(InputAction.PLUS_10, InputAction.PAUSE_TRIPS), volUpTapActions = emptySet(),
             liaison = LiaisonState(100L, 5, 600L),
         )
