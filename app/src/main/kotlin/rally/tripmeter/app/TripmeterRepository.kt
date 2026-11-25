@@ -1,0 +1,255 @@
+package rally.tripmeter.app
+
+import android.app.Application
+import android.content.Intent
+import android.location.Location
+import android.os.SystemClock
+import android.util.Log
+import androidx.core.content.ContextCompat
+import java.io.IOException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
+import rally.tripmeter.app.data.SettingsRepository
+import rally.tripmeter.app.data.StateStore
+import rally.tripmeter.app.location.LocationSource
+import rally.tripmeter.app.location.PermissionState
+import rally.tripmeter.engine.Fix
+import rally.tripmeter.engine.GeoPoint
+import rally.tripmeter.engine.LocationStatus
+import rally.tripmeter.engine.OdoReading
+import rally.tripmeter.engine.OdometerEngine
+import rally.tripmeter.engine.Trip
+import rally.tripmeter.engine.TripOps
+import rally.tripmeter.engine.TripsSnapshot
+import rally.tripmeter.engine.liveLocationStatus
+import rally.tripmeter.engine.restore
+import rally.tripmeter.engine.snapshot
+
+enum class TripId { TRIP1, TRIP2 }
+
+/**
+ * odoA time of a trip that has been restored (or created) but not yet bound to this session's
+ * odometer. Such a trip is frozen (`r.timeMs <= odoA.timeMs` for every reading), so it shows its saved
+ * values until the first engine state, or until a trip operation rebases it.
+ */
+internal const val PENDING_TIME_MS = Long.MAX_VALUE
+
+internal val PENDING_READING = OdoReading(0.0, PENDING_TIME_MS)
+
+/** The trips shown before the first fix: the snapshot (or fresh running trips), frozen and unbound. */
+internal fun initialTrips(snapshot: TripsSnapshot?): Map<TripId, Trip> =
+    if (snapshot == null) {
+        TripId.entries.associateWith { TripOps.initialRunning(PENDING_READING, null) }
+    } else {
+        mapOf(TripId.TRIP1 to snapshot.trip1.restore(PENDING_READING), TripId.TRIP2 to snapshot.trip2.restore(PENDING_READING))
+    }
+
+/** Binds a still-pending trip to reading [r] (restore semantics: odoA = r, saved accum/time kept). */
+internal fun bindPending(t: Trip, r: OdoReading): Trip {
+    val d = t.data ?: return t
+    return if (d.odoA.timeMs == PENDING_TIME_MS) t.copy(data = d.copy(odoA = r)) else t
+}
+
+internal fun Trip.isRunning(): Boolean {
+    val d = data ?: return false
+    return !d.stopped && !config.paused
+}
+
+internal fun Map<TripId, Trip>.anyRunning(): Boolean = values.any { it.isRunning() }
+
+internal fun Map<TripId, Trip>.toSnapshot(r: OdoReading): TripsSnapshot =
+    TripsSnapshot(getValue(TripId.TRIP1).snapshot(r), getValue(TripId.TRIP2).snapshot(r))
+
+/**
+ * Application-scoped owner of the location flow, the odometer engine and the trip state.
+ * All engine/trip mutation happens under [lock]; saves run on a single-threaded IO context.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+class TripmeterRepository(
+    private val app: Application,
+    private val settings: SettingsRepository,
+    private val store: StateStore,
+    private val scope: CoroutineScope,
+) {
+    private val lock = Any()
+    private val engine = OdometerEngine()
+    private val locationSource = LocationSource(app)
+    private val permissionState = PermissionState(app)
+
+    /** True once the first engine state of this process has bound the pending trips. */
+    private var bound = false
+
+    private val _trips = MutableStateFlow(initialTrips(store.load()))
+    val trips: StateFlow<Map<TripId, Trip>> = _trips.asStateFlow()
+
+    private val _lastFix = MutableStateFlow<Location?>(null)
+    val lastFix: StateFlow<Location?> = _lastFix.asStateFlow()
+
+    private val _locationStatus = MutableStateFlow(LocationStatus.SEARCHING)
+    val locationStatus: StateFlow<LocationStatus> = _locationStatus.asStateFlow()
+
+    private val _calibrationFixes = MutableSharedFlow<Pair<Fix, Long>>(
+        extraBufferCapacity = 256,
+        onBufferOverflow = BufferOverflow.DROP_OLDEST,
+    )
+    val calibrationFixes: SharedFlow<Pair<Fix, Long>> = _calibrationFixes.asSharedFlow()
+
+    private val fineGranted = MutableStateFlow(permissionState.hasFine())
+    private val pendingSave = MutableStateFlow<TripsSnapshot?>(null)
+    private val saveDispatcher = Dispatchers.IO.limitedParallelism(1)
+
+    init {
+        refreshPermission()
+        startSaver()
+        startLocation()
+        startBackgroundServiceControl()
+        startTicker()
+    }
+
+    fun reading(): OdoReading = synchronized(lock) { engine.read(SystemClock.elapsedRealtime()) }
+
+    fun speedMps(): Double = synchronized(lock) { engine.state?.speedMps ?: 0.0 }
+
+    /** Applies [op] to the given trips at the current reading and position, then saves. */
+    fun apply(ids: Set<TripId>, op: (Trip, OdoReading, GeoPoint?) -> Trip) {
+        synchronized(lock) {
+            val r = engine.read(SystemClock.elapsedRealtime())
+            val geo = _lastFix.value?.let { GeoPoint(it.latitude, it.longitude) }
+            _trips.value = _trips.value.mapValues { (id, t) -> if (id in ids) op(t, r, geo) else t }
+            requestSaveLocked(r)
+        }
+    }
+
+    /** Re-reads permission and services state; starts/stops location collection accordingly. */
+    fun refreshPermission() {
+        fineGranted.value = permissionState.hasFine()
+        recomputeStatus()
+    }
+
+    private fun onLocation(loc: Location) {
+        val now = SystemClock.elapsedRealtime()
+        val fix = Fix(
+            loc.latitude,
+            loc.longitude,
+            if (loc.hasSpeed()) loc.speed.toDouble() else null,
+            if (loc.hasAccuracy()) loc.accuracy.toDouble() else null,
+        )
+        synchronized(lock) {
+            val state = engine.onFix(fix, now)
+            var trips = _trips.value
+            if (state != null && !bound) {
+                bound = true
+                val r = engine.read(now)
+                trips = trips.mapValues { (_, t) -> bindPending(t, r) }
+            }
+            val geo = GeoPoint(fix.lat, fix.lon)
+            trips = trips.mapValues { (_, t) -> TripOps.onPosition(t, geo, fix.speedMps) }
+            _trips.value = trips
+            _lastFix.value = loc
+        }
+        _calibrationFixes.tryEmit(fix to now)
+    }
+
+    private fun startLocation() {
+        var lastForce: Boolean? = null
+        scope.launch {
+            combine(settings.settings, fineGranted) { s, granted -> s to granted }
+                .onEach { (s, _) -> synchronized(lock) { engine.setCalibrationFactor(s.calibrationFactor) } }
+                .map { (s, granted) -> s.forceLocationManager to granted }
+                .distinctUntilChanged()
+                .flatMapLatest { (force, granted) ->
+                    if (lastForce != null && lastForce != force) synchronized(lock) { engine.resetLocation() }
+                    lastForce = force
+                    if (granted) {
+                        locationSource.fixes(force).catch { e -> Log.w(TAG, "Location updates failed", e) }
+                    } else {
+                        emptyFlow()
+                    }
+                }
+                .catch { e -> Log.w(TAG, "Location pipeline failed", e) }
+                .collect { onLocation(it) }
+        }
+    }
+
+    private fun startBackgroundServiceControl() {
+        scope.launch {
+            combine(settings.settings.map { it.backgroundGps }, fineGranted) { bg, granted -> bg && granted }
+                .distinctUntilChanged()
+                .collect { run -> setBackgroundService(run) }
+        }
+    }
+
+    private fun setBackgroundService(run: Boolean) {
+        val intent = Intent(app, BackgroundGpsService::class.java)
+        try {
+            if (run) ContextCompat.startForegroundService(app, intent) else app.stopService(intent)
+        } catch (e: Exception) {
+            // e.g. ForegroundServiceStartNotAllowedException when the process starts in the background.
+            Log.w(TAG, "Could not ${if (run) "start" else "stop"} background GPS service", e)
+        }
+    }
+
+    /** Once a second: recompute the location status and save while any trip is running. */
+    private fun startTicker() {
+        scope.launch {
+            while (true) {
+                delay(1000)
+                refreshPermission()
+                synchronized(lock) {
+                    if (_trips.value.anyRunning()) requestSaveLocked(engine.read(SystemClock.elapsedRealtime()))
+                }
+            }
+        }
+    }
+
+    private fun recomputeStatus() {
+        val loc = _lastFix.value
+        val fixAgeMs = loc?.let { SystemClock.elapsedRealtime() - it.elapsedRealtimeNanos / 1_000_000 }
+        _locationStatus.value = liveLocationStatus(
+            permissionState.status(),
+            loc?.takeIf { it.hasAccuracy() }?.accuracy?.toDouble(),
+            loc?.takeIf { it.hasSpeed() }?.speed?.toDouble(),
+            fixAgeMs,
+        )
+    }
+
+    /** Must hold [lock]. Freezes the trips at [r] and hands the snapshot to the saver. */
+    private fun requestSaveLocked(r: OdoReading) {
+        pendingSave.value = _trips.value.toSnapshot(r)
+    }
+
+    /** Writes the latest requested snapshot (conflated, in order) on a single-threaded IO context. */
+    private fun startSaver() {
+        scope.launch(saveDispatcher) {
+            pendingSave.filterNotNull().collect { snap ->
+                try {
+                    store.save(snap)
+                } catch (e: IOException) {
+                    Log.w(TAG, "Saving trip state failed", e)
+                }
+            }
+        }
+    }
+
+    private companion object {
+        const val TAG = "TripmeterRepository"
+    }
+}

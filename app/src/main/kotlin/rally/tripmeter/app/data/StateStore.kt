@@ -1,6 +1,7 @@
 package rally.tripmeter.app.data
 
 import java.io.File
+import java.io.FileOutputStream
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
@@ -11,9 +12,16 @@ import rally.tripmeter.engine.TripsSnapshot
 class StateStore(private val file: File) {
     private val json = Json { ignoreUnknownKeys = true }
 
+    /** Writes to a tmp file, syncs it to disk, then atomically replaces [file]. */
+    @Synchronized
     fun save(s: TripsSnapshot) {
         val tmp = File(file.absoluteFile.parentFile, file.name + ".tmp")
-        tmp.writeText(json.encodeToString(TripsSnapshot.serializer(), s))
+        val bytes = json.encodeToString(TripsSnapshot.serializer(), s).toByteArray(Charsets.UTF_8)
+        FileOutputStream(tmp).use { out ->
+            out.write(bytes)
+            out.flush()
+            out.fd.sync()
+        }
         try {
             Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
         } catch (e: AtomicMoveNotSupportedException) {
