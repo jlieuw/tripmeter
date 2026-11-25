@@ -1,0 +1,34 @@
+package io.github.jlieuw.tripmeter.app.data
+
+import io.github.jlieuw.tripmeter.engine.DistanceUnit
+import io.github.jlieuw.tripmeter.engine.LiaisonState
+import io.github.jlieuw.tripmeter.engine.SpeedUnit
+
+enum class Mode { TRIPMETER, AVERAGE_SPEED, LIAISON }
+
+enum class InputAction { RESET_TRIP1, RESET_TRIP2, PLUS_10, PLUS_100, MINUS_10, MINUS_100, PAUSE_TRIPS }
+
+data class Settings(
+    val distanceUnit: DistanceUnit = DistanceUnit.KM,
+    val trip1Unit: DistanceUnit? = null,
+    val trip2Unit: DistanceUnit? = null,
+    val speedUnit: SpeedUnit = SpeedUnit.KMH,
+    val extraSpeedDecimal: Boolean = false,
+    val calibrationFactor: Double = 1.0,
+    val backgroundGps: Boolean = false,
+    val forceLocationManager: Boolean = false,
+    val showTripToolbar: Boolean = true,
+    val rallyOffsetMs: Long = 0,
+    val lastMode: Mode = Mode.TRIPMETER,
+    val tapActions: Set<InputAction> = emptySet(),
+    val longPressActions: Set<InputAction> = setOf(InputAction.RESET_TRIP1, InputAction.RESET_TRIP2),
+    val volUpTapActions: Set<InputAction> = setOf(InputAction.RESET_TRIP1),
+    val volDownLongPressActions: Set<InputAction> = setOf(InputAction.RESET_TRIP1, InputAction.RESET_TRIP2),
+    val liaison: LiaisonState = LiaisonState(),
+) {
+    /** Unit for trip 1, falling back to [distanceUnit]. */
+    val effectiveTrip1Unit: DistanceUnit get() = trip1Unit ?: distanceUnit
+
+    /** Unit for trip 2, falling back to [distanceUnit]. */
+    val effectiveTrip2Unit: DistanceUnit get() = trip2Unit ?: distanceUnit
+}

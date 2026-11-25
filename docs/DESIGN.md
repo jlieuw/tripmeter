@@ -1,0 +1,87 @@
+# Design
+
+## Purpose
+
+A personal tripmeter for navigation rally driving, where accurate distance and speed matter most.
+Phone GPS only, English UI, dark theme, large tabular numbers readable at a glance.
+
+## Screens (modes)
+
+- **Tripmeter:** Trip 1 and Trip 2 (stacked when tall, side by side when wide) above current speed (5:3).
+- **Average speed:** as Tripmeter, with the bottom row [Average speed (Trip 2) | Speed].
+- **Liaison:** [Last TC | Allowed time | Next TC], "Time to TC" countdown, [Trip 1 | Trip 2],
+  [Average speed (Trip 2) | Speed]. Portrait: time controls above trips (3:4); landscape: side by side.
+
+The app bar shows the rally clock (tap to set). The drawer switches modes, opens Settings, and
+shows the calibration factor when it is not 1.0. The last mode is remembered. A status bar
+explains GPS problems (searching, location off, permission denied, precise location needed,
+poor signal, unavailable) with a button to fix them.
+
+## Distance measurement (`engine/`)
+
+- Timestamps are `SystemClock.elapsedRealtime()` at the moment a fix is processed.
+- Fixes with reported accuracy worse than **50 m** are ignored.
+- Distances use the haversine formula with Earth radius **6,371,000 m**.
+- **Anchor/chord commit:** distance from the last anchor is committed once the straight chord is
+  at least `max(accuracy, 15 m × min(Δt since anchor, 1 s))`. Between commits, a trail of
+  intermediate points (≥ 1 m apart, halved above 5000 points) is kept. On commit, the chord plus
+  the extra length of the curved path beyond the chord is added: only points that progress
+  monotonically forward along the chord count, and only hops longer than a jitter tolerance of
+  `max(1.5 × worst accuracy, 5 m)` (15 m without accuracy). This keeps distance from creeping up
+  while stationary and from cutting corners.
+- **Odometer:** session odometer starting at 0; never decreases (`max(committed + live chord,
+  previous)`). Speed is the minimum of chord speed, step speed and GPS speed (× calibration
+  factor), and reads 0 when no fix arrived for 3 s. Between fixes the reading is dead-reckoned at
+  the current speed for at most 3 s.
+- **Calibration factor** (default 1.0) multiplies all new distance.
+- Golden test data in `engine/src/test/resources/golden/` pins the engine's numeric behaviour.
+
+## Trips
+
+Each trip has `reversed`/`paused` flags and data: start reading, accumulated distance and time,
+stopped flag, max speed. Distance = accumulated ± (odometer − start), frozen while paused or
+stopped. Every operation first rebases (folds the current value into the accumulated value).
+
+| Operation | Effect |
+|---|---|
+| reset | distance and time to 0, max speed cleared |
+| add(±m) | adds m to the shown value (also when reversed) |
+| set(m, elapsed?) | sets distance (and optionally elapsed time) |
+| reverse / pause | toggles the flag |
+| start / stop | resumes / freezes the trip |
+
+Trips are saved after every operation and every second while running (atomic write, fsync), so
+they survive a crash, swipe-away or reboot; distance driven while the app was not running is not
+recovered. Display: 2 decimals, truncated; km or mi (per-trip override possible).
+
+## Controls
+
+- **Toolbar** (acts on both trips): Reverse · − · Pause · + · Setup · Edit.
+  − / + tap = ±0.01 (unit), hold = ±0.1 repeating with acceleration.
+- **Edit:** set distance and optionally average speed (sets elapsed time) for a chosen trip.
+- **Setup:** per-trip unit override and start/stop.
+- **Screen / volume keys** (configurable): long-press screen resets both trips, volume-up resets
+  Trip 1, volume-down long-press resets both trips. Volume keys never change media volume while the
+  app is in front.
+
+## Rally clock and liaison
+
+- Rally time = device time + a user offset, set with HH:MM:SS wheels (nearest ±12 h, DST-safe);
+  the display ticks on whole rally seconds.
+- Liaison: Last TC is stored as a full rally date-time (nearest occurrence within ±12 h of the
+  picked time, so sections across midnight work), plus an allowed time.
+  Next TC = Last TC + allowed time. Time to TC counts down in whole seconds and goes negative
+  after the TC time.
+
+## Calibration
+
+Enter a factor directly, or calibrate by driving a known distance: START and STOP positions are
+interpolated to the exact button press, measurement uses its own odometer at factor 1.0, and the
+new factor = real distance / measured distance, rounded to 4 decimals, with a warning outside
+0.8–1.2.
+
+## Location and background
+
+Fused location provider at high accuracy, 50 ms interval, no distance filter (optionally Android
+LocationManager GPS). An optional "Background GPS" foreground service keeps full-rate GPS with
+the screen off. The screen stays on while the app is visible.

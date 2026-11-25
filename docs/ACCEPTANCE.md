@@ -25,7 +25,7 @@ items 13–20 were added after the final branch review.
 | 11 | With background GPS on, the screen locked for 2 min while driving keeps counting the distance. | [ ] | |
 | 12 | Swipe the app away mid-trip and reopen: the trips continue from their saved values, with reversed/paused preserved. | [ ] | |
 | 13 | Background GPS starts after a cold launch (notification "Background GPS is active" appears with background GPS on). | [ ] | |
-| 14 | Background GPS recovers after the process is killed with the screen off (e.g. `adb shell am kill rally.tripmeter.app` while locked, or killed by the system): on unlocking/reopening, the service and distance counting resume. | [ ] | |
+| 14 | Background GPS recovers after the process is killed with the screen off (e.g. `adb shell am kill io.github.jlieuw.tripmeter` while locked, or killed by the system): on unlocking/reopening, the service and distance counting resume. | [ ] | |
 | 15 | Volume-down long-press runs its configured actions (delivered while the app is in front; media volume unchanged). | [ ] | |
 | 16 | Landscape: a display cutout (notch / punch-hole) does not cover any digits, in both landscape orientations. | [ ] | |
 | 17 | Tunnel / GPS gap: while fixes stop, the speed panel drops to 0 within ~3 s, the status shows the lost fix, and distance resumes sensibly once fixes return (no jump). | [ ] | |

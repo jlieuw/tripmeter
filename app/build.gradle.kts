@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "rally.tripmeter.app"
+    namespace = "io.github.jlieuw.tripmeter.app"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "rally.tripmeter.app"
+        applicationId = "io.github.jlieuw.tripmeter"
         minSdk = 26
         targetSdk = 35
         versionCode = 1

@@ -10,6 +10,7 @@
 
     <application
         android:name=".TripmeterApp"
+        android:allowBackup="false"
         android:label="Rally Tripmeter"
         android:theme="@style/Theme.Tripmeter">
         <activity
