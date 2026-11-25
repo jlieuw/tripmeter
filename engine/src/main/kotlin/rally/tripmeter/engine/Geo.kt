@@ -1,5 +1,6 @@
 package rally.tripmeter.engine
 
+import kotlinx.serialization.Serializable
 import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -7,6 +8,7 @@ import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
 
+@Serializable
 data class GeoPoint(val lat: Double, val lon: Double)
 
 object Geo {
