@@ -6,7 +6,8 @@ import android.location.Location
 import android.os.SystemClock
 import android.util.Log
 import androidx.core.content.ContextCompat
-import java.io.IOException
+import kotlin.math.min
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -18,7 +19,6 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.launch
 import rally.tripmeter.app.data.SettingsRepository
 import rally.tripmeter.app.data.StateStore
@@ -73,6 +74,9 @@ internal fun Trip.isRunning(): Boolean {
     val d = data ?: return false
     return !d.stopped && !config.paused
 }
+
+/** Back-off before retry [attempt] (0-based) of a failed location flow: 2 s, 4 s, ... capped at 30 s. */
+internal fun retryDelayMs(attempt: Long): Long = min(30_000L, 2_000L * (attempt.coerceIn(0L, 15L) + 1))
 
 internal fun Map<TripId, Trip>.anyRunning(): Boolean = values.any { it.isRunning() }
 
@@ -191,14 +195,30 @@ class TripmeterRepository(
                     if (lastForce != null && lastForce != force) synchronized(lock) { engine.resetLocation() }
                     lastForce = force
                     if (granted) {
-                        locationSource.fixes(force).catch { e -> Log.w(TAG, "Location updates failed", e) }
+                        // Retry with back-off instead of silently ending location updates.
+                        locationSource.fixes(force).retryWhen { e, attempt -> retryAfter("Location updates failed", e, attempt) }
                     } else {
                         emptyFlow()
                     }
                 }
-                .catch { e -> Log.w(TAG, "Location pipeline failed", e) }
-                .collect { onLocation(it) }
+                .retryWhen { e, attempt -> retryAfter("Location pipeline failed", e, attempt) }
+                .collect { loc ->
+                    // A bad fix must not end the collector (and with it all location updates).
+                    try {
+                        onLocation(loc)
+                    } catch (e: Exception) {
+                        Log.w(TAG, "Handling a location fix failed", e)
+                    }
+                }
         }
+    }
+
+    /** retryWhen predicate: logs [e], waits min(30 s, 2 s × (attempt + 1)), then retries. */
+    private suspend fun retryAfter(what: String, e: Throwable, attempt: Long): Boolean {
+        if (e is CancellationException) return false
+        Log.w(TAG, "$what (attempt ${attempt + 1}); retrying", e)
+        delay(retryDelayMs(attempt))
+        return true
     }
 
     private fun startBackgroundServiceControl() {
@@ -276,7 +296,10 @@ class TripmeterRepository(
             pendingSave.filterNotNull().collect { snap ->
                 try {
                     store.save(snap)
-                } catch (e: IOException) {
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // Any failure (I/O, serialization, ...) must not end the saver.
                     Log.w(TAG, "Saving trip state failed", e)
                 }
             }
