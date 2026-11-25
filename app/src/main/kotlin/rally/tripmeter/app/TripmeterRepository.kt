@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
@@ -116,6 +117,17 @@ class TripmeterRepository(
     private val pendingSave = MutableStateFlow<TripsSnapshot?>(null)
     private val saveDispatcher = Dispatchers.IO.limitedParallelism(1)
 
+    /**
+     * Whether the background GPS service should run (`backgroundGps && fine permission`); null until
+     * first evaluated in this process. [BackgroundGpsService] reads it after `startForeground` and
+     * stops itself when it is false, so a stop never races a pending start.
+     */
+    @Volatile
+    var backgroundServiceWanted: Boolean? = null
+        private set
+
+    private val serviceLock = Any()
+
     init {
         refreshPermission()
         startSaver()
@@ -197,12 +209,34 @@ class TripmeterRepository(
         }
     }
 
-    private fun setBackgroundService(run: Boolean) {
+    /**
+     * Re-evaluates whether the background GPS service should run and starts/stops it accordingly.
+     * Idempotent. Called when the activity comes to the foreground (where a foreground-service start
+     * is allowed), so a start that failed earlier (e.g. process started in the background) is retried.
+     */
+    fun syncBackgroundService() {
+        scope.launch {
+            val run = settings.settings.first().backgroundGps && permissionState.hasFine()
+            setBackgroundService(run)
+        }
+    }
+
+    private fun setBackgroundService(run: Boolean) = synchronized(serviceLock) {
+        backgroundServiceWanted = run
         val intent = Intent(app, BackgroundGpsService::class.java)
         try {
-            if (run) ContextCompat.startForegroundService(app, intent) else app.stopService(intent)
+            if (run) {
+                // Already foreground: a redundant start would leave a pending startForeground that a
+                // later stopService could race.
+                if (!BackgroundGpsService.isForeground) ContextCompat.startForegroundService(app, intent)
+            } else if (BackgroundGpsService.isForeground) {
+                // Only stop a service that has reached startForeground; a start still pending stops
+                // itself once it sees backgroundServiceWanted == false.
+                app.stopService(intent)
+            }
         } catch (e: Exception) {
-            // e.g. ForegroundServiceStartNotAllowedException when the process starts in the background.
+            // e.g. ForegroundServiceStartNotAllowedException when the process starts in the background;
+            // retried by syncBackgroundService() on the next activity start.
             Log.w(TAG, "Could not ${if (run) "start" else "stop"} background GPS service", e)
         }
     }

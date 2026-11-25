@@ -97,6 +97,9 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         // Covers returning from the system location / app settings screens.
-        (application as TripmeterApp).repo.refreshPermission()
+        val repo = (application as TripmeterApp).repo
+        repo.refreshPermission()
+        // In the foreground a foreground-service start is allowed: retry one that failed earlier.
+        repo.syncBackgroundService()
     }
 }

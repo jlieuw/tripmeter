@@ -21,15 +21,36 @@ class BackgroundGpsService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        // Always call startForeground first: the service was launched with startForegroundService, and
+        // stopping before startForeground succeeds crashes the app ("did not then call startForeground").
         try {
             ServiceCompat.startForeground(this, NOTIFICATION_ID, buildNotification(), foregroundType())
         } catch (e: Exception) {
-            // Missing permission or not allowed to start from the background: give up quietly.
+            // Missing permission or not allowed to start from the background: give up quietly, without
+            // stopSelf(). The repository retries when the activity is next started.
             Log.w(TAG, "startForeground failed", e)
-            stopSelf()
+            return START_NOT_STICKY
+        }
+        isForeground = true
+        // A stop requested while this start was pending: honour it now that startForeground succeeded.
+        // null = the repository has not evaluated yet (e.g. sticky restart): keep running; it will stop
+        // the service if needed.
+        if ((application as TripmeterApp).repo.backgroundServiceWanted == false) {
+            stopForegroundAndSelf()
             return START_NOT_STICKY
         }
         return START_STICKY
+    }
+
+    override fun onDestroy() {
+        isForeground = false
+        super.onDestroy()
+    }
+
+    private fun stopForegroundAndSelf() {
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        isForeground = false
+        stopSelf()
     }
 
     private fun foregroundType(): Int =
@@ -53,9 +74,14 @@ class BackgroundGpsService : Service() {
             .build()
     }
 
-    private companion object {
-        const val TAG = "BackgroundGpsService"
-        const val CHANNEL_ID = "background_gps"
-        const val NOTIFICATION_ID = 1
+    companion object {
+        /** True between a successful startForeground and onDestroy / self-stop. */
+        @Volatile
+        var isForeground = false
+            private set
+
+        private const val TAG = "BackgroundGpsService"
+        private const val CHANNEL_ID = "background_gps"
+        private const val NOTIFICATION_ID = 1
     }
 }
