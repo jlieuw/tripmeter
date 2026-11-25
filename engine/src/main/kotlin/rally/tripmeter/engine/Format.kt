@@ -28,7 +28,8 @@ object Format {
     fun factor(f: Double): String = String.format(Locale.US, "%.3f", f)
 
     /** Parses user input that may use a comma as decimal separator. Null if not a number. */
-    fun parseDecimal(text: String): Double? = text.trim().replace(',', '.').toDoubleOrNull()
+    fun parseDecimal(text: String): Double? =
+        text.trim().replace(',', '.').toDoubleOrNull()?.takeIf { it.isFinite() }
 
     /** Allowed time as e.g. "1h 5m 30s"; zero parts are omitted, zero duration is "0s". */
     fun allowedTime(d: Duration): String {
