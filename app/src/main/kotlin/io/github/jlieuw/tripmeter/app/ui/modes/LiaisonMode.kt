@@ -52,11 +52,12 @@ fun LiaisonMode(
                     if (liaison.countdownSet) null else onOpenTimeControls,
                     Modifier.weight(1f).fillMaxSize(),
                 )
+                // Schedule gets the most room: it carries the penalty warning.
                 LabeledValuePanel(
                     "Ideal dist", liaison.idealDistance, liaison.idealDistanceUnit, onOpenTimeControls,
-                    Modifier.weight(1f).fillMaxSize(),
+                    Modifier.weight(0.8f).fillMaxSize(),
                 )
-                SchedulePanel(liaison.schedule, liaison.scheduleDetail, liaison.scheduleOff, Modifier.weight(1f).fillMaxSize())
+                SchedulePanel(liaison.schedule, liaison.scheduleDetail, liaison.scheduleOff, Modifier.weight(1.2f).fillMaxSize())
             }
         }
     }

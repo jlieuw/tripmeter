@@ -69,7 +69,10 @@ object Liaison {
     fun schedule(s: LiaisonState, travelledM: Double, rallyNow: LocalDateTime): Schedule? {
         val ideal = idealTimeAt(s, travelledM) ?: return null
         val minutes = Duration.between(ideal.truncatedTo(ChronoUnit.MINUTES), rallyNow.truncatedTo(ChronoUnit.MINUTES)).toMinutes()
-        val deviation = (Duration.between(rallyNow, ideal).toMillis() / 1000.0).roundToLong()
+        var deviation = (Duration.between(rallyNow, ideal).toMillis() / 1000.0).roundToLong()
+        // Rounding must not contradict a lost minute: show at least 1 s on the penalty side.
+        if (minutes > 0 && deviation >= 0) deviation = -1
+        if (minutes < 0 && deviation <= 0) deviation = 1
         return Schedule(minutes, deviation)
     }
 }

@@ -33,7 +33,7 @@ device test.
 | 23 | Standing-still filter, stop-and-go: drive, stop for 1–2 min, drive on; the trip neither jumps nor loses distance compared with a known distance. | [ ] | |
 | 24 | Standing-still filter off: the setting switches back to the baseline behaviour (parked drift reappears in poor GPS). | [ ] | |
 | 25 | Liaison recommended average ("Rec. avg"): set Last TC = now, Allowed 45 m, Ideal distance 30 (km) with Trip 2 at 0 → about 40 km/h, rising slowly while parked (time runs, distance doesn't); driving faster than needed lowers it; Clear removes it ('–'). The three bottom panels (Average, Rec. avg, Speed) show their labels and units on one line in portrait and landscape. | [ ] | |
-| 26 | Schedule (secret TCs): with Last TC = now, Allowed 45 m, Ideal 30 km, parked with Trip 2 = 0: shows ON TIME ("on schedule" counting into "late"), then "1 MIN LATE" once the rally clock reaches the next minute; driving faster than 40 km/h turns it EARLY; the Ideal dist panel shows 30.00 km and opens Time Controls when tapped. | [ ] | |
+| 26 | Schedule (secret TCs): with Last TC = now, Allowed 45 m, Ideal 30 km, parked with Trip 2 = 0: shows ON TIME ("on schedule" counting into "late"), then "1 LATE" (accent colour, at least as large as "ON TIME") once the rally clock reaches the next minute; driving faster than 40 km/h turns it EARLY; when driving exactly on pace EARLY/LATE may flash for about a second around minute boundaries (expected); the Ideal dist panel shows 30.00 km and opens Time Controls when tapped. | [ ] | |
 
 ## Passed (first run)
 

@@ -87,9 +87,11 @@ recovered. Display: 2 decimals, truncated; km or mi (per-trip override possible)
 - **Schedule (secret time controls):** with an even pace over the section, the ideal time at the
   current position = Last TC + Trip 2 × (allowed time ÷ ideal distance). A secret control scores
   per clock minute (only the minute counts), so the large line shows the clock-minute difference
-  between rally time now and that ideal time ("ON TIME", "1 MIN EARLY", "2 MIN LATE"; early/late
-  in the accent colour) and the small line the exact deviation ("0:38 early"). "–" without Last TC,
-  allowed time or ideal distance. A wrong Trip 2 (e.g. after a wrong turn) shifts it equally.
+  between rally time now and that ideal time ("ON TIME", "1 EARLY", "2 LATE" — minutes; early/late
+  in the accent colour) and the small line the exact deviation ("0:38 early"; never "on schedule"
+  while a minute would be lost). "–" without Last TC, allowed time or ideal distance. Trip 2 is
+  taken as the distance since Last TC, so reset (or set) it at the TC; a wrong Trip 2 (e.g. after a
+  wrong turn) shifts the schedule equally.
 
 ## Calibration
 

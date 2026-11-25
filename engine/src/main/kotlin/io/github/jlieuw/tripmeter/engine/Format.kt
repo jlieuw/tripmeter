@@ -64,11 +64,14 @@ object Format {
         }
     }
 
-    /** Secret-TC score right now: "ON TIME", "N MIN EARLY" (negative) or "N MIN LATE" (positive). */
+    /**
+     * Secret-TC score right now in minutes: "ON TIME", "N EARLY" (negative) or "N LATE" (positive).
+     * Kept as short as "ON TIME" so a penalty is drawn at least as large as on-time.
+     */
     fun scheduleStatus(penaltyMinutes: Long): String = when {
         penaltyMinutes == 0L -> "ON TIME"
-        penaltyMinutes < 0 -> "${-penaltyMinutes} MIN EARLY"
-        else -> "$penaltyMinutes MIN LATE"
+        penaltyMinutes < 0 -> "${-penaltyMinutes} EARLY"
+        else -> "$penaltyMinutes LATE"
     }
 
     /** Exact deviation from the schedule: "M:SS early" (positive), "M:SS late" or "on schedule". */

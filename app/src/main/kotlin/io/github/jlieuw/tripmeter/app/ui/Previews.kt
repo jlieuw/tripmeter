@@ -27,6 +27,11 @@ private fun Average() = TripmeterTheme { AverageSpeedMode(t1, t2, "52.3", "87.4"
 @Composable
 private fun Liaison() = TripmeterTheme { LiaisonMode(liaison, t1, t2, "52.3", "87.4", "km/h", {}) }
 
+@Composable
+private fun LiaisonPenalty() = TripmeterTheme {
+    LiaisonMode(liaison.copy(schedule = "10 EARLY", scheduleDetail = "9:42 early", scheduleOff = true), t1, t2, "52.3", "87.4", "km/h", {})
+}
+
 @Preview(name = "Tripmeter portrait", device = PORTRAIT, showBackground = true)
 @Composable
 fun TripmeterPortraitPreview() = Tripmeter()
@@ -50,3 +55,11 @@ fun LiaisonPortraitPreview() = Liaison()
 @Preview(name = "Liaison landscape", device = LANDSCAPE, showBackground = true)
 @Composable
 fun LiaisonLandscapePreview() = Liaison()
+
+@Preview(name = "Liaison penalty portrait", device = PORTRAIT, showBackground = true)
+@Composable
+private fun LiaisonPenaltyPortrait() = LiaisonPenalty()
+
+@Preview(name = "Liaison penalty landscape", device = LANDSCAPE, showBackground = true)
+@Composable
+private fun LiaisonPenaltyLandscape() = LiaisonPenalty()
