@@ -1,6 +1,13 @@
 package rally.tripmeter.app.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import rally.tripmeter.app.input.InputActions
+import rally.tripmeter.app.ui.controls.TripEditSheet
+import rally.tripmeter.app.ui.controls.TripSetupSheet
+import rally.tripmeter.app.ui.controls.TripToolbar
+import rally.tripmeter.app.data.InputAction
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -63,6 +70,8 @@ fun MainScreen(
     val actions = rememberLocationActions()
     val scope = rememberCoroutineScope()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
+    var showEdit by rememberSaveable { mutableStateOf(false) }
+    var showSetup by rememberSaveable { mutableStateOf(false) }
 
     // First launch: ask for location permission once automatically.
     var autoAsked by rememberSaveable { mutableStateOf(false) }
@@ -133,15 +142,31 @@ fun MainScreen(
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Black),
                 )
             },
-            bottomBar = bottomBar,
+            bottomBar = {
+                Column {
+                    if (settings.showTripToolbar) {
+                        TripToolbar(app.repo, settings, onSetup = { showSetup = true }, onEdit = { showEdit = true })
+                    }
+                    bottomBar()
+                }
+            },
         ) { padding ->
             Column(Modifier.padding(padding).fillMaxSize()) {
                 StatusBar(status, actions.enable, actions.allow, actions.resolve)
-                Box(Modifier.weight(1f).fillMaxSize()) {
+                Box(
+                    Modifier.weight(1f).fillMaxSize().pointerInput(settings) {
+                        detectTapGestures(
+                            onTap = { InputActions.execute(settings.tapActions, app.repo, settings) },
+                            onLongPress = { InputActions.execute(settings.longPressActions, app.repo, settings) },
+                        )
+                    },
+                ) {
                     ModeContent(app, settings, rallyNow, onOpenTimeControls)
                 }
             }
         }
+        if (showEdit) TripEditSheet(app.repo, settings, onDismiss = { showEdit = false })
+        if (showSetup) TripSetupSheet(app.repo, app.settings, settings, onDismiss = { showSetup = false })
     }
 }
 
@@ -168,7 +193,7 @@ private fun ModeContent(
             unit = unit.label,
             paused = t.config.paused,
             reversed = t.config.reversed,
-            hint = null, // TODO(Task 11): hint from configured screen actions.
+            hint = resetHint(id, settings),
         )
     }
 
@@ -193,5 +218,14 @@ private fun ModeContent(
             )
             LiaisonMode(ui, trip1, trip2, avg, speed, speedUnit, onOpenTimeControls)
         }
+    }
+}
+
+private fun resetHint(id: TripId, s: Settings): String? {
+    val reset = if (id == TripId.TRIP1) InputAction.RESET_TRIP1 else InputAction.RESET_TRIP2
+    return when {
+        reset in s.longPressActions -> "Long press to reset"
+        reset in s.tapActions -> "Tap to reset"
+        else -> null
     }
 }

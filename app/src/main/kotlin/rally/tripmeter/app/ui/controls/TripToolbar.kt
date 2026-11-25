@@ -1,0 +1,117 @@
+package rally.tripmeter.app.ui.controls
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import rally.tripmeter.app.TripId
+import rally.tripmeter.app.TripmeterRepository
+import rally.tripmeter.app.data.InputAction
+import rally.tripmeter.app.data.Settings
+import rally.tripmeter.app.input.InputActions
+import rally.tripmeter.app.ui.theme.AccentColor
+import rally.tripmeter.app.ui.theme.LabelColor
+import rally.tripmeter.app.ui.theme.PanelColor
+import rally.tripmeter.engine.HoldRepeat
+import rally.tripmeter.engine.TripOps
+
+/** Reverse · − · Pause · + · Setup · Edit, acting on both trips. */
+@Composable
+fun TripToolbar(
+    repo: TripmeterRepository,
+    settings: Settings,
+    onSetup: () -> Unit,
+    onEdit: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val trips by repo.trips.collectAsState()
+    val reversed = trips[TripId.TRIP1]?.config?.reversed == true
+    val paused = trips[TripId.TRIP1]?.config?.paused == true
+
+    Row(modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        ToolbarButton("Reverse", reversed, onClick = {
+            // Both trips take the same value: if they differ, Trip 1 leads.
+            val target = !(trips.getValue(TripId.TRIP1).config.reversed)
+            repo.apply(setOf(TripId.TRIP1, TripId.TRIP2)) { t, r, geo -> TripOps.setReversed(t, r, target, geo) }
+        })
+        HoldButton("−", settings, InputAction.MINUS_10, InputAction.MINUS_100, repo)
+        ToolbarButton("Pause", paused, onClick = {
+            val target = !(trips.getValue(TripId.TRIP1).config.paused)
+            repo.apply(setOf(TripId.TRIP1, TripId.TRIP2)) { t, r, geo -> TripOps.setPaused(t, r, target, geo) }
+        })
+        HoldButton("+", settings, InputAction.PLUS_10, InputAction.PLUS_100, repo)
+        ToolbarButton("Setup", false, onClick = onSetup)
+        ToolbarButton("Edit", false, onClick = onEdit)
+    }
+}
+
+@Composable
+private fun RowScope.ToolbarButton(label: String, active: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(8.dp)).background(PanelColor)
+            .pointerInput(onClick) { awaitEachGesture { awaitFirstDown(); if (waitForUpOrCancellation() != null) onClick() } },
+        contentAlignment = Alignment.Center,
+    ) { Text(label, color = if (active) AccentColor else LabelColor, fontSize = 14.sp) }
+}
+
+/**
+ * Tap (released before the long-press timeout) applies [tap] once. Holding past the timeout starts a
+ * coroutine that ticks every [HoldRepeat.TICK_MS] from tick 0 and applies [hold] when it fires; it
+ * is cancelled on release. A tap therefore never also fires the hold step.
+ */
+@Composable
+private fun RowScope.HoldButton(label: String, settings: Settings, tap: InputAction, hold: InputAction, repo: TripmeterRepository) {
+    val s by rememberUpdatedState(settings)
+    val scope = rememberCoroutineScope()
+    val timeout = LocalViewConfiguration.current.longPressTimeoutMillis
+    Box(
+        Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(8.dp)).background(PanelColor)
+            .pointerInput(tap, hold) {
+                awaitEachGesture {
+                    awaitFirstDown()
+                    // null = timed out (still down), Unit = cancelled, else the up change.
+                    val up: Any? = withTimeoutOrNull(timeout) { waitForUpOrCancellation() ?: Unit }
+                    when (up) {
+                        null -> { // still down after the timeout: hold-repeat
+                            val job = scope.launch {
+                                var i = 0
+                                while (true) {
+                                    if (HoldRepeat.firesOnTick(i)) InputActions.execute(setOf(hold), repo, s)
+                                    i++
+                                    delay(HoldRepeat.TICK_MS)
+                                }
+                            }
+                            try { waitForUpOrCancellation() } finally { job.cancel() }
+                        }
+                        Unit -> Unit // cancelled before the timeout: nothing
+                        else -> InputActions.execute(setOf(tap), repo, s)
+                    }
+                }
+            },
+        contentAlignment = Alignment.Center,
+    ) { Text(label, color = LabelColor, fontSize = 24.sp) }
+}
