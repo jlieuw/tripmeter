@@ -10,13 +10,15 @@ import io.github.jlieuw.tripmeter.app.ui.components.AverageSpeedPanel
 import io.github.jlieuw.tripmeter.app.ui.components.LabeledValuePanel
 import io.github.jlieuw.tripmeter.app.ui.components.SpeedPanel
 
-/** Display values of the liaison rows A and B. */
+/** Display values of the liaison rows A and B, plus the recommended average for row D. */
 data class LiaisonUi(
     val lastTc: String,
     val allowed: String,
     val nextTc: String,
     val countdown: String,
     val countdownSet: Boolean,
+    /** Average speed required from now on to cover the remaining ideal distance by Next TC, or "–". */
+    val recommended: String,
 )
 
 @Composable
@@ -52,6 +54,7 @@ fun LiaisonMode(
             }
             Row(Modifier.weight(1f).fillMaxSize()) {
                 AverageSpeedPanel(averageSpeed, speedUnit, Modifier.weight(1f).fillMaxSize())
+                LabeledValuePanel("Recommended", liaison.recommended, speedUnit, null, Modifier.weight(1f).fillMaxSize())
                 SpeedPanel(speed, speedUnit, Modifier.weight(1f).fillMaxSize())
             }
         }

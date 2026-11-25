@@ -50,6 +50,7 @@ import java.time.LocalDateTime
 import io.github.jlieuw.tripmeter.app.ui.time.RallyClockSheet
 import io.github.jlieuw.tripmeter.app.ui.time.TimeControlsSheet
 import io.github.jlieuw.tripmeter.app.ui.time.withAllowedSeconds
+import io.github.jlieuw.tripmeter.app.ui.time.withIdealDistanceM
 import io.github.jlieuw.tripmeter.app.ui.time.withLastTc
 import io.github.jlieuw.tripmeter.engine.RallyClock
 import kotlinx.coroutines.launch
@@ -199,8 +200,10 @@ fun MainScreen(
             TimeControlsSheet(
                 state = settings.liaison,
                 rallyNow = rallyNow,
+                idealUnit = settings.effectiveTrip2Unit,
                 onSetLastTc = { picked -> scope.launch { app.settings.update { it.copy(liaison = it.liaison.withLastTc(picked, rallyNow)) } } },
                 onSetAllowed = { d -> scope.launch { app.settings.update { it.copy(liaison = it.liaison.withAllowedSeconds(d.seconds)) } } },
+                onSetIdealDistance = { m -> scope.launch { app.settings.update { it.copy(liaison = it.liaison.withIdealDistanceM(m)) } } },
                 onDismiss = { showTimeControls = false },
             )
         }
@@ -254,6 +257,11 @@ private fun ModeContent(
                 nextTc = next?.let { Format.tcTime(it.toLocalTime()) } ?: NOT_SET,
                 countdown = next?.let { Format.countdown(Liaison.secondsToTc(it, rallyNow)) } ?: NOT_SET,
                 countdownSet = next != null,
+                recommended = Liaison.requiredSpeedMps(
+                    settings.liaison.idealDistanceM,
+                    trips.getValue(TripId.TRIP2).distanceAt(reading),
+                    next?.let { Liaison.secondsToTc(it, rallyNow) },
+                )?.let { Format.speed(it, settings.speedUnit, settings.extraSpeedDecimal) } ?: "–",
             )
             LiaisonMode(ui, trip1, trip2, avg, speed, speedUnit, onOpenTimeControls)
         }

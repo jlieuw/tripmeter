@@ -12,6 +12,8 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -20,31 +22,40 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import java.time.Duration
 import java.time.LocalDateTime
 import java.time.LocalTime
+import io.github.jlieuw.tripmeter.engine.DistanceUnit
 import io.github.jlieuw.tripmeter.engine.Format
 import io.github.jlieuw.tripmeter.engine.Liaison
 import io.github.jlieuw.tripmeter.engine.LiaisonState
 
-private enum class Editing { NONE, LAST_TC, ALLOWED }
+private enum class Editing { NONE, LAST_TC, ALLOWED, IDEAL }
 
-/** "Time Controls": Last TC and Allowed Time cards, each with a Set button opening a wheel dialog. */
+/**
+ * "Time Controls": Last TC and Allowed Time cards (Set opens a wheel dialog) and an Ideal distance card
+ * (Set opens a numeric input in [idealUnit]; Clear removes it).
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TimeControlsSheet(
     state: LiaisonState,
     rallyNow: LocalDateTime,
+    idealUnit: DistanceUnit,
     onSetLastTc: (LocalTime) -> Unit,
     onSetAllowed: (Duration) -> Unit,
+    onSetIdealDistance: (Double?) -> Unit,
     onDismiss: () -> Unit = {},
 ) {
     var editing by remember { mutableStateOf(Editing.NONE) }
     val lastText = Liaison.lastTc(state)?.let { Format.tcTime(it.toLocalTime()) } ?: "Tap to set"
     val allowedText = state.allowedSeconds?.let { Format.allowedTime(Duration.ofSeconds(it)) } ?: "Tap to set"
+    val idealText = state.idealDistanceM?.let { "${Format.trip(it, idealUnit)} ${idealUnit.label}" } ?: "Tap to set"
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
@@ -54,6 +65,10 @@ fun TimeControlsSheet(
             Text("Time Controls", style = MaterialTheme.typography.titleLarge)
             ValueCard("Last TC", lastText) { editing = Editing.LAST_TC }
             ValueCard("Allowed Time", allowedText) { editing = Editing.ALLOWED }
+            ValueCard(
+                "Ideal distance", idealText,
+                onClear = if (state.idealDistanceM != null) ({ onSetIdealDistance(null) }) else null,
+            ) { editing = Editing.IDEAL }
         }
     }
 
@@ -83,17 +98,40 @@ fun TimeControlsSheet(
                 onSet = { onSetAllowed(Duration.ofSeconds(h * 3600L + m * 60L + s)); editing = Editing.NONE },
             ) { DurationWheels(ih, im, isec) { nh, nm, ns -> h = nh; m = nm; s = ns } }
         }
+        Editing.IDEAL -> {
+            var text by remember { mutableStateOf(state.idealDistanceM?.let { Format.trip(it, idealUnit) } ?: "") }
+            val metres = parseIdealDistanceInput(text, idealUnit)
+            AlertDialog(
+                onDismissRequest = { editing = Editing.NONE },
+                title = { Text("Ideal distance (${idealUnit.label})") },
+                text = {
+                    OutlinedTextField(
+                        value = text,
+                        onValueChange = { v -> text = v.filter { it in "0123456789.," } },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = { onSetIdealDistance(metres); editing = Editing.NONE }, enabled = metres != null) { Text("Set") }
+                },
+                dismissButton = { TextButton(onClick = { editing = Editing.NONE }) { Text("Cancel") } },
+            )
+        }
         Editing.NONE -> Unit
     }
 }
 
 @Composable
-private fun ValueCard(title: String, value: String, onSet: () -> Unit) {
+private fun ValueCard(title: String, value: String, onClear: (() -> Unit)? = null, onSet: () -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.labelLarge)
                 Text(value, style = MaterialTheme.typography.headlineSmall)
+            }
+            if (onClear != null) {
+                OutlinedButton(onClick = onClear, modifier = Modifier.padding(end = 8.dp)) { Text("Clear") }
             }
             Button(onClick = onSet) { Text("Set") }
         }

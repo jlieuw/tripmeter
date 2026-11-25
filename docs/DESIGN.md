@@ -10,7 +10,7 @@ Phone GPS only, English UI, dark theme, large tabular numbers readable at a glan
 - **Tripmeter:** Trip 1 and Trip 2 (stacked when tall, side by side when wide) above current speed (5:3).
 - **Average speed:** as Tripmeter, with the bottom row [Average speed (Trip 2) | Speed].
 - **Liaison:** [Last TC | Allowed time | Next TC], "Time to TC" countdown, [Trip 1 | Trip 2],
-  [Average speed (Trip 2) | Speed]. Portrait: time controls above trips (3:4); landscape: side by side.
+  [Average speed (Trip 2) | Recommended | Speed]. Portrait: time controls above trips (3:4); landscape: side by side.
 
 The app bar shows the rally clock (tap to set). The drawer switches modes, opens Settings, and
 shows the calibration factor when it is not 1.0. The last mode is remembered. A status bar
@@ -79,6 +79,11 @@ recovered. Display: 2 decimals, truncated; km or mi (per-trip override possible)
   picked time, so sections across midnight work), plus an allowed time.
   Next TC = Last TC + allowed time. Time to TC counts down in whole seconds and goes negative
   after the TC time.
+- **Recommended average:** an optional ideal distance for the section (Time Controls sheet,
+  entered in Trip 2's unit, Set/Clear). Recommended = (ideal distance − Trip 2) ÷ time left to
+  Next TC, i.e. the average needed from now on to arrive on time; it rises when behind and drops
+  when ahead. Shows "–" without an ideal distance or Next TC, when time is up, or once Trip 2 has
+  covered the ideal distance.
 
 ## Calibration
 
