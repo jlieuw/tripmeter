@@ -6,8 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import io.github.jlieuw.tripmeter.app.input.InputActions
-import io.github.jlieuw.tripmeter.app.ui.controls.TripEditSheet
-import io.github.jlieuw.tripmeter.app.ui.controls.TripSetupSheet
 import io.github.jlieuw.tripmeter.app.ui.controls.TripToolbar
 import io.github.jlieuw.tripmeter.app.data.InputAction
 import androidx.compose.foundation.layout.Box
@@ -74,6 +72,7 @@ import io.github.jlieuw.tripmeter.engine.LocationStatus
 @Composable
 fun MainScreen(
     onOpenSettings: () -> Unit,
+    onOpenTrips: () -> Unit,
     bottomBar: @Composable () -> Unit = {},
 ) {
     val app = LocalContext.current.applicationContext as TripmeterApp
@@ -83,8 +82,6 @@ fun MainScreen(
     val actions = rememberLocationActions()
     val scope = rememberCoroutineScope()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
-    var showEdit by rememberSaveable { mutableStateOf(false) }
-    var showSetup by rememberSaveable { mutableStateOf(false) }
     var showClock by rememberSaveable { mutableStateOf(false) }
     var showTimeControls by rememberSaveable { mutableStateOf(false) }
 
@@ -121,6 +118,15 @@ fun MainScreen(
                     )
                 }
                 HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                NavigationDrawerItem(
+                    label = { Text(stringResource(R.string.trips)) },
+                    selected = false,
+                    onClick = {
+                        scope.launch { drawerState.close() }
+                        onOpenTrips()
+                    },
+                    modifier = Modifier.padding(horizontal = 12.dp),
+                )
                 NavigationDrawerItem(
                     label = { Text(stringResource(R.string.settings)) },
                     selected = false,
@@ -165,7 +171,7 @@ fun MainScreen(
                     ),
                 ) {
                     if (settings.showTripToolbar) {
-                        TripToolbar(app.repo, settings, onSetup = { showSetup = true }, onEdit = { showEdit = true })
+                        TripToolbar(app.repo, settings)
                     }
                     bottomBar()
                 }
@@ -185,7 +191,6 @@ fun MainScreen(
                 }
             }
         }
-        if (showEdit) TripEditSheet(app.repo, settings, onDismiss = { showEdit = false })
         if (showClock) {
             RallyClockSheet(
                 currentRallyNow = rallyNow,
@@ -208,7 +213,6 @@ fun MainScreen(
                 onDismiss = { showTimeControls = false },
             )
         }
-        if (showSetup) TripSetupSheet(app.repo, app.settings, settings, onDismiss = { showSetup = false })
     }
 }
 

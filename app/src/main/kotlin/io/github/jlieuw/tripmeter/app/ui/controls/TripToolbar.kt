@@ -50,13 +50,11 @@ import io.github.jlieuw.tripmeter.app.ui.theme.PanelColor
 import io.github.jlieuw.tripmeter.engine.HoldRepeat
 import io.github.jlieuw.tripmeter.engine.TripOps
 
-/** Reverse · − · Pause · + · Setup · Edit, acting on both trips. */
+/** Reverse · − · Pauze · +, acting on both trips. */
 @Composable
 fun TripToolbar(
     repo: TripmeterRepository,
     settings: Settings,
-    onSetup: () -> Unit,
-    onEdit: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val trips by repo.trips.collectAsState()
@@ -75,8 +73,6 @@ fun TripToolbar(
             repo.apply(setOf(TripId.TRIP1, TripId.TRIP2)) { t, r, geo -> TripOps.setPaused(t, r, target, geo) }
         })
         HoldButton("+", settings, InputAction.PLUS_10, InputAction.PLUS_100, repo)
-        ToolbarButton("Setup", false, onClick = onSetup)
-        ToolbarButton("Edit", false, onClick = onEdit)
     }
 }
 

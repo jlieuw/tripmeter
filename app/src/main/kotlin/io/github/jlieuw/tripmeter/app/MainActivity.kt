@@ -22,6 +22,7 @@ import androidx.navigation.compose.rememberNavController
 import io.github.jlieuw.tripmeter.app.ui.MainScreen
 import io.github.jlieuw.tripmeter.app.ui.calibration.CalibrateByDrivingScreen
 import io.github.jlieuw.tripmeter.app.ui.settings.SettingsScreen
+import io.github.jlieuw.tripmeter.app.ui.trips.TripsScreen
 import io.github.jlieuw.tripmeter.app.ui.theme.TripmeterTheme
 
 class MainActivity : ComponentActivity() {
@@ -41,7 +42,10 @@ class MainActivity : ComponentActivity() {
                     onDispose { nav.removeOnDestinationChangedListener(l) }
                 }
                 NavHost(navController = nav, startDestination = "main") {
-                    composable("main") { MainScreen(onOpenSettings = { nav.navigate("settings") }) }
+                    composable("main") {
+                        MainScreen(onOpenSettings = { nav.navigate("settings") }, onOpenTrips = { nav.navigate("trips") })
+                    }
+                    composable("trips") { TripsScreen(onBack = { nav.popBackStack() }) }
                     composable("settings") {
                         SettingsScreen(onBack = { nav.popBackStack() }, onCalibrateByDriving = { nav.navigate("calibrate") })
                     }
