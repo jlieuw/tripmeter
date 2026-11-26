@@ -3,7 +3,6 @@ package io.github.jlieuw.tripmeter.app.ui.controls
 import androidx.compose.ui.res.stringResource
 import io.github.jlieuw.tripmeter.app.R
 import androidx.compose.foundation.LocalIndication
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -13,12 +12,12 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -28,7 +27,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.semantics.Role
@@ -44,9 +42,9 @@ import io.github.jlieuw.tripmeter.app.TripmeterRepository
 import io.github.jlieuw.tripmeter.app.data.InputAction
 import io.github.jlieuw.tripmeter.app.data.Settings
 import io.github.jlieuw.tripmeter.app.input.InputActions
+import io.github.jlieuw.tripmeter.app.ui.components.HLine
 import io.github.jlieuw.tripmeter.app.ui.theme.AccentColor
 import io.github.jlieuw.tripmeter.app.ui.theme.LabelColor
-import io.github.jlieuw.tripmeter.app.ui.theme.PanelColor
 import io.github.jlieuw.tripmeter.engine.HoldRepeat
 import io.github.jlieuw.tripmeter.engine.TripOps
 
@@ -61,18 +59,21 @@ fun TripToolbar(
     val reversed = trips[TripId.TRIP1]?.config?.reversed == true
     val paused = trips[TripId.TRIP1]?.config?.paused == true
 
-    Row(modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        ToolbarButton(stringResource(R.string.reverse), reversed, onClick = {
-            // Both trips take the same value: if they differ, Trip 1 leads.
-            val target = !(trips.getValue(TripId.TRIP1).config.reversed)
-            repo.apply(setOf(TripId.TRIP1, TripId.TRIP2)) { t, r, geo -> TripOps.setReversed(t, r, target, geo) }
-        })
-        HoldButton("−", settings, InputAction.MINUS_10, InputAction.MINUS_100, repo)
-        ToolbarButton(stringResource(R.string.pause), paused, onClick = {
-            val target = !(trips.getValue(TripId.TRIP1).config.paused)
-            repo.apply(setOf(TripId.TRIP1, TripId.TRIP2)) { t, r, geo -> TripOps.setPaused(t, r, target, geo) }
-        })
-        HoldButton("+", settings, InputAction.PLUS_10, InputAction.PLUS_100, repo)
+    Column(modifier.fillMaxWidth()) {
+        HLine()
+        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            ToolbarButton(stringResource(R.string.reverse), reversed, onClick = {
+                // Both trips take the same value: if they differ, Trip 1 leads.
+                val target = !(trips.getValue(TripId.TRIP1).config.reversed)
+                repo.apply(setOf(TripId.TRIP1, TripId.TRIP2)) { t, r, geo -> TripOps.setReversed(t, r, target, geo) }
+            })
+            HoldButton("−", settings, InputAction.MINUS_10, InputAction.MINUS_100, repo)
+            ToolbarButton(stringResource(R.string.pause), paused, onClick = {
+                val target = !(trips.getValue(TripId.TRIP1).config.paused)
+                repo.apply(setOf(TripId.TRIP1, TripId.TRIP2)) { t, r, geo -> TripOps.setPaused(t, r, target, geo) }
+            })
+            HoldButton("+", settings, InputAction.PLUS_10, InputAction.PLUS_100, repo)
+        }
     }
 }
 
@@ -83,7 +84,7 @@ fun TripToolbar(
 @Composable
 private fun RowScope.ToolbarButton(label: String, active: Boolean, onClick: () -> Unit) {
     Box(
-        Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(8.dp)).background(PanelColor)
+        Modifier.weight(1f).heightIn(min = 48.dp)
             .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) { Text(label, color = if (active) AccentColor else LabelColor, fontSize = 14.sp) }
@@ -101,7 +102,7 @@ private fun RowScope.HoldButton(label: String, settings: Settings, tap: InputAct
     val timeout = LocalViewConfiguration.current.longPressTimeoutMillis
     val interactions = remember { MutableInteractionSource() }
     Box(
-        Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(8.dp)).background(PanelColor)
+        Modifier.weight(1f).heightIn(min = 48.dp)
             .indication(interactions, LocalIndication.current)
             .semantics { role = Role.Button }
             .pointerInput(tap, hold) {

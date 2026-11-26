@@ -2,7 +2,7 @@
 
 Install the debug build (`adb install -r app\build\outputs\apk\debug\app-debug.apk`), walk every item on the
 phone and fill in the Result column (pass / fail + a short note). Items 1–12 come from the original plan;
-items 13–20 were added after the final branch review; items 21–27 cover changes made after device tests.
+items 13–20 were added after the final branch review; items 21–31 cover changes made after device tests.
 
 | Device | Android version | Build (commit) | Date | Tester |
 |---|---|---|---|---|
@@ -28,6 +28,10 @@ items 13–20 were added after the final branch review; items 21–27 cover chan
 | 23 | Standing-still filter, stop-and-go: drive, stop for 1–2 min, drive on; the trip neither jumps nor loses distance compared with a known distance. | [ ] | |
 | 24 | Standing-still filter off: the setting switches back to the baseline behaviour (parked drift reappears in poor GPS). | [ ] | |
 | 27 | Time wheels wrap around: in the Rally Time, Last TC and Allowed Time pickers, scrolling past 59 continues at 00, 01 (and back from 00 to 59); hours wrap 23 → 0; the selected value is the one in the middle row. | [ ] | Requested after the second run. |
+| 28 | Whole app is in Dutch: main screens, side menu, Trips page, Settings, calibration, Time Controls and Rally Time sheets, GPS status bar, background-GPS notification. Only "Reverse" is English. | [ ] | |
+| 29 | Trips page (side menu → Trips): unit Standaard / km / mi, Start/Stop, and set distance (with a comma) plus optional average work for both trips; the toolbar shows only Reverse · − · Pauze · +. | [ ] | |
+| 30 | No boxes: values readable at a glance with thin lines between them in Tripmeter, Gemiddelde snelheid and Liaison, portrait and landscape; "10 VROEG" is as large as "OP TIJD"; long labels (Tijd tot eindpunt, Ideale afstand) shorten with "…" while the unit stays visible. | [ ] | |
+| 31 | Night use: the separator lines are visible but not distracting. | [ ] | |
 
 ## Passed
 

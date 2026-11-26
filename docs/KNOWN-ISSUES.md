@@ -11,5 +11,5 @@ Minor findings from the per-task and final reviews of v1 that were deliberately 
 - **Task 10:** tickers not lifecycle-aware (keep ticking when stopped); no unit test pinning rally tick phase sign
 - **Task 11:** volume keys not intercepted while a ModalBottomSheet is open (volume changes, action not run)
 - **Task 12:** allowed ≥24h coerced to 23h in wheel; only Set button clickable (not whole card); sheets skip hide animation
-- **Task 13:** elapsed/live distance keep ticking during 3 s stop wait; 200 ms whole-screen recomposition; Settings lacks per-trip unit overrides (they live in Setup sheet — OK); back arrow glyph; action picker saves on toggle
+- **Task 13:** elapsed/live distance keep ticking during 3 s stop wait; 200 ms whole-screen recomposition; Settings lacks per-trip unit overrides (they live on the Trips page — OK); back arrow glyph; action picker saves on toggle
 - **Final fix wave:** syncBackgroundService can apply a stale `true` if the setting is switched off in a narrow window (service stays on until next app start/toggle); if startForeground throws, the service stays started but not foreground; +/- HoldButton has no TalkBack onClick action; one IOException on settings read leaves settings at defaults until restart.

@@ -8,7 +8,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import io.github.jlieuw.tripmeter.app.ui.components.HLine
 import io.github.jlieuw.tripmeter.app.ui.components.LabeledValuePanel
+import io.github.jlieuw.tripmeter.app.ui.components.VLine
 import io.github.jlieuw.tripmeter.app.ui.components.SchedulePanel
 import io.github.jlieuw.tripmeter.app.ui.components.SpeedPanel
 
@@ -45,20 +47,25 @@ fun LiaisonMode(
         Column(m) {
             Row(Modifier.weight(1f).fillMaxSize()) {
                 LabeledValuePanel(stringResource(R.string.last_tc), liaison.lastTc, null, onOpenTimeControls, Modifier.weight(1f).fillMaxSize())
+                VLine()
                 LabeledValuePanel(stringResource(R.string.allowed), liaison.allowed, null, onOpenTimeControls, Modifier.weight(1f).fillMaxSize())
+                VLine()
                 LabeledValuePanel(stringResource(R.string.next_tc), liaison.nextTc, null, onOpenTimeControls, Modifier.weight(1f).fillMaxSize())
             }
+            HLine()
             Row(Modifier.weight(1f).fillMaxSize()) {
                 LabeledValuePanel(
                     stringResource(R.string.time_to_tc), liaison.countdown, null,
                     if (liaison.countdownSet) null else onOpenTimeControls,
                     Modifier.weight(1f).fillMaxSize(),
                 )
+                VLine()
                 // Schedule gets the most room: it carries the penalty warning.
                 LabeledValuePanel(
                     stringResource(R.string.ideal_distance), liaison.idealDistance, liaison.idealDistanceUnit, onOpenTimeControls,
                     Modifier.weight(0.8f).fillMaxSize(),
                 )
+                VLine()
                 SchedulePanel(liaison.schedule, liaison.scheduleDetail, liaison.scheduleOff, Modifier.weight(1.2f).fillMaxSize())
             }
         }
@@ -67,12 +74,16 @@ fun LiaisonMode(
         Column(m) {
             Row(Modifier.weight(1f).fillMaxSize()) {
                 TripPanel(trip1, Modifier.weight(1f).fillMaxSize())
+                VLine()
                 TripPanel(trip2, Modifier.weight(1f).fillMaxSize())
             }
+            HLine()
             Row(Modifier.weight(1f).fillMaxSize()) {
                 // Short labels: three panels share the row.
                 LabeledValuePanel(stringResource(R.string.average), averageSpeed, speedUnit, null, Modifier.weight(1f).fillMaxSize())
+                VLine()
                 LabeledValuePanel(stringResource(R.string.recommended_average), liaison.recommended, speedUnit, null, Modifier.weight(1f).fillMaxSize())
+                VLine()
                 SpeedPanel(speed, speedUnit, Modifier.weight(1f).fillMaxSize())
             }
         }
@@ -81,11 +92,13 @@ fun LiaisonMode(
         if (maxHeight > maxWidth) {
             Column(Modifier.fillMaxSize()) {
                 rowsAB(Modifier.weight(3f).fillMaxSize())
+                HLine()
                 rowsCD(Modifier.weight(4f).fillMaxSize())
             }
         } else {
             Row(Modifier.fillMaxSize()) {
                 rowsAB(Modifier.weight(1f).fillMaxSize())
+                VLine()
                 rowsCD(Modifier.weight(1f).fillMaxSize())
             }
         }

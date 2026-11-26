@@ -9,6 +9,9 @@ val PanelColor = Color(0xFF14181C)
 val LabelColor = Color(0xFF9AA4AE)
 val AccentColor = Color(0xFFFFB300)
 
+/** Thin lines between values on the main screens (no panel boxes). */
+val SeparatorColor = Color(0xFF2A2F35)
+
 private val RallyDarkColors = darkColorScheme(
     primary = AccentColor,
     onPrimary = Color.Black,

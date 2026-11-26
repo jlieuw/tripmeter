@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import io.github.jlieuw.tripmeter.app.ui.components.AverageSpeedPanel
+import io.github.jlieuw.tripmeter.app.ui.components.HLine
 import io.github.jlieuw.tripmeter.app.ui.components.OrientationFlex
+import io.github.jlieuw.tripmeter.app.ui.components.VLine
 import io.github.jlieuw.tripmeter.app.ui.components.SpeedPanel
 
 @Composable
@@ -23,8 +25,10 @@ fun AverageSpeedMode(
         Box(Modifier.weight(5f).fillMaxSize()) {
             OrientationFlex(Modifier.fillMaxSize(), { TripPanel(trip1, it) }, { TripPanel(trip2, it) })
         }
+        HLine()
         Row(Modifier.weight(3f).fillMaxSize()) {
             AverageSpeedPanel(averageSpeed, speedUnit, Modifier.weight(1f).fillMaxSize())
+            VLine()
             SpeedPanel(speed, speedUnit, Modifier.weight(1f).fillMaxSize())
         }
     }

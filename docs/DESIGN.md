@@ -3,14 +3,17 @@
 ## Purpose
 
 A personal tripmeter for navigation rally driving, where accurate distance and speed matter most.
-Phone GPS only, English UI, dark theme, large tabular numbers readable at a glance.
+Phone GPS only, Dutch UI (texts in `app/src/main/res/values/strings.xml`; "Reverse" stays English),
+dark theme, large tabular numbers readable at a glance. No panel boxes: values are separated by thin
+lines only, like the original.
 
 ## Screens (modes)
 
 - **Tripmeter:** Trip 1 and Trip 2 (stacked when tall, side by side when wide) above current speed (5:3).
 - **Average speed:** as Tripmeter, with the bottom row [Average speed (Trip 2) | Speed].
-- **Liaison:** [Last TC | Allowed time | Next TC], [Time to TC | Ideal dist | Schedule], [Trip 1 | Trip 2],
-  [Average (Trip 2) | Rec. avg | Speed]. Portrait: time controls above trips (3:4); landscape: side by side.
+- **Liaison:** [Beginpunt (Last TC) | Rijtijd (allowed) | Eindpunt (Next TC)], [Tijd tot eindpunt | Ideale afstand | Schema],
+  [Trip 1 | Trip 2],
+  [Gemiddeld (Trip 2) | Advies (recommended average) | Snelheid]. Portrait: time controls above trips (3:4); landscape: side by side.
 
 The app bar shows the rally clock (tap to set). The drawer switches modes, opens Settings, and
 shows the calibration factor when it is not 1.0. The last mode is remembered. A status bar
@@ -63,10 +66,10 @@ recovered. Display: 2 decimals, truncated; km or mi (per-trip override possible)
 
 ## Controls
 
-- **Toolbar** (acts on both trips): Reverse · − · Pause · + · Setup · Edit.
+- **Toolbar** (acts on both trips): Reverse · − · Pauze · +.
   − / + tap = ±0.01 (unit), hold = ±0.1 repeating with acceleration.
-- **Edit:** set distance and optionally average speed (sets elapsed time) for a chosen trip.
-- **Setup:** per-trip unit override and start/stop.
+- **Trips page** (side menu): per trip the unit override (Standaard / km / mi), start/stop, and set an
+  exact distance, optionally with an average speed (sets the elapsed time).
 - **Screen / volume keys** (configurable): tap screen resets Trip 1, long-press screen resets Trip 2, volume-up resets
   Trip 1, volume-down long-press resets both trips. Volume keys never change media volume while the
   app is in front.
@@ -87,8 +90,8 @@ recovered. Display: 2 decimals, truncated; km or mi (per-trip override possible)
 - **Schedule (secret time controls):** with an even pace over the section, the ideal time at the
   current position = Last TC + Trip 2 × (allowed time ÷ ideal distance). A secret control scores
   per clock minute (only the minute counts), so the large line shows the clock-minute difference
-  between rally time now and that ideal time ("ON TIME", "1 EARLY", "2 LATE" — minutes; early/late
-  in the accent colour) and the small line the exact deviation ("0:38 early"; never "on schedule"
+  between rally time now and that ideal time ("OP TIJD", "1 VROEG", "2 LAAT" — minutes; early/late
+  in the accent colour) and the small line the exact deviation ("0:38 te vroeg"; never "op schema"
   while a minute would be lost). "–" without Last TC, allowed time or ideal distance. Trip 2 is
   taken as the distance since Last TC, so reset (or set) it at the TC; a wrong Trip 2 (e.g. after a
   wrong turn) shifts the schedule equally.

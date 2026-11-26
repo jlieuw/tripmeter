@@ -2,39 +2,45 @@ package io.github.jlieuw.tripmeter.app.ui.components
 
 import androidx.compose.ui.res.stringResource
 import io.github.jlieuw.tripmeter.app.R
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.jlieuw.tripmeter.app.ui.theme.AccentColor
 import io.github.jlieuw.tripmeter.app.ui.theme.LabelColor
-import io.github.jlieuw.tripmeter.app.ui.theme.PanelColor
+import io.github.jlieuw.tripmeter.app.ui.theme.SeparatorColor
 
+/** A value area without a box: separation comes from [HLine] / [VLine] between panels. */
 @Composable
 private fun PanelFrame(modifier: Modifier, onClick: (() -> Unit)?, content: @Composable () -> Unit) {
     Box(
         modifier
-            .padding(3.dp)
-            .clip(RoundedCornerShape(10.dp))
-            .background(PanelColor)
             .let { if (onClick != null) it.clickable(onClick = onClick) else it }
             .padding(horizontal = 10.dp, vertical = 6.dp),
     ) { content() }
 }
+
+/** Thin horizontal line between rows of values. */
+@Composable
+fun HLine() = HorizontalDivider(thickness = 1.dp, color = SeparatorColor)
+
+/** Thin vertical line between values side by side. */
+@Composable
+fun VLine() = VerticalDivider(Modifier.fillMaxHeight(), thickness = 1.dp, color = SeparatorColor)
 
 @Composable
 fun TripPanel(
