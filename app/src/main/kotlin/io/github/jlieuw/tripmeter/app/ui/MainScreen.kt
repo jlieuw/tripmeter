@@ -73,6 +73,7 @@ import io.github.jlieuw.tripmeter.engine.LocationStatus
 fun MainScreen(
     onOpenSettings: () -> Unit,
     onOpenTrips: () -> Unit,
+    onOpenConstruction: () -> Unit = {},
     bottomBar: @Composable () -> Unit = {},
 ) {
     val app = LocalContext.current.applicationContext as TripmeterApp
@@ -124,6 +125,15 @@ fun MainScreen(
                     onClick = {
                         scope.launch { drawerState.close() }
                         onOpenTrips()
+                    },
+                    modifier = Modifier.padding(horizontal = 12.dp),
+                )
+                NavigationDrawerItem(
+                    label = { Text(stringResource(R.string.construction)) },
+                    selected = false,
+                    onClick = {
+                        scope.launch { drawerState.close() }
+                        onOpenConstruction()
                     },
                     modifier = Modifier.padding(horizontal = 12.dp),
                 )
