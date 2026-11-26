@@ -2,7 +2,7 @@
 
 Install the debug build (`adb install -r app\build\outputs\apk\debug\app-debug.apk`), walk every item on the
 phone and fill in the Result column (pass / fail + a short note). Items 1–12 come from the original plan;
-items 13–20 were added after the final branch review; items 21–31 cover changes made after device tests.
+items 13–20 were added after the final branch review; items 21–31 cover changes made after device tests; items 32–41 cover the Constructie page.
 
 | Device | Android version | Build (commit) | Date | Tester |
 |---|---|---|---|---|
@@ -32,6 +32,16 @@ items 13–20 were added after the final branch review; items 21–31 cover chan
 | 29 | Trips page (side menu → Trips): unit Standaard / km / mi, Start/Stop, and set distance (with a comma) plus optional average work for both trips; the toolbar shows only Reverse · − · Pauze · +. | [ ] | |
 | 30 | No boxes: values readable at a glance with thin lines between them in Tripmeter, Gemiddelde snelheid and Liaison, portrait and landscape; "10 VROEG" is as large as "OP TIJD"; long labels (Tijd tot eindpunt, Ideale afstand) shorten with "…" while the unit stays visible. | [ ] | |
 | 31 | Night use: the separator lines are visible but not distracting. | [ ] | |
+| 32 | Constructie (side menu): open an image with Foto maken, Fotogalerij and Bestanden; a large photo opens without crashing; Passend maken fits it. | [ ] | |
+| 33 | Schaal: place start and end on a scale bar, enter e.g. 500 m (and once in km); the message shows "100 px = …"; a known distance on the map measures correctly (±2%). | [ ] | |
+| 34 | Tekenen › Punten: the magnifier shows where the point lands; releasing adds it; two fingers move/zoom without adding a point. | [ ] | |
+| 35 | Tekenen › Vrije hand: tracing a winding road follows it closely; Ongedaan maken removes the whole stroke. | [ ] | |
+| 36 | Bewerken: dragging a point moves it and updates the length; tap on a path selects it. | [ ] | |
+| 37 | Three routes in different colours: the list ranks them, KORTSTE/LANGSTE badges and "+… m (+…%)" are right; hiding a path dims it and removes it from the map. | [ ] | |
+| 38 | Two scales (e.g. two maps in one image): a path switched to the second scale in its options shows "… wordt nu gemeten met …" and its length changes accordingly; a sixth scale is refused. | [ ] | |
+| 39 | Delen: the shared PNG shows the routes, length labels and the legend; Opslaan in galerij puts it in Pictures/Rally Tripmeter. | [ ] | |
+| 40 | Leaving the page and coming back, and rotating, keep the image and paths; volume keys do nothing on this page. | [ ] | |
+| 41 | Alle paden wissen asks first and can be undone. | [ ] | |
 
 ## Passed
 

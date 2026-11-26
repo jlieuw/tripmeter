@@ -108,3 +108,28 @@ new factor = real distance / measured distance, rounded to 4 decimals, with a wa
 Fused location provider at high accuracy, 50 ms interval, no distance filter (optionally Android
 LocationManager GPS). An optional "Background GPS" foreground service keeps full-rate GPS with
 the screen off. The screen stays on while the app is visible.
+
+## Constructie (measuring routes on a map)
+
+A separate page (side menu → Constructie) for construction tasks: which of several possible
+routes on a map is the shortest. Nothing here uses GPS.
+
+- **Image:** a camera photo, a gallery image or a file (no storage permission needed). Images are
+  scaled down to at most 4096 px on the longest side. Opening another image starts over.
+- **Scale:** in the Schaal tool, place a point on the start (0) and the end of the map's scale bar,
+  then enter the real distance in meters or kilometers. Up to 5 scales; the selected scale is used
+  for new paths, and each path can be switched to another scale in its options. Without a scale,
+  lengths are shown in image pixels.
+- **Tools:** Verplaatsen (one finger pans, tap selects a path), Tekenen, Bewerken (drag a point of a
+  path; points of the selected path win) and Schaal. Two fingers always pan and zoom.
+- **Drawing:** Punten — touch, slide to the exact spot (a magnifier shows it) and release to add a
+  point; Vrije hand — trace the road with one finger, simplified with Ramer–Douglas–Peucker at
+  2 dp on screen. Each path gets the next free colour of a 10-colour palette and is named after it.
+- **Comparison:** the path list ranks all paths with at least two points, shortest first: KORTSTE /
+  LANGSTE badges and the difference with the shortest ("+120 m (+4.2%)"). Paths can be hidden,
+  renamed, recoloured, cleared for redrawing or deleted. Undo keeps the last 200 steps.
+- **Export:** "Delen" and "Opslaan in galerij" (Pictures/Rally Tripmeter) produce a PNG of the map
+  with the visible paths, their lengths, and a legend below the map, shortest first.
+- The work lives as long as the app process (leaving and reopening the page keeps it); it is not
+  saved when the app is closed.
+- Logic and maths live in `engine/` (`Construction`, `ConstructionEditor`) with unit tests.

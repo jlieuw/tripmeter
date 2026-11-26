@@ -9,7 +9,7 @@ rally clock, liaison time controls and calibration, built for glanceable use in 
 |---|---|
 | `engine/` | Pure Kotlin/JVM module (`io.github.jlieuw.tripmeter.engine`): distance engine, trips, formatting, rally clock, liaison and calibration maths. No Android dependencies; fast unit tests. |
 | `app/` | Android app (`io.github.jlieuw.tripmeter.app`, applicationId `io.github.jlieuw.tripmeter`): Jetpack Compose UI, GPS, settings, trip persistence, background GPS service. |
-| `docs/DESIGN.md` | How the app behaves (screens, distance measurement, controls). |
+| `docs/DESIGN.md` | How the app behaves (screens, distance measurement, controls, Constructie page). |
 | `docs/ACCEPTANCE.md` | On-device test checklist. |
 | `docs/KNOWN-ISSUES.md` | Known minor issues deferred to later iterations. |
 
@@ -29,4 +29,4 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 ## Privacy
 
 The app has no internet permission. Location data stays on the device and Android cloud backup
-is disabled.
+is disabled. Map images on the Constructie page stay on the device unless you share or save them.
