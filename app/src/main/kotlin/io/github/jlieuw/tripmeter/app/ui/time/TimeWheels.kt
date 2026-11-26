@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -33,7 +32,21 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 
 private val ItemHeight = 56.dp
 
-/** Vertical snapping number wheel; the centre of three visible rows is the selection. */
+/** Virtual length of every wheel: the range repeats, so scrolling wraps (59 → 00 → 01). */
+internal const val WHEEL_ITEM_COUNT = 120_000
+
+/** Virtual index of [value] in a block near the middle, so the wheel can turn many times both ways. */
+internal fun wheelStartIndex(value: Int, range: IntRange): Int {
+    val count = range.last - range.first + 1
+    val middle = WHEEL_ITEM_COUNT / 2
+    return middle - middle % count + (value.coerceIn(range) - range.first)
+}
+
+/** Value shown at virtual [index]. */
+internal fun wheelValueAt(index: Int, range: IntRange): Int =
+    range.first + Math.floorMod(index, range.last - range.first + 1)
+
+/** Vertical snapping number wheel that wraps around; the centre of three visible rows is the selection. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun NumberWheel(
@@ -43,18 +56,17 @@ fun NumberWheel(
     modifier: Modifier = Modifier,
     format: String = "%02d",
 ) {
-    val count = range.last - range.first + 1
-    val state = rememberLazyListState(initialFirstVisibleItemIndex = (value - range.first).coerceIn(0, count - 1))
+    // The top visible row is one above the selected (centre) row.
+    val state = rememberLazyListState(initialFirstVisibleItemIndex = wheelStartIndex(value, range) - 1)
     val selectedIndex by remember {
         derivedStateOf {
             val half = state.layoutInfo.visibleItemsInfo.firstOrNull()?.size?.div(2) ?: Int.MAX_VALUE
-            (state.firstVisibleItemIndex + if (state.firstVisibleItemScrollOffset > half) 1 else 0)
-                .coerceIn(0, count - 1)
+            state.firstVisibleItemIndex + 1 + if (state.firstVisibleItemScrollOffset > half) 1 else 0
         }
     }
     val onChange by rememberUpdatedState(onValueChange)
     LaunchedEffect(state) {
-        snapshotFlow { selectedIndex }.distinctUntilChanged().collect { onChange(range.first + it) }
+        snapshotFlow { wheelValueAt(selectedIndex, range) }.distinctUntilChanged().collect { onChange(it) }
     }
     Box(modifier.height(ItemHeight * 3), contentAlignment = Alignment.Center) {
         LazyColumn(
@@ -62,8 +74,8 @@ fun NumberWheel(
             flingBehavior = rememberSnapFlingBehavior(state),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            item { Box(Modifier.height(ItemHeight)) }
-            itemsIndexed((range.first..range.last).toList()) { i, n ->
+            items(WHEEL_ITEM_COUNT) { i ->
+                val n = wheelValueAt(i, range)
                 Box(Modifier.height(ItemHeight).width(72.dp), contentAlignment = Alignment.Center) {
                     val selected = i == selectedIndex
                     Text(
@@ -77,7 +89,6 @@ fun NumberWheel(
                     )
                 }
             }
-            item { Box(Modifier.height(ItemHeight)) }
         }
     }
 }
