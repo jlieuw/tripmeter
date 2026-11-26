@@ -1,5 +1,8 @@
 package io.github.jlieuw.tripmeter.app.ui
 
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
+import io.github.jlieuw.tripmeter.app.R
 import android.Manifest
 import android.app.Activity
 import android.content.Context
@@ -32,18 +35,18 @@ private val BarColor = Color(0xFF5A3A00)
 
 private enum class ActionKind { ENABLE, ALLOW, RESOLVE }
 
-private data class StatusMessage(val text: String, val action: String?, val kind: ActionKind?)
+private data class StatusMessage(@StringRes val text: Int, @StringRes val action: Int?, val kind: ActionKind?)
 
 private fun messageFor(s: LocationStatus): StatusMessage? = when (s) {
     LocationStatus.OK -> null
-    LocationStatus.SEARCHING -> StatusMessage("Searching for GPS signal", null, null)
-    LocationStatus.DISABLED -> StatusMessage("Location is off", "Enable", ActionKind.ENABLE)
+    LocationStatus.SEARCHING -> StatusMessage(R.string.status_searching, null, null)
+    LocationStatus.DISABLED -> StatusMessage(R.string.status_location_off, R.string.status_enable, ActionKind.ENABLE)
     LocationStatus.NOT_ASKED, LocationStatus.DENIED ->
-        StatusMessage("Location permission denied", "Allow", ActionKind.ALLOW)
+        StatusMessage(R.string.status_permission_denied, R.string.status_allow, ActionKind.ALLOW)
     LocationStatus.REDUCED ->
-        StatusMessage("Precise location accuracy permission is required", "Resolve", ActionKind.RESOLVE)
-    LocationStatus.POOR -> StatusMessage("Poor GPS signal. Data might be inaccurate", null, null)
-    LocationStatus.UNAVAILABLE -> StatusMessage("Unavailable", null, null)
+        StatusMessage(R.string.status_precise_required, R.string.status_resolve, ActionKind.RESOLVE)
+    LocationStatus.POOR -> StatusMessage(R.string.status_poor, null, null)
+    LocationStatus.UNAVAILABLE -> StatusMessage(R.string.status_unavailable, null, null)
 }
 
 /** Shows the spec section 11 message for [status]; hidden when OK. */
@@ -61,14 +64,14 @@ fun StatusBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(m.text, color = Color.White, modifier = Modifier.weight(1f))
+        Text(stringResource(m.text), color = Color.White, modifier = Modifier.weight(1f))
         if (m.action != null) {
             val onClick = when (m.kind!!) {
                 ActionKind.ENABLE -> onEnable
                 ActionKind.ALLOW -> onAllow
                 ActionKind.RESOLVE -> onResolve
             }
-            TextButton(onClick = onClick) { Text(m.action) }
+            TextButton(onClick = onClick) { Text(stringResource(m.action)) }
         }
     }
 }

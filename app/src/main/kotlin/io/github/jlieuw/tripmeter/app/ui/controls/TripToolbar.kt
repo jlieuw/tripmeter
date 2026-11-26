@@ -1,5 +1,7 @@
 package io.github.jlieuw.tripmeter.app.ui.controls
 
+import androidx.compose.ui.res.stringResource
+import io.github.jlieuw.tripmeter.app.R
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -62,13 +64,13 @@ fun TripToolbar(
     val paused = trips[TripId.TRIP1]?.config?.paused == true
 
     Row(modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        ToolbarButton("Reverse", reversed, onClick = {
+        ToolbarButton(stringResource(R.string.reverse), reversed, onClick = {
             // Both trips take the same value: if they differ, Trip 1 leads.
             val target = !(trips.getValue(TripId.TRIP1).config.reversed)
             repo.apply(setOf(TripId.TRIP1, TripId.TRIP2)) { t, r, geo -> TripOps.setReversed(t, r, target, geo) }
         })
         HoldButton("−", settings, InputAction.MINUS_10, InputAction.MINUS_100, repo)
-        ToolbarButton("Pause", paused, onClick = {
+        ToolbarButton(stringResource(R.string.pause), paused, onClick = {
             val target = !(trips.getValue(TripId.TRIP1).config.paused)
             repo.apply(setOf(TripId.TRIP1, TripId.TRIP2)) { t, r, geo -> TripOps.setPaused(t, r, target, geo) }
         })

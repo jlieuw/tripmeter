@@ -1,5 +1,7 @@
 package io.github.jlieuw.tripmeter.app.ui.components
 
+import androidx.compose.ui.res.stringResource
+import io.github.jlieuw.tripmeter.app.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -50,9 +52,9 @@ fun TripPanel(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(label, color = LabelColor, fontSize = 16.sp)
-                    if (stopped) Text("STOPPED", color = AccentColor, fontSize = 14.sp)
-                    if (paused) Text("PAUSED", color = AccentColor, fontSize = 14.sp)
-                    if (reversed) Text("REVERSED", color = AccentColor, fontSize = 14.sp)
+                    if (stopped) Text(stringResource(R.string.flag_stopped), color = AccentColor, fontSize = 14.sp)
+                    if (paused) Text(stringResource(R.string.flag_paused), color = AccentColor, fontSize = 14.sp)
+                    if (reversed) Text(stringResource(R.string.flag_reversed), color = AccentColor, fontSize = 14.sp)
                 }
                 Text(unit, color = LabelColor, fontSize = 16.sp)
             }
@@ -89,12 +91,12 @@ fun LabeledValuePanel(
     }
 }
 
-/** Secret-TC schedule: large status ("ON TIME" / "1 MIN LATE"), small exact deviation underneath. */
+/** Secret-TC schedule: large status ("OP TIJD" / "1 LAAT"), small exact deviation underneath. */
 @Composable
 fun SchedulePanel(status: String, detail: String, highlight: Boolean, modifier: Modifier = Modifier) {
     PanelFrame(modifier, onClick = null) {
         Column(Modifier.fillMaxWidth()) {
-            Text("Schedule", color = LabelColor, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.schedule), color = LabelColor, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             AutoSizeNumber(status, Modifier.weight(1f).fillMaxWidth(), color = if (highlight) AccentColor else Color.White)
             if (detail.isNotEmpty()) {
                 Text(
@@ -108,8 +110,8 @@ fun SchedulePanel(status: String, detail: String, highlight: Boolean, modifier: 
 
 @Composable
 fun SpeedPanel(value: String, unit: String, modifier: Modifier = Modifier) =
-    LabeledValuePanel("Speed", value, unit, null, modifier)
+    LabeledValuePanel(stringResource(R.string.speed), value, unit, null, modifier)
 
 @Composable
 fun AverageSpeedPanel(value: String, unit: String, modifier: Modifier = Modifier) =
-    LabeledValuePanel("Average speed", value, unit, null, modifier)
+    LabeledValuePanel(stringResource(R.string.average_speed), value, unit, null, modifier)

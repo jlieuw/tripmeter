@@ -1,5 +1,7 @@
 package io.github.jlieuw.tripmeter.app.ui.calibration
 
+import androidx.compose.ui.res.stringResource
+import io.github.jlieuw.tripmeter.app.R
 import android.os.SystemClock
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -100,7 +102,7 @@ fun CalibrateByDrivingScreen(onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Calibrate by driving") },
+                title = { Text(stringResource(R.string.calibrate_by_driving)) },
                 navigationIcon = { IconButton(onClick = onBack) { Text("←", fontSize = 24.sp) } },
             )
         },
@@ -127,7 +129,7 @@ fun CalibrateByDrivingScreen(onBack: () -> Unit) {
                     session.startedAtMs?.let { Text(formatElapsed(nowTick - it), style = MaterialTheme.typography.titleLarge) }
                 }
                 Text(
-                    if (phase == CalibrationPhase.READY) "At the start point" else "Measured",
+                    stringResource(if (phase == CalibrationPhase.READY) R.string.at_start_point else R.string.measured),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 val shown = if (phase == CalibrationPhase.READY) 0.0 else session.measuredM
@@ -136,9 +138,9 @@ fun CalibrateByDrivingScreen(onBack: () -> Unit) {
                 if (stopping) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) { CircularProgressIndicator() }
                 } else if (phase == CalibrationPhase.READY) {
-                    BigButton("START", Color(0xFF2E7D32)) { vm.start() }
+                    BigButton(stringResource(R.string.start_caps), Color(0xFF2E7D32)) { vm.start() }
                 } else {
-                    BigButton("STOP", Color(0xFFC62828)) {
+                    BigButton(stringResource(R.string.stop_caps), Color(0xFFC62828)) {
                         vm.stop()
                     }
                 }
@@ -159,9 +161,9 @@ private fun BigButton(text: String, color: Color, onClick: () -> Unit) {
 @Composable
 private fun GpsChip(status: GpsStatus) {
     val (label, bg) = when (status) {
-        GpsStatus.READY -> "GPS ready" to Color(0xFF1B3A1F)
-        GpsStatus.WEAK -> "GPS weak" to Color(0xFF3E3300)
-        GpsStatus.NONE -> "No GPS" to Color(0xFF4A1C1C)
+        GpsStatus.READY -> stringResource(R.string.gps_ready) to Color(0xFF1B3A1F)
+        GpsStatus.WEAK -> stringResource(R.string.gps_weak) to Color(0xFF3E3300)
+        GpsStatus.NONE -> stringResource(R.string.gps_none) to Color(0xFF4A1C1C)
     }
     Text(
         label,
@@ -177,25 +179,25 @@ private fun ColumnScope.ResultContent(measuredM: Double, settings: Settings, onD
     val realValue = Format.parseDecimal(real)
     val newFactor = realValue?.let { Calibration.factor(it * unit.factor, measuredM) }
 
-    Text("Measured", color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(stringResource(R.string.measured), color = MaterialTheme.colorScheme.onSurfaceVariant)
     Text(Format.calibrationMeasured(measuredM, unit) + " " + unit.label, fontSize = 40.sp)
     OutlinedTextField(
         value = real,
         onValueChange = { v -> real = v.filter { it in "0123456789.," } },
-        label = { Text("Real distance (${unit.label})") },
+        label = { Text(stringResource(R.string.real_distance_with_unit, unit.label)) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
         modifier = Modifier.fillMaxWidth(),
     )
-    Text("New calibration factor", color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(stringResource(R.string.new_calibration_factor), color = MaterialTheme.colorScheme.onSurfaceVariant)
     Text(newFactor?.let { Format.factor(it) } ?: "–", fontSize = 40.sp)
-    Text("was ${Format.factor(settings.calibrationFactor)}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(stringResource(R.string.was_value, Format.factor(settings.calibrationFactor)), color = MaterialTheme.colorScheme.onSurfaceVariant)
     if (newFactor != null && Calibration.outOfRange(newFactor)) {
-        Text(OUT_OF_RANGE, color = MaterialTheme.colorScheme.error)
+        Text(stringResource(R.string.calibration_out_of_range), color = MaterialTheme.colorScheme.error)
     }
     Spacer(Modifier.weight(1f))
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        OutlinedButton(onClick = onDiscard, modifier = Modifier.weight(1f)) { Text("Discard") }
-        Button(onClick = { onApply(newFactor!!) }, enabled = newFactor != null, modifier = Modifier.weight(1f)) { Text("Apply") }
+        OutlinedButton(onClick = onDiscard, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.discard)) }
+        Button(onClick = { onApply(newFactor!!) }, enabled = newFactor != null, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.apply)) }
     }
 }

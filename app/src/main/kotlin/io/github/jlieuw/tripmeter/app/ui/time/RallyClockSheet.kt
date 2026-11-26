@@ -1,5 +1,7 @@
 package io.github.jlieuw.tripmeter.app.ui.time
 
+import androidx.compose.ui.res.stringResource
+import io.github.jlieuw.tripmeter.app.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,7 +24,7 @@ import androidx.compose.ui.unit.dp
 import java.time.LocalDateTime
 import java.time.LocalTime
 
-/** "Rally Time" setter. [onSet]/[onReset] are called before [onDismiss]. */
+/** stringResource(R.string.rally_time) setter. [onSet]/[onReset] are called before [onDismiss]. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RallyClockSheet(
@@ -42,11 +44,11 @@ fun RallyClockSheet(
             Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text("Rally Time", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.rally_time), style = MaterialTheme.typography.titleLarge)
             HmsWheels(initial.hour, initial.minute, initial.second) { nh, nm, ns -> h = nh; m = nm; s = ns }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedButton(onClick = { onReset(); onDismiss() }, Modifier.weight(1f)) { Text("Reset") }
-                Button(onClick = { onSet(LocalTime.of(h, m, s)); onDismiss() }, Modifier.weight(1f)) { Text("OK") }
+                OutlinedButton(onClick = { onReset(); onDismiss() }, Modifier.weight(1f)) { Text(stringResource(R.string.reset)) }
+                Button(onClick = { onSet(LocalTime.of(h, m, s)); onDismiss() }, Modifier.weight(1f)) { Text(stringResource(R.string.ok)) }
             }
         }
     }

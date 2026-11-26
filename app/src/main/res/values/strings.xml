@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app is Dutch only: this is the default (and only) locale. -->
+<resources>
+    <string name="app_name" translatable="false">Rally Tripmeter</string>
+
+    <!-- Drawer and navigation -->
+    <string name="mode_tripmeter">Tripmeter</string>
+    <string name="mode_average_speed">Gemiddelde snelheid</string>
+    <string name="mode_liaison">Liaison</string>
+    <string name="trips">Trips</string>
+    <string name="settings">Instellingen</string>
+    <string name="calibration_factor_value">Kalibratiefactor: %1$s</string>
+    <string name="back">Terug</string>
+
+    <!-- Main screen panels -->
+    <string name="trip_1">Trip 1</string>
+    <string name="trip_2">Trip 2</string>
+    <string name="flag_stopped">GESTOPT</string>
+    <string name="flag_paused">PAUZE</string>
+    <string name="flag_reversed">REVERSE</string>
+    <string name="hint_long_press_reset">Lang drukken om te resetten</string>
+    <string name="hint_tap_reset">Tik om te resetten</string>
+    <string name="speed">Snelheid</string>
+    <string name="average_speed">Gemiddelde snelheid</string>
+    <string name="tap_to_set">Tik om in te stellen</string>
+
+    <!-- Liaison -->
+    <string name="last_tc">Beginpunt</string>
+    <string name="allowed">Rijtijd</string>
+    <string name="next_tc">Eindpunt</string>
+    <string name="time_to_tc">Tijd tot eindpunt</string>
+    <string name="ideal_distance">Ideale afstand</string>
+    <string name="ideal_distance_with_unit">Ideale afstand (%1$s)</string>
+    <string name="schedule">Schema</string>
+    <string name="average">Gemiddeld</string>
+    <string name="recommended_average">Advies</string>
+    <string name="time_controls">Tijdcontroles</string>
+
+    <!-- Toolbar -->
+    <string name="reverse" translatable="false">Reverse</string>
+    <string name="pause">Pauze</string>
+
+    <!-- Common buttons -->
+    <string name="apply">Toepassen</string>
+    <string name="set">Instellen</string>
+    <string name="cancel">Annuleren</string>
+    <string name="clear">Wissen</string>
+    <string name="reset">Reset</string>
+    <string name="ok">OK</string>
+    <string name="done">Klaar</string>
+    <string name="discard">Verwerpen</string>
+    <string name="start">Start</string>
+    <string name="stop">Stop</string>
+
+    <!-- Trips page -->
+    <string name="unit_default">Standaard</string>
+    <string name="distance_with_unit">Afstand (%1$s)</string>
+    <string name="average_optional">Gemiddelde snelheid (%1$s, optioneel)</string>
+    <string name="set_distance">Afstand instellen</string>
+    <string name="unit">Eenheid</string>
+
+    <!-- Rally clock -->
+    <string name="rally_time">Rallytijd</string>
+
+    <!-- Settings -->
+    <string name="section_units">Eenheden</string>
+    <string name="distance_unit">Afstandseenheid</string>
+    <string name="speed_unit">Snelheidseenheid</string>
+    <string name="extra_speed_decimal">Extra decimaal bij snelheid</string>
+    <string name="section_calibration">Kalibratie</string>
+    <string name="calibration">Kalibratie</string>
+    <string name="section_location">Locatie</string>
+    <string name="background_gps">Achtergrond-GPS toestaan</string>
+    <string name="background_gps_summary">Blijft meten als het scherm uit is</string>
+    <string name="force_location_manager">Android-locatiebeheer forceren</string>
+    <string name="stationary_filter">GPS-drift negeren bij stilstand</string>
+    <string name="stationary_filter_summary">Er wordt geen afstand opgeteld zolang de GPS-snelheid onder 3,6 km/u is. Uit = oorspronkelijk gedrag.</string>
+    <string name="section_display">Weergave</string>
+    <string name="show_trip_toolbar">Tripknoppen tonen</string>
+    <string name="section_actions">Acties</string>
+    <string name="action_screen_tap">Tik op scherm</string>
+    <string name="action_screen_long_press">Lang drukken op scherm</string>
+    <string name="action_volume_up_tap">Volume omhoog</string>
+    <string name="action_volume_down_long_press">Volume omlaag lang drukken</string>
+    <string name="actions_none">Geen</string>
+    <string name="input_reset_trip1">Reset Trip 1</string>
+    <string name="input_reset_trip2">Reset Trip 2</string>
+    <string name="input_pause_trips">Trips pauzeren</string>
+
+    <!-- Calibration -->
+    <string name="calibration_factor">Kalibratiefactor</string>
+    <string name="calibrate_by_driving">Kalibreren door te rijden</string>
+    <string name="enter_factor">Factor invoeren</string>
+    <string name="reset_to_one">Terug naar 1.0</string>
+    <string name="calibration_warning">⚠ We raden aan deze instelling op 1.0 te laten</string>
+    <string name="calibration_out_of_range">Meer dan 20% verschil met standaard 1.0</string>
+    <string name="at_start_point">Op het startpunt</string>
+    <string name="measured">Gemeten</string>
+    <string name="start_caps">START</string>
+    <string name="stop_caps">STOP</string>
+    <string name="gps_ready">GPS gereed</string>
+    <string name="gps_weak">GPS zwak</string>
+    <string name="gps_none">Geen GPS</string>
+    <string name="real_distance_with_unit">Werkelijke afstand (%1$s)</string>
+    <string name="new_calibration_factor">Nieuwe kalibratiefactor</string>
+    <string name="was_value">was %1$s</string>
+
+    <!-- GPS status bar -->
+    <string name="status_searching">GPS-signaal zoeken</string>
+    <string name="status_location_off">Locatie staat uit</string>
+    <string name="status_enable">Aanzetten</string>
+    <string name="status_permission_denied">Locatietoestemming geweigerd</string>
+    <string name="status_allow">Toestaan</string>
+    <string name="status_precise_required">Toestemming voor nauwkeurige locatie is nodig</string>
+    <string name="status_resolve">Oplossen</string>
+    <string name="status_poor">Zwak GPS-signaal. Gegevens zijn mogelijk onnauwkeurig</string>
+    <string name="status_unavailable">Niet beschikbaar</string>
+
+    <!-- Background service notification -->
+    <string name="notification_channel_background_gps">Achtergrond-GPS</string>
+    <string name="notification_background_gps_active">Achtergrond-GPS is actief</string>
+</resources>

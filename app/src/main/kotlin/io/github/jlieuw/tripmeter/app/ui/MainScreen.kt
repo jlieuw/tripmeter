@@ -1,5 +1,7 @@
 package io.github.jlieuw.tripmeter.app.ui
 
+import androidx.compose.ui.res.stringResource
+import io.github.jlieuw.tripmeter.app.R
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
@@ -67,7 +69,6 @@ import io.github.jlieuw.tripmeter.engine.Format
 import io.github.jlieuw.tripmeter.engine.Liaison
 import io.github.jlieuw.tripmeter.engine.LocationStatus
 
-private const val NOT_SET = "Tap to set"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -100,12 +101,12 @@ fun MainScreen(
         drawerState = drawerState,
         drawerContent = {
             ModalDrawerSheet {
-                Text("Rally Tripmeter", Modifier.padding(16.dp), color = Color.White)
+                Text(stringResource(R.string.app_name), Modifier.padding(16.dp), color = Color.White)
                 HorizontalDivider()
                 listOf(
-                    Mode.TRIPMETER to "Tripmeter",
-                    Mode.AVERAGE_SPEED to "Average speed",
-                    Mode.LIAISON to "Liaison",
+                    Mode.TRIPMETER to stringResource(R.string.mode_tripmeter),
+                    Mode.AVERAGE_SPEED to stringResource(R.string.mode_average_speed),
+                    Mode.LIAISON to stringResource(R.string.mode_liaison),
                 ).forEach { (mode, title) ->
                     NavigationDrawerItem(
                         label = { Text(title) },
@@ -121,7 +122,7 @@ fun MainScreen(
                 }
                 HorizontalDivider(Modifier.padding(vertical = 8.dp))
                 NavigationDrawerItem(
-                    label = { Text("Settings") },
+                    label = { Text(stringResource(R.string.settings)) },
                     selected = false,
                     onClick = {
                         scope.launch { drawerState.close() }
@@ -131,7 +132,7 @@ fun MainScreen(
                 )
                 if (settings.calibrationFactor != 1.0) {
                     Text(
-                        "Calibration factor: ${Format.factor(settings.calibrationFactor)}",
+                        stringResource(R.string.calibration_factor_value, Format.factor(settings.calibrationFactor)),
                         Modifier.padding(horizontal = 28.dp, vertical = 12.dp),
                         color = io.github.jlieuw.tripmeter.app.ui.theme.LabelColor,
                     )
@@ -224,17 +225,21 @@ private fun ModeContent(
     val trips by repo.trips.collectAsState()
     @Suppress("UNUSED_EXPRESSION") tick // recompose on every tick
     val reading = repo.reading()
+    val notSet = stringResource(R.string.tap_to_set)
+    val tripLabels = mapOf(TripId.TRIP1 to stringResource(R.string.trip_1), TripId.TRIP2 to stringResource(R.string.trip_2))
+    val hintLong = stringResource(R.string.hint_long_press_reset)
+    val hintTap = stringResource(R.string.hint_tap_reset)
 
     fun tripUi(id: TripId): TripUi {
         val t = trips.getValue(id)
         val unit = if (id == TripId.TRIP1) settings.effectiveTrip1Unit else settings.effectiveTrip2Unit
         return TripUi(
-            label = if (id == TripId.TRIP1) "Trip 1" else "Trip 2",
+            label = tripLabels.getValue(id),
             value = Format.trip(t.distanceAt(reading), unit),
             unit = unit.label,
             paused = t.config.paused,
             reversed = t.config.reversed,
-            hint = resetHint(id, settings),
+            hint = resetHint(id, settings, hintLong, hintTap),
             stopped = t.data?.stopped == true,
         )
     }
@@ -254,10 +259,10 @@ private fun ModeContent(
             val t2 = trips.getValue(TripId.TRIP2).distanceAt(reading)
             val sch = Liaison.schedule(settings.liaison, t2, rallyNow)
             val ui = LiaisonUi(
-                lastTc = last?.let { Format.tcTime(it.toLocalTime()) } ?: NOT_SET,
-                allowed = settings.liaison.allowedSeconds?.let { Format.allowedTime(Duration.ofSeconds(it)) } ?: NOT_SET,
-                nextTc = next?.let { Format.tcTime(it.toLocalTime()) } ?: NOT_SET,
-                countdown = next?.let { Format.countdown(Liaison.secondsToTc(it, rallyNow)) } ?: NOT_SET,
+                lastTc = last?.let { Format.tcTime(it.toLocalTime()) } ?: notSet,
+                allowed = settings.liaison.allowedSeconds?.let { Format.allowedTime(Duration.ofSeconds(it)) } ?: notSet,
+                nextTc = next?.let { Format.tcTime(it.toLocalTime()) } ?: notSet,
+                countdown = next?.let { Format.countdown(Liaison.secondsToTc(it, rallyNow)) } ?: notSet,
                 countdownSet = next != null,
                 recommended = Liaison.requiredSpeedMps(
                     settings.liaison.idealDistanceM,
@@ -275,11 +280,11 @@ private fun ModeContent(
     }
 }
 
-private fun resetHint(id: TripId, s: Settings): String? {
+private fun resetHint(id: TripId, s: Settings, longText: String, tapText: String): String? {
     val reset = if (id == TripId.TRIP1) InputAction.RESET_TRIP1 else InputAction.RESET_TRIP2
     return when {
-        reset in s.longPressActions -> "Long press to reset"
-        reset in s.tapActions -> "Tap to reset"
+        reset in s.longPressActions -> longText
+        reset in s.tapActions -> tapText
         else -> null
     }
 }

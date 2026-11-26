@@ -1,5 +1,7 @@
 package io.github.jlieuw.tripmeter.app.ui.time
 
+import androidx.compose.ui.res.stringResource
+import io.github.jlieuw.tripmeter.app.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -38,7 +40,7 @@ import io.github.jlieuw.tripmeter.engine.LiaisonState
 private enum class Editing { NONE, LAST_TC, ALLOWED, IDEAL }
 
 /**
- * "Time Controls": Last TC and Allowed Time cards (Set opens a wheel dialog) and an Ideal distance card
+ * stringResource(R.string.time_controls): Last TC and Allowed Time cards (Set opens a wheel dialog) and an Ideal distance card
  * (Set opens a numeric input in [idealUnit]; Clear removes it).
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -53,20 +55,20 @@ fun TimeControlsSheet(
     onDismiss: () -> Unit = {},
 ) {
     var editing by remember { mutableStateOf(Editing.NONE) }
-    val lastText = Liaison.lastTc(state)?.let { Format.tcTime(it.toLocalTime()) } ?: "Tap to set"
-    val allowedText = state.allowedSeconds?.let { Format.allowedTime(Duration.ofSeconds(it)) } ?: "Tap to set"
-    val idealText = state.idealDistanceM?.let { "${Format.trip(it, idealUnit)} ${idealUnit.label}" } ?: "Tap to set"
+    val lastText = Liaison.lastTc(state)?.let { Format.tcTime(it.toLocalTime()) } ?: stringResource(R.string.tap_to_set)
+    val allowedText = state.allowedSeconds?.let { Format.allowedTime(Duration.ofSeconds(it)) } ?: stringResource(R.string.tap_to_set)
+    val idealText = state.idealDistanceM?.let { "${Format.trip(it, idealUnit)} ${idealUnit.label}" } ?: stringResource(R.string.tap_to_set)
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
             Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text("Time Controls", style = MaterialTheme.typography.titleLarge)
-            ValueCard("Last TC", lastText) { editing = Editing.LAST_TC }
-            ValueCard("Allowed Time", allowedText) { editing = Editing.ALLOWED }
+            Text(stringResource(R.string.time_controls), style = MaterialTheme.typography.titleLarge)
+            ValueCard(stringResource(R.string.last_tc), lastText) { editing = Editing.LAST_TC }
+            ValueCard(stringResource(R.string.allowed), allowedText) { editing = Editing.ALLOWED }
             ValueCard(
-                "Ideal distance", idealText,
+                stringResource(R.string.ideal_distance), idealText,
                 onClear = if (state.idealDistanceM != null) ({ onSetIdealDistance(null) }) else null,
             ) { editing = Editing.IDEAL }
         }
@@ -79,7 +81,7 @@ fun TimeControlsSheet(
             var m by remember { mutableIntStateOf(init.minute) }
             var s by remember { mutableIntStateOf(init.second) }
             WheelDialog(
-                title = "Last TC",
+                title = stringResource(R.string.last_tc),
                 onCancel = { editing = Editing.NONE },
                 onSet = { onSetLastTc(LocalTime.of(h, m, s)); editing = Editing.NONE },
             ) { HmsWheels(init.hour, init.minute, init.second) { nh, nm, ns -> h = nh; m = nm; s = ns } }
@@ -93,7 +95,7 @@ fun TimeControlsSheet(
             var m by remember { mutableIntStateOf(im) }
             var s by remember { mutableIntStateOf(isec) }
             WheelDialog(
-                title = "Allowed Time",
+                title = stringResource(R.string.allowed),
                 onCancel = { editing = Editing.NONE },
                 onSet = { onSetAllowed(Duration.ofSeconds(h * 3600L + m * 60L + s)); editing = Editing.NONE },
             ) { DurationWheels(ih, im, isec) { nh, nm, ns -> h = nh; m = nm; s = ns } }
@@ -104,7 +106,7 @@ fun TimeControlsSheet(
             val metres = parseIdealDistanceInput(text, idealUnit)
             AlertDialog(
                 onDismissRequest = { editing = Editing.NONE },
-                title = { Text("Ideal distance (${idealUnit.label})") },
+                title = { Text(stringResource(R.string.ideal_distance_with_unit, idealUnit.label)) },
                 text = {
                     OutlinedTextField(
                         value = text,
@@ -121,9 +123,9 @@ fun TimeControlsSheet(
                             editing = Editing.NONE
                         },
                         enabled = metres != null,
-                    ) { Text("Set") }
+                    ) { Text(stringResource(R.string.set)) }
                 },
-                dismissButton = { TextButton(onClick = { editing = Editing.NONE }) { Text("Cancel") } },
+                dismissButton = { TextButton(onClick = { editing = Editing.NONE }) { Text(stringResource(R.string.cancel)) } },
             )
         }
         Editing.NONE -> Unit
@@ -139,9 +141,9 @@ private fun ValueCard(title: String, value: String, onClear: (() -> Unit)? = nul
                 Text(value, style = MaterialTheme.typography.headlineSmall)
             }
             if (onClear != null) {
-                OutlinedButton(onClick = onClear, modifier = Modifier.padding(end = 8.dp)) { Text("Clear") }
+                OutlinedButton(onClick = onClear, modifier = Modifier.padding(end = 8.dp)) { Text(stringResource(R.string.clear)) }
             }
-            Button(onClick = onSet) { Text("Set") }
+            Button(onClick = onSet) { Text(stringResource(R.string.set)) }
         }
     }
 }
@@ -152,7 +154,7 @@ private fun WheelDialog(title: String, onCancel: () -> Unit, onSet: () -> Unit, 
         onDismissRequest = onCancel,
         title = { Text(title) },
         text = wheels,
-        confirmButton = { TextButton(onClick = onSet) { Text("Set") } },
-        dismissButton = { TextButton(onClick = onCancel) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = onSet) { Text(stringResource(R.string.set)) } },
+        dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) } },
     )
 }

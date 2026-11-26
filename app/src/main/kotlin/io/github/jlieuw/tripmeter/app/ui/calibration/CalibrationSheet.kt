@@ -1,5 +1,7 @@
 package io.github.jlieuw.tripmeter.app.ui.calibration
 
+import androidx.compose.ui.res.stringResource
+import io.github.jlieuw.tripmeter.app.R
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,7 +28,6 @@ import androidx.compose.ui.unit.dp
 import io.github.jlieuw.tripmeter.engine.Calibration
 import io.github.jlieuw.tripmeter.engine.Format
 
-internal const val OUT_OF_RANGE = "More than 20% difference from default 1.0"
 
 /** Calibration entry point, opened from Settings. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -44,13 +45,13 @@ fun CalibrationSheet(
             Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Calibration factor", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.calibration_factor), style = MaterialTheme.typography.titleMedium)
             Text(Format.factor(factor), style = MaterialTheme.typography.displaySmall)
-            Button(onClick = onCalibrateByDriving, modifier = Modifier.fillMaxWidth()) { Text("Calibrate by driving") }
-            OutlinedButton(onClick = { showEnter = true }, modifier = Modifier.fillMaxWidth()) { Text("Enter factor") }
+            Button(onClick = onCalibrateByDriving, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.calibrate_by_driving)) }
+            OutlinedButton(onClick = { showEnter = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.enter_factor)) }
             if (factor != 1.0) {
                 OutlinedButton(onClick = { onSetFactor(1.0); onDismiss() }, modifier = Modifier.fillMaxWidth()) {
-                    Text("Reset to 1.0")
+                    Text(stringResource(R.string.reset_to_one))
                 }
             }
         }
@@ -72,10 +73,10 @@ private fun EnterFactorDialog(initial: String, onSet: (Double) -> Unit, onDismis
     val valid = value != null && value > 0
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Enter factor") },
+        title = { Text(stringResource(R.string.enter_factor)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("⚠ We recommend leaving this setting at 1.0")
+                Text(stringResource(R.string.calibration_warning))
                 OutlinedTextField(
                     value = text,
                     onValueChange = { v -> text = v.filter { it in "0123456789.," } },
@@ -84,11 +85,11 @@ private fun EnterFactorDialog(initial: String, onSet: (Double) -> Unit, onDismis
                     modifier = Modifier.fillMaxWidth(),
                 )
                 if (value != null && valid && Calibration.outOfRange(value)) {
-                    Text(OUT_OF_RANGE, color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.calibration_out_of_range), color = MaterialTheme.colorScheme.error)
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { onSet(value!!) }, enabled = valid) { Text("Set") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = { onSet(value!!) }, enabled = valid) { Text(stringResource(R.string.set)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }

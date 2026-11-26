@@ -1,5 +1,7 @@
 package io.github.jlieuw.tripmeter.app.ui.settings
 
+import androidx.compose.ui.res.stringResource
+import io.github.jlieuw.tripmeter.app.R
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -46,18 +48,20 @@ import io.github.jlieuw.tripmeter.engine.DistanceUnit
 import io.github.jlieuw.tripmeter.engine.Format
 import io.github.jlieuw.tripmeter.engine.SpeedUnit
 
+@Composable
 internal fun InputAction.label(): String = when (this) {
-    InputAction.RESET_TRIP1 -> "Reset Trip 1"
-    InputAction.RESET_TRIP2 -> "Reset Trip 2"
+    InputAction.RESET_TRIP1 -> stringResource(R.string.input_reset_trip1)
+    InputAction.RESET_TRIP2 -> stringResource(R.string.input_reset_trip2)
     InputAction.PLUS_10 -> "+10 m"
     InputAction.PLUS_100 -> "+100 m"
     InputAction.MINUS_10 -> "−10 m"
     InputAction.MINUS_100 -> "−100 m"
-    InputAction.PAUSE_TRIPS -> "Pause trips"
+    InputAction.PAUSE_TRIPS -> stringResource(R.string.input_pause_trips)
 }
 
+@Composable
 private fun Set<InputAction>.summary(): String =
-    if (isEmpty()) "None" else InputAction.entries.filter { it in this }.joinToString(", ") { it.label() }
+    if (isEmpty()) stringResource(R.string.actions_none) else InputAction.entries.filter { it in this }.map { it.label() }.joinToString(", ")
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -75,40 +79,40 @@ fun SettingsScreen(onBack: () -> Unit, onCalibrateByDriving: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Settings") },
+                title = { Text(stringResource(R.string.settings)) },
                 navigationIcon = { IconButton(onClick = onBack) { Text("←", fontSize = 24.sp) } },
             )
         },
     ) { padding ->
         Column(Modifier.padding(padding).verticalScroll(rememberScrollState())) {
-            Section("Units")
-            ChipRow("Distance unit", DistanceUnit.entries, settings.distanceUnit, { it.label }) { u -> update { it.copy(distanceUnit = u) } }
-            ChipRow("Speed unit", SpeedUnit.entries, settings.speedUnit, { it.label }) { u -> update { it.copy(speedUnit = u) } }
-            SwitchRow("Extra speed decimal", null, settings.extraSpeedDecimal) { v -> update { it.copy(extraSpeedDecimal = v) } }
+            Section(stringResource(R.string.section_units))
+            ChipRow(stringResource(R.string.distance_unit), DistanceUnit.entries, settings.distanceUnit, { it.label }) { u -> update { it.copy(distanceUnit = u) } }
+            ChipRow(stringResource(R.string.speed_unit), SpeedUnit.entries, settings.speedUnit, { it.label }) { u -> update { it.copy(speedUnit = u) } }
+            SwitchRow(stringResource(R.string.extra_speed_decimal), null, settings.extraSpeedDecimal) { v -> update { it.copy(extraSpeedDecimal = v) } }
             HorizontalDivider()
-            Section("Calibration")
-            TextRow("Calibration", Format.factor(settings.calibrationFactor)) { showCalibration = true }
+            Section(stringResource(R.string.section_calibration))
+            TextRow(stringResource(R.string.calibration), Format.factor(settings.calibrationFactor)) { showCalibration = true }
             HorizontalDivider()
-            Section("Location")
-            SwitchRow("Allow background GPS", "Keep tracking while the screen is off", settings.backgroundGps) { v ->
+            Section(stringResource(R.string.section_location))
+            SwitchRow(stringResource(R.string.background_gps), stringResource(R.string.background_gps_summary), settings.backgroundGps) { v ->
                 update { it.copy(backgroundGps = v) }
                 if (v && Build.VERSION.SDK_INT >= 33) notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
-            SwitchRow("Force Android location manager", null, settings.forceLocationManager) { v -> update { it.copy(forceLocationManager = v) } }
+            SwitchRow(stringResource(R.string.force_location_manager), null, settings.forceLocationManager) { v -> update { it.copy(forceLocationManager = v) } }
             SwitchRow(
-                "Ignore GPS drift when standing still",
-                "No distance is added while GPS speed is below 3.6 km/h. Off = original behaviour.",
+                stringResource(R.string.stationary_filter),
+                stringResource(R.string.stationary_filter_summary),
                 settings.stationaryFilter,
             ) { v -> update { it.copy(stationaryFilter = v) } }
             HorizontalDivider()
-            Section("Display")
-            SwitchRow("Show trip toolbar", null, settings.showTripToolbar) { v -> update { it.copy(showTripToolbar = v) } }
+            Section(stringResource(R.string.section_display))
+            SwitchRow(stringResource(R.string.show_trip_toolbar), null, settings.showTripToolbar) { v -> update { it.copy(showTripToolbar = v) } }
             HorizontalDivider()
-            Section("Actions")
-            TextRow("Screen tap", settings.tapActions.summary()) { picker = "tap" }
-            TextRow("Screen long press", settings.longPressActions.summary()) { picker = "long" }
-            TextRow("Volume up tap", settings.volUpTapActions.summary()) { picker = "volUp" }
-            TextRow("Volume down long press", settings.volDownLongPressActions.summary()) { picker = "volDown" }
+            Section(stringResource(R.string.section_actions))
+            TextRow(stringResource(R.string.action_screen_tap), settings.tapActions.summary()) { picker = "tap" }
+            TextRow(stringResource(R.string.action_screen_long_press), settings.longPressActions.summary()) { picker = "long" }
+            TextRow(stringResource(R.string.action_volume_up_tap), settings.volUpTapActions.summary()) { picker = "volUp" }
+            TextRow(stringResource(R.string.action_volume_down_long_press), settings.volDownLongPressActions.summary()) { picker = "volDown" }
         }
     }
 
@@ -123,10 +127,10 @@ fun SettingsScreen(onBack: () -> Unit, onCalibrateByDriving: () -> Unit) {
 
     picker?.let { key ->
         val (title, current) = when (key) {
-            "tap" -> "Screen tap" to settings.tapActions
-            "long" -> "Screen long press" to settings.longPressActions
-            "volUp" -> "Volume up tap" to settings.volUpTapActions
-            else -> "Volume down long press" to settings.volDownLongPressActions
+            "tap" -> stringResource(R.string.action_screen_tap) to settings.tapActions
+            "long" -> stringResource(R.string.action_screen_long_press) to settings.longPressActions
+            "volUp" -> stringResource(R.string.action_volume_up_tap) to settings.volUpTapActions
+            else -> stringResource(R.string.action_volume_down_long_press) to settings.volDownLongPressActions
         }
         ActionPicker(title, current, onDismiss = { picker = null }) { chosen ->
             update {
@@ -207,6 +211,6 @@ private fun ActionPicker(title: String, current: Set<InputAction>, onDismiss: ()
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Done") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.done)) } },
     )
 }

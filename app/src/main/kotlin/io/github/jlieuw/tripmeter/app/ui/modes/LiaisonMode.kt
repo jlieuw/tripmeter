@@ -1,5 +1,7 @@
 package io.github.jlieuw.tripmeter.app.ui.modes
 
+import androidx.compose.ui.res.stringResource
+import io.github.jlieuw.tripmeter.app.R
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,7 +24,7 @@ data class LiaisonUi(
     /** Ideal distance in Trip 2's unit, or "–". */
     val idealDistance: String,
     val idealDistanceUnit: String?,
-    /** Secret-TC status ("ON TIME" / "1 MIN EARLY" / "–"), exact deviation, and whether a point would be lost. */
+    /** Secret-TC status ("OP TIJD" / "1 VROEG" / "–"), exact deviation, and whether a point would be lost. */
     val schedule: String,
     val scheduleDetail: String,
     val scheduleOff: Boolean,
@@ -42,19 +44,19 @@ fun LiaisonMode(
     val rowsAB: @Composable (Modifier) -> Unit = { m ->
         Column(m) {
             Row(Modifier.weight(1f).fillMaxSize()) {
-                LabeledValuePanel("Last TC", liaison.lastTc, null, onOpenTimeControls, Modifier.weight(1f).fillMaxSize())
-                LabeledValuePanel("Allowed", liaison.allowed, null, onOpenTimeControls, Modifier.weight(1f).fillMaxSize())
-                LabeledValuePanel("Next TC", liaison.nextTc, null, onOpenTimeControls, Modifier.weight(1f).fillMaxSize())
+                LabeledValuePanel(stringResource(R.string.last_tc), liaison.lastTc, null, onOpenTimeControls, Modifier.weight(1f).fillMaxSize())
+                LabeledValuePanel(stringResource(R.string.allowed), liaison.allowed, null, onOpenTimeControls, Modifier.weight(1f).fillMaxSize())
+                LabeledValuePanel(stringResource(R.string.next_tc), liaison.nextTc, null, onOpenTimeControls, Modifier.weight(1f).fillMaxSize())
             }
             Row(Modifier.weight(1f).fillMaxSize()) {
                 LabeledValuePanel(
-                    "Time to TC", liaison.countdown, null,
+                    stringResource(R.string.time_to_tc), liaison.countdown, null,
                     if (liaison.countdownSet) null else onOpenTimeControls,
                     Modifier.weight(1f).fillMaxSize(),
                 )
                 // Schedule gets the most room: it carries the penalty warning.
                 LabeledValuePanel(
-                    "Ideal dist", liaison.idealDistance, liaison.idealDistanceUnit, onOpenTimeControls,
+                    stringResource(R.string.ideal_distance), liaison.idealDistance, liaison.idealDistanceUnit, onOpenTimeControls,
                     Modifier.weight(0.8f).fillMaxSize(),
                 )
                 SchedulePanel(liaison.schedule, liaison.scheduleDetail, liaison.scheduleOff, Modifier.weight(1.2f).fillMaxSize())
@@ -69,8 +71,8 @@ fun LiaisonMode(
             }
             Row(Modifier.weight(1f).fillMaxSize()) {
                 // Short labels: three panels share the row.
-                LabeledValuePanel("Average", averageSpeed, speedUnit, null, Modifier.weight(1f).fillMaxSize())
-                LabeledValuePanel("Rec. avg", liaison.recommended, speedUnit, null, Modifier.weight(1f).fillMaxSize())
+                LabeledValuePanel(stringResource(R.string.average), averageSpeed, speedUnit, null, Modifier.weight(1f).fillMaxSize())
+                LabeledValuePanel(stringResource(R.string.recommended_average), liaison.recommended, speedUnit, null, Modifier.weight(1f).fillMaxSize())
                 SpeedPanel(speed, speedUnit, Modifier.weight(1f).fillMaxSize())
             }
         }

@@ -15,8 +15,8 @@ internal sealed interface TripEditInput {
     data class Valid(val distance: Double?, val average: Double?) : TripEditInput
 }
 
-internal const val NOT_A_NUMBER = "Not a number"
-internal val AVERAGE_TOO_LOW = "Must be at least $MIN_AVERAGE_SPEED"
+internal const val NOT_A_NUMBER = "Geen getal"
+internal val AVERAGE_TOO_LOW = "Minimaal $MIN_AVERAGE_SPEED"
 
 /**
  * Validates the edit-sheet fields. Blank means "not set"; non-blank text that does not parse is an

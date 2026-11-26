@@ -9,27 +9,27 @@ import io.github.jlieuw.tripmeter.app.ui.modes.TripUi
 import io.github.jlieuw.tripmeter.app.ui.modes.TripmeterMode
 import io.github.jlieuw.tripmeter.app.ui.theme.TripmeterTheme
 
-private val t1 = TripUi("Trip 1", "12.34", "km", hint = "Long press to reset")
+private val t1 = TripUi("Trip 1", "12.34", "km", hint = "Lang drukken om te resetten")
 private val t2 = TripUi("Trip 2", "105.07", "km", paused = true, reversed = true)
 private val liaison = LiaisonUi("10:15", "1h 5m 30s", "11:20:30", "12:34", countdownSet = true, recommended = "62.5",
-    idealDistance = "30.00", idealDistanceUnit = "km", schedule = "ON TIME", scheduleDetail = "0:38 early", scheduleOff = false,
+    idealDistance = "30.00", idealDistanceUnit = "km", schedule = "OP TIJD", scheduleDetail = "0:38 te vroeg", scheduleOff = false,
 )
 
 private const val PORTRAIT = "spec:width=411dp,height=891dp"
 private const val LANDSCAPE = "spec:width=891dp,height=411dp"
 
 @Composable
-private fun Tripmeter() = TripmeterTheme { TripmeterMode(t1, t2, "87.4", "km/h") }
+private fun Tripmeter() = TripmeterTheme { TripmeterMode(t1, t2, "87.4", "km/u") }
 
 @Composable
-private fun Average() = TripmeterTheme { AverageSpeedMode(t1, t2, "52.3", "87.4", "km/h") }
+private fun Average() = TripmeterTheme { AverageSpeedMode(t1, t2, "52.3", "87.4", "km/u") }
 
 @Composable
-private fun Liaison() = TripmeterTheme { LiaisonMode(liaison, t1, t2, "52.3", "87.4", "km/h", {}) }
+private fun Liaison() = TripmeterTheme { LiaisonMode(liaison, t1, t2, "52.3", "87.4", "km/u", {}) }
 
 @Composable
 private fun LiaisonPenalty() = TripmeterTheme {
-    LiaisonMode(liaison.copy(schedule = "10 EARLY", scheduleDetail = "9:42 early", scheduleOff = true), t1, t2, "52.3", "87.4", "km/h", {})
+    LiaisonMode(liaison.copy(schedule = "10 VROEG", scheduleDetail = "9:42 te vroeg", scheduleOff = true), t1, t2, "52.3", "87.4", "km/u", {})
 }
 
 @Preview(name = "Tripmeter portrait", device = PORTRAIT, showBackground = true)

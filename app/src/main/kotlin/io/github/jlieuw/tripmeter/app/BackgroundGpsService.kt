@@ -59,15 +59,15 @@ class BackgroundGpsService : Service() {
     private fun buildNotification() = run {
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, "Background GPS", NotificationManager.IMPORTANCE_LOW),
+            NotificationChannel(CHANNEL_ID, getString(R.string.notification_channel_background_gps), NotificationManager.IMPORTANCE_LOW),
         )
         val open = packageManager.getLaunchIntentForPackage(packageName)?.let {
             PendingIntent.getActivity(this, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         }
         NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("Rally Tripmeter")
-            .setContentText("Background GPS is active")
+            .setContentTitle(getString(R.string.app_name))
+            .setContentText(getString(R.string.notification_background_gps_active))
             .setOngoing(true)
             .setContentIntent(open)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
