@@ -42,14 +42,14 @@ class ScheduleTest {
     }
 
     @Test fun formats() {
-        // Short enough to stay as large as "ON TIME" in a third of the row.
-        assertEquals("ON TIME", Format.scheduleStatus(0))
-        assertEquals("1 EARLY", Format.scheduleStatus(-1))
-        assertEquals("2 LATE", Format.scheduleStatus(2))
-        assertEquals("10 EARLY", Format.scheduleStatus(-10))
-        assertEquals("on schedule", Format.scheduleDeviation(0))
-        assertEquals("0:38 early", Format.scheduleDeviation(38))
-        assertEquals("12:05 late", Format.scheduleDeviation(-725))
+        // Short enough to stay as large as "OP TIJD" in a third of the row.
+        assertEquals("OP TIJD", Format.scheduleStatus(0))
+        assertEquals("1 VROEG", Format.scheduleStatus(-1))
+        assertEquals("2 LAAT", Format.scheduleStatus(2))
+        assertEquals("10 VROEG", Format.scheduleStatus(-10))
+        assertEquals("op schema", Format.scheduleDeviation(0))
+        assertEquals("0:38 te vroeg", Format.scheduleDeviation(38))
+        assertEquals("12:05 te laat", Format.scheduleDeviation(-725))
     }
 
     @Test fun deviation_never_says_on_schedule_when_a_minute_is_lost() {
@@ -57,7 +57,7 @@ class ScheduleTest {
         val travelled = 30_000.0 * (15 * 60 + 59.6) / (45 * 60)
         val sch = Liaison.schedule(st, travelled, LocalDateTime.of(2026, 5, 1, 10, 16, 0))!!
         assertEquals(1L, sch.penaltyMinutes)
-        assertEquals("0:01 late", Format.scheduleDeviation(sch.deviationSeconds))
+        assertEquals("0:01 te laat", Format.scheduleDeviation(sch.deviationSeconds))
     }
 
     @Test fun deviation_never_says_on_schedule_when_a_minute_is_early() {
@@ -65,7 +65,7 @@ class ScheduleTest {
         val travelled = 30_000.0 * (16 * 60 + 0.3) / (45 * 60)
         val sch = Liaison.schedule(st, travelled, LocalDateTime.of(2026, 5, 1, 10, 15, 59, 900_000_000))!!
         assertEquals(-1L, sch.penaltyMinutes)
-        assertEquals("0:01 early", Format.scheduleDeviation(sch.deviationSeconds))
+        assertEquals("0:01 te vroeg", Format.scheduleDeviation(sch.deviationSeconds))
     }
 
     // Guard: an implausibly tiny ideal distance must not throw while composing every tick.

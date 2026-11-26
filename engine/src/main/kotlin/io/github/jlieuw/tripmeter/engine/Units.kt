@@ -6,6 +6,6 @@ enum class DistanceUnit(val factor: Double, val label: String) {
 }
 
 enum class SpeedUnit(val factor: Double, val label: String) {
-    KMH(1.0, "km/h"),
+    KMH(1.0, "km/u"),
     MPH(1.609344, "mph")
 }
