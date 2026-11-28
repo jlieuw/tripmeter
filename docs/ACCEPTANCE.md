@@ -2,12 +2,13 @@
 
 Install the debug build (`adb install -r app\build\outputs\apk\debug\app-debug.apk`), walk every item on the
 phone and fill in the Result column (pass / fail + a short note). Items 1–12 come from the original plan;
-items 13–20 were added after the final branch review; items 21–31 cover changes made after device tests; items 32–41 cover the Constructie page.
+items 13–20 were added after the final branch review; items 21–31 cover changes made after device tests; items 32–43 cover the Constructie page; items 44–47 are small changes after the third run.
 
 | Device | Android version | Build (commit) | Date | Tester |
 |---|---|---|---|---|
 | | | 0940d11 (first push) | 2026-11-25 | Joeri (first run) |
 | | | e47ab58 | 2026-11-26 | Joeri (second run) |
+| | | 95e8cc1 | 2026-11-28 | Joeri (third run) |
 
 ## Still to test
 
@@ -20,30 +21,18 @@ items 13–20 were added after the final branch review; items 21–31 cover chan
 | 12 | Swipe the app away mid-trip and reopen: the trips continue from their saved values, with reversed/paused preserved. | [ ] | |
 | 13 | Background GPS starts after a cold launch (notification "Background GPS is active" appears with background GPS on). | [ ] | |
 | 14 | Background GPS recovers after the process is killed with the screen off (e.g. `adb shell am kill io.github.jlieuw.tripmeter` while locked, or killed by the system): on unlocking/reopening, the service and distance counting resume. | [ ] | |
-| 15 | Volume-down long-press runs its configured actions (delivered while the app is in front; media volume unchanged). | [ ] | |
 | 17 | Tunnel / GPS gap: while fixes stop, the speed panel drops to 0 within ~3 s, the status shows the lost fix, and distance resumes sensibly once fixes return (no jump). | [ ] | |
 | 19 | Rotation mid-calibration (calibrate by driving) keeps the running measurement. | [ ] | |
 | 20 | No white flash when launching the app at night (dark window background). | [ ] | |
 | 22 | Standing-still filter (Settings → "Ignore GPS drift when standing still", on): reset Trip 2 while parked; for 5 min the trip stays 0.00 and Avg stays 0.0, and Speed shows 0. | [ ] | First run (before the filter): Avg jumped to ~4 km/h after a reset while parked, then decayed to 0.2–0.3. |
 | 23 | Standing-still filter, stop-and-go: drive, stop for 1–2 min, drive on; the trip neither jumps nor loses distance compared with a known distance. | [ ] | |
 | 24 | Standing-still filter off: the setting switches back to the baseline behaviour (parked drift reappears in poor GPS). | [ ] | |
-| 27 | Time wheels wrap around: in the Rally Time, Last TC and Allowed Time pickers, scrolling past 59 continues at 00, 01 (and back from 00 to 59); hours wrap 23 → 0; the selected value is the one in the middle row. | [ ] | Requested after the second run. |
-| 28 | Whole app is in Dutch: main screens, side menu, Trips page, Settings, calibration, Time Controls and Rally Time sheets, GPS status bar, background-GPS notification. Only "Reverse" is English. | [ ] | |
-| 29 | Trips page (side menu → Trips): unit Standaard / km / mi, Start/Stop, and set distance (with a comma) plus optional average work for both trips; the toolbar shows only Reverse · − · Pauze · +. | [ ] | |
-| 30 | No boxes: values readable at a glance with thin lines between them in Tripmeter, Gemiddelde snelheid and Liaison, portrait and landscape; "10 VROEG" is as large as "OP TIJD"; long labels (Tijd tot eindpunt, Ideale afstand) shorten with "…" while the unit stays visible. | [ ] | |
-| 31 | Night use: the separator lines are visible but not distracting. | [ ] | |
-| 32 | Constructie (side menu): open an image with Foto maken, Fotogalerij and Bestanden; a large photo opens without crashing; Passend maken fits it. | [ ] | |
 | 33 | Schaal: place start and end on a scale bar, enter e.g. 500 m (and once in km); the message shows "100 px = …"; a known distance on the map measures correctly (±2%). | [ ] | |
-| 34 | Tekenen › Punten: the magnifier shows where the point lands; releasing adds it; two fingers move/zoom without adding a point. | [ ] | |
-| 35 | Tekenen › Vrije hand: tracing a winding road follows it closely; Ongedaan maken removes the whole stroke. | [ ] | |
-| 36 | Bewerken: dragging a point moves it and updates the length; tap on a path selects it. | [ ] | |
-| 37 | Three routes in different colours: the list ranks them, KORTSTE/LANGSTE badges and "+… m (+…%)" are right; hiding a path dims it and removes it from the map. | [ ] | |
 | 38 | Two scales (e.g. two maps in one image): a path switched to the second scale in its options shows "… wordt nu gemeten met …" and its length changes accordingly; a sixth scale is refused. | [ ] | |
-| 39 | Delen: the shared PNG shows the routes, length labels and the legend; Opslaan in galerij puts it in Pictures/Rally Tripmeter. | [ ] | |
-| 40 | Leaving the page and coming back, and rotating, keep the image and paths; volume keys do nothing on this page. | [ ] | |
-| 41 | Alle paden wissen asks first and can be undone. | [ ] | |
-| 42 | Undo button (↶, bottom-right of the map): while drawing, each tap removes the last point (Punten) or the last stroke (Vrije hand); tapping repeatedly keeps going back; it dims when there is nothing left to undo. | [ ] | |
-| 43 | Swiping a path in the Paden list to either side deletes it; the snackbar's Ongedaan maken (or the ↶ button) brings it back in its place; scrolling the list does not delete paths. | [ ] | |
+| 44 | Settings › Locatie: "Android-locatiebeheer forceren" shows a small explanation underneath. | [ ] | |
+| 45 | Liaison: the ideal distance panel reads "Ideaal (km)" (or mi) in full, portrait and landscape; "Ideaal" when not set. | [ ] | |
+| 46 | Long-pressing the screen (reset Trip 2) gives a short vibration; no vibration when no long-press action is set. | [ ] | |
+| 47 | Rally clock is centred in the top bar, larger than before, the bar is not taller; the digits do not jitter as seconds change; tapping it still opens Rallytijd. | [ ] | |
 
 ## Passed
 
@@ -56,8 +45,24 @@ items 13–20 were added after the final branch review; items 21–31 cover chan
 | 6 | Edit sets the distance (with a comma), and the average speed field changes Avg. | [x] | Pass (first run) |
 | 7 | Tap on the screen resets Trip 1, long-press resets Trip 2; volume-up resets Trip 1; the media volume is unchanged. | [x] | Pass (second run, new gestures) |
 | 8 | Rally clock set to +30 s shows correctly; Reset returns it to device time. | [x] | Pass (first run) |
+| 15 | Volume-down long-press runs its configured actions (delivered while the app is in front; media volume unchanged). | [x] | Pass (third run) |
 | 16 | Portrait: the trip toolbar sits fully above the system back/home/menu buttons. Landscape: a display cutout does not cover any digits. | [x] | Pass (second run; first run had the toolbar covered) |
 | 18 | Rotation in every mode (Tripmeter, Average speed, Liaison) keeps trips, mode and open sheets; no flash of default settings. | [x] | Pass (second run) |
 | 21 | Edit sheet: the Distance field opens the numeric keypad (not the full keyboard). | [x] | Pass (second run). The keypad has no minus key, so negative distances cannot be typed — accepted by the owner. |
 | 25 | Liaison recommended average ("Rec. avg"): about 40 km/h for 30 km in 45 min at Trip 2 = 0; changes with progress; Clear removes it; bottom row labels/units on one line. | [x] | Pass (second run) |
 | 26 | Schedule (secret TCs): ON TIME / N EARLY / N LATE by clock minute, exact deviation underneath; Ideal dist panel shows the value and opens Time Controls. | [x] | Pass (second run) |
+| 27 | Time wheels wrap around: in the Rally Time, Last TC and Allowed Time pickers, scrolling past 59 continues at 00, 01 (and back from 00 to 59); hours wrap 23 → 0; the selected value is the one in the middle row. | [x] | Pass (third run) |
+| 28 | Whole app is in Dutch: main screens, side menu, Trips page, Settings, calibration, Time Controls and Rally Time sheets, GPS status bar, background-GPS notification. Only "Reverse" is English. | [x] | Pass (third run) |
+| 29 | Trips page (side menu → Trips): unit Standaard / km / mi, Start/Stop, and set distance (with a comma) plus optional average work for both trips; the toolbar shows only Reverse · − · Pauze · +. | [x] | Pass (third run) |
+| 30 | No boxes: values readable at a glance with thin lines between them in Tripmeter, Gemiddelde snelheid and Liaison, portrait and landscape; "10 VROEG" is as large as "OP TIJD"; long labels (Tijd tot eindpunt, Ideale afstand) shorten with "…" while the unit stays visible. | [x] | Pass (third run) |
+| 31 | Night use: the separator lines are visible but not distracting. | [x] | Pass (third run) |
+| 32 | Constructie (side menu): open an image with Foto maken, Fotogalerij and Bestanden; a large photo opens without crashing; Passend maken fits it. | [x] | Pass (third run) |
+| 34 | Tekenen › Punten: the magnifier shows where the point lands; releasing adds it; two fingers move/zoom without adding a point. | [x] | Pass (third run) |
+| 35 | Tekenen › Vrije hand: tracing a winding road follows it closely; Ongedaan maken removes the whole stroke. | [x] | Pass (third run) |
+| 36 | Bewerken: dragging a point moves it and updates the length; tap on a path selects it. | [x] | Pass (third run) |
+| 37 | Three routes in different colours: the list ranks them, KORTSTE/LANGSTE badges and "+… m (+…%)" are right; hiding a path dims it and removes it from the map. | [x] | Pass (third run) |
+| 39 | Delen: the shared PNG shows the routes, length labels and the legend; Opslaan in galerij puts it in Pictures/Rally Tripmeter. | [x] | Pass (third run) |
+| 40 | Leaving the page and coming back, and rotating, keep the image and paths; volume keys do nothing on this page. | [x] | Pass (third run) |
+| 41 | Alle paden wissen asks first and can be undone. | [x] | Pass (third run) |
+| 42 | Undo button (↶, bottom-right of the map): while drawing, each tap removes the last point (Punten) or the last stroke (Vrije hand); tapping repeatedly keeps going back; it dims when there is nothing left to undo. | [x] | Pass (third run) |
+| 43 | Swiping a path in the Paden list to either side deletes it; the snackbar's Ongedaan maken (or the ↶ button) brings it back in its place; scrolling the list does not delete paths. | [x] | Pass (third run) |

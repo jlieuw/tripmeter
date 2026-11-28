@@ -11,11 +11,11 @@ lines only, like the original.
 
 - **Tripmeter:** Trip 1 and Trip 2 (stacked when tall, side by side when wide) above current speed (5:3).
 - **Average speed:** as Tripmeter, with the bottom row [Average speed (Trip 2) | Speed].
-- **Liaison:** [Beginpunt (Last TC) | Rijtijd (allowed) | Eindpunt (Next TC)], [Tijd tot eindpunt | Ideale afstand | Schema],
+- **Liaison:** [Beginpunt (Last TC) | Rijtijd (allowed) | Eindpunt (Next TC)], [Tijd tot eindpunt | Ideaal (km) | Schema],
   [Trip 1 | Trip 2],
   [Gemiddeld (Trip 2) | Advies (recommended average) | Snelheid]. Portrait: time controls above trips (3:4); landscape: side by side.
 
-The app bar shows the rally clock (tap to set). The drawer switches modes, opens Settings, and
+The app bar shows the rally clock, centred and as large as the bar allows (tap to set). The drawer switches modes, opens Settings, and
 shows the calibration factor when it is not 1.0. The last mode is remembered. A status bar
 explains GPS problems (searching, location off, permission denied, precise location needed,
 poor signal, unavailable) with a button to fix them.
@@ -71,7 +71,7 @@ recovered. Display: 2 decimals, truncated; km or mi (per-trip override possible)
 - **Trips page** (side menu): per trip the unit override (Standaard / km / mi), start/stop, and set an
   exact distance, optionally with an average speed (sets the elapsed time).
 - **Screen / volume keys** (configurable): tap screen resets Trip 1, long-press screen resets Trip 2, volume-up resets
-  Trip 1, volume-down long-press resets both trips. Volume keys never change media volume while the
+  Trip 1, volume-down long-press resets both trips. A screen long-press gives a short vibration. Volume keys never change media volume while the
   app is in front.
 
 ## Rally clock and liaison
@@ -106,7 +106,8 @@ new factor = real distance / measured distance, rounded to 4 decimals, with a wa
 ## Location and background
 
 Fused location provider at high accuracy, 50 ms interval, no distance filter (optionally Android
-LocationManager GPS). An optional "Background GPS" foreground service keeps full-rate GPS with
+LocationManager GPS: "Android-locatiebeheer forceren" uses only the phone's GPS chip instead of
+Google Play services, for when measurements look off or Play services are missing). An optional "Background GPS" foreground service keeps full-rate GPS with
 the screen off. The screen stays on while the app is visible.
 
 ## Constructie (measuring routes on a map)
