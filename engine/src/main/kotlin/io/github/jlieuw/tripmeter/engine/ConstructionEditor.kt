@@ -56,6 +56,23 @@ class ConstructionEditor {
         state = ConstructionState()
     }
 
+    /**
+     * Opens saved work: replaces everything with [paths] and [scales], with an empty undo history.
+     * Starts in the Move tool, so looking around a saved construction does not add points by accident.
+     */
+    fun load(paths: List<MeasurePath>, scales: List<ScaleCalibration>, activeScaleId: Long?) {
+        undoStack.clear()
+        strokeRaw.clear()
+        // New paths and scales must not reuse an id of the loaded ones.
+        nextId = maxOf(paths.maxOfOrNull { it.id } ?: 0L, scales.maxOfOrNull { it.id } ?: 0L) + 1
+        state = ConstructionState(
+            paths = paths,
+            scales = scales,
+            activeScaleId = activeScaleId?.takeIf { id -> scales.any { it.id == id } },
+            tool = ConstructionTool.MOVE,
+        )
+    }
+
     fun undo() {
         val s = undoStack.removeLastOrNull() ?: return
         state = state.copy(

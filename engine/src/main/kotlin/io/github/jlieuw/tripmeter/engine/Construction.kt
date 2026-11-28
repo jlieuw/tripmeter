@@ -1,5 +1,6 @@
 package io.github.jlieuw.tripmeter.engine
 
+import kotlinx.serialization.Serializable
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.hypot
@@ -9,6 +10,7 @@ import kotlin.math.hypot
  */
 
 /** A point in image pixels. */
+@Serializable
 data class ImagePoint(val x: Float, val y: Float) {
     fun distanceTo(o: ImagePoint): Float = hypot(x - o.x, y - o.y)
 }
@@ -17,6 +19,7 @@ data class ImagePoint(val x: Float, val y: Float) {
 data class NamedColor(val name: String, val argb: Long)
 
 /** One drawn route. [scaleId] null (or an unknown id) means: measured with the first scale. */
+@Serializable
 data class MeasurePath(
     val id: Long,
     val name: String,
@@ -37,6 +40,7 @@ data class MeasurePath(
 }
 
 /** A scale taken from the map's scale bar: [start] to [end] (image pixels) is [meters] in reality. */
+@Serializable
 data class ScaleCalibration(
     val id: Long,
     val name: String,
