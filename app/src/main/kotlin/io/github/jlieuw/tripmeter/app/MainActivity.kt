@@ -22,6 +22,7 @@ import androidx.navigation.compose.rememberNavController
 import io.github.jlieuw.tripmeter.app.ui.MainScreen
 import io.github.jlieuw.tripmeter.app.ui.calibration.CalibrateByDrivingScreen
 import io.github.jlieuw.tripmeter.app.ui.construction.ConstructionScreen
+import io.github.jlieuw.tripmeter.app.ui.construction.SavedConstructionsScreen
 import io.github.jlieuw.tripmeter.app.ui.settings.SettingsScreen
 import io.github.jlieuw.tripmeter.app.ui.trips.TripsScreen
 import io.github.jlieuw.tripmeter.app.ui.theme.TripmeterTheme
@@ -51,7 +52,10 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                     composable("trips") { TripsScreen(onBack = { nav.popBackStack() }) }
-                    composable("construction") { ConstructionScreen(onBack = { nav.popBackStack() }) }
+                    composable("construction") {
+                        ConstructionScreen(onBack = { nav.popBackStack() }, onOpenSaved = { nav.navigate("construction_saved") })
+                    }
+                    composable("construction_saved") { SavedConstructionsScreen(onBack = { nav.popBackStack() }) }
                     composable("settings") {
                         SettingsScreen(onBack = { nav.popBackStack() }, onCalibrateByDriving = { nav.navigate("calibrate") })
                     }

@@ -106,12 +106,14 @@ private val LongestColor = Color(0xFFEF5350)
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ConstructionScreen(onBack: () -> Unit) {
+fun ConstructionScreen(onBack: () -> Unit, onOpenSaved: () -> Unit) {
     val context = LocalContext.current
     // Activity-scoped: the map and paths survive leaving and reopening this page.
     val vm: ConstructionViewModel = viewModel(viewModelStoreOwner = context.findActivity())
     val state by vm.state.collectAsState()
     val image by vm.image.collectAsState()
+    val current by vm.current.collectAsState()
+    var nameDialog by rememberSaveable { mutableStateOf(false) }
     val fitRequest by vm.fitRequest.collectAsState()
     val busy by vm.busy.collectAsState()
     val snackbar = remember { SnackbarHostState() }
@@ -197,7 +199,14 @@ fun ConstructionScreen(onBack: () -> Unit) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.construction)) },
+                // The name of the open save (changes are saved automatically), else just the page name.
+                title = {
+                    Text(
+                        current?.data?.name ?: stringResource(R.string.construction),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
                 navigationIcon = { IconButton(onClick = onBack) { Text("←", fontSize = 24.sp) } },
                 actions = {
                     Box {
@@ -210,9 +219,19 @@ fun ConstructionScreen(onBack: () -> Unit) {
                     }
                     if (image != null) {
                         TextButton(onClick = vm::requestFit) { Text(stringResource(R.string.fit_image)) }
-                        Box {
-                            IconButton(onClick = { moreMenu = true }) { Text("⋮", fontSize = 22.sp) }
-                            DropdownMenu(expanded = moreMenu, onDismissRequest = { moreMenu = false }) {
+                    }
+                    Box {
+                        IconButton(onClick = { moreMenu = true }) { Text("⋮", fontSize = 22.sp) }
+                        DropdownMenu(expanded = moreMenu, onDismissRequest = { moreMenu = false }) {
+                            if (image != null) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(if (current == null) R.string.save_construction else R.string.rename_construction)) },
+                                    onClick = { moreMenu = false; nameDialog = true },
+                                )
+                            }
+                            DropdownMenuItem(text = { Text(stringResource(R.string.saved_constructions)) }, onClick = { moreMenu = false; onOpenSaved() })
+                            if (image != null) {
+                                HorizontalDivider()
                                 DropdownMenuItem(text = { Text(stringResource(R.string.share_image)) }, onClick = { moreMenu = false; share() })
                                 DropdownMenuItem(text = { Text(stringResource(R.string.save_to_gallery)) }, onClick = { moreMenu = false; saveToGallery() })
                                 DropdownMenuItem(
@@ -232,7 +251,7 @@ fun ConstructionScreen(onBack: () -> Unit) {
             if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             val img = image
             if (img == null) {
-                EmptyState(open)
+                EmptyState(open, onOpenSaved)
             } else {
                 BoxWithConstraints(Modifier.fillMaxSize()) {
                     val landscape = maxWidth > maxHeight
@@ -288,6 +307,16 @@ fun ConstructionScreen(onBack: () -> Unit) {
             onDismiss = { optionsScaleId = null },
         )
     }
+    if (nameDialog) {
+        val cur = current
+        NameDialog(
+            title = stringResource(if (cur == null) R.string.save_construction else R.string.rename_construction),
+            initial = cur?.data?.name ?: vm.defaultSaveName(),
+            supporting = if (cur == null) stringResource(R.string.save_construction_info) else null,
+            onConfirm = { name -> if (cur == null) vm.save(name) else vm.renameSave(name); nameDialog = false },
+            onDismiss = { nameDialog = false },
+        )
+    }
     if (confirmDeleteAll) {
         AlertDialog(
             onDismissRequest = { confirmDeleteAll = false },
@@ -307,7 +336,7 @@ private interface ImageOpeners {
     fun files()
 }
 
-private fun Context.findActivity(): ComponentActivity {
+internal fun Context.findActivity(): ComponentActivity {
     var c: Context = this
     while (c is ContextWrapper) {
         if (c is ComponentActivity) return c
@@ -317,7 +346,7 @@ private fun Context.findActivity(): ComponentActivity {
 }
 
 @Composable
-private fun EmptyState(open: ImageOpeners) {
+private fun EmptyState(open: ImageOpeners, onOpenSaved: () -> Unit) {
     Column(
         Modifier.fillMaxSize().padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
@@ -328,6 +357,7 @@ private fun EmptyState(open: ImageOpeners) {
         Button(onClick = open::camera, Modifier.widthIn(min = 220.dp)) { Text(stringResource(R.string.take_photo)) }
         OutlinedButton(onClick = open::gallery, Modifier.widthIn(min = 220.dp)) { Text(stringResource(R.string.photo_gallery)) }
         OutlinedButton(onClick = open::files, Modifier.widthIn(min = 220.dp)) { Text(stringResource(R.string.files)) }
+        TextButton(onClick = onOpenSaved, Modifier.widthIn(min = 220.dp)) { Text(stringResource(R.string.saved_constructions)) }
     }
 }
 
@@ -469,7 +499,7 @@ private fun PathsPanel(
 
 /** Swiping the row away to either side calls [onDelete]; a red band shows behind it while swiping. */
 @Composable
-private fun SwipeToDelete(onDelete: () -> Unit, content: @Composable () -> Unit) {
+internal fun SwipeToDelete(onDelete: () -> Unit, content: @Composable () -> Unit) {
     val currentOnDelete by rememberUpdatedState(onDelete)
     val swipe = rememberSwipeToDismissBoxState(
         confirmValueChange = {

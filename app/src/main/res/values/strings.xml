@@ -138,6 +138,18 @@
     <string name="can_still_undo">Je kunt dit nog ongedaan maken.</string>
     <string name="delete">Verwijderen</string>
     <string name="path_deleted">%1$s verwijderd</string>
+    <string name="save_construction">Opslaan…</string>
+    <string name="rename_construction">Naam wijzigen…</string>
+    <string name="save_construction_info">Na het opslaan wordt elke wijziging automatisch bewaard.</string>
+    <string name="saved_constructions">Opgeslagen constructies</string>
+    <string name="no_saved_constructions">Nog geen opgeslagen constructies. Open een kaart en kies Opslaan in het menu ⋮.</string>
+    <string name="construction_opened">Geopend</string>
+    <string name="saved_shortest">kortste: %1$s %2$s</string>
+    <string name="saved_no_routes">nog geen routes</string>
+    <plurals name="saved_path_count">
+        <item quantity="one">%d pad</item>
+        <item quantity="other">%d paden</item>
+    </plurals>
     <string name="no_camera_app">Geen camera-app gevonden</string>
     <string name="tool_move">Verplaatsen</string>
     <string name="tool_draw">Tekenen</string>
