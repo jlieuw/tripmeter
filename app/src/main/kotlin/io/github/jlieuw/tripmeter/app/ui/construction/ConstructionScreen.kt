@@ -47,11 +47,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.VerticalDivider
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -60,6 +65,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -69,6 +75,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -121,6 +129,8 @@ fun ConstructionScreen(onBack: () -> Unit) {
     val noCamera = stringResource(R.string.no_camera_app)
     val needsPermission = stringResource(R.string.save_needs_permission)
     val shareTitle = stringResource(R.string.share_chooser)
+    val pathDeleted = stringResource(R.string.path_deleted)
+    val undoLabel = stringResource(R.string.undo)
 
     val takePhoto = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
         val uri = cameraUri
@@ -167,6 +177,21 @@ fun ConstructionScreen(onBack: () -> Unit) {
         val legacy = Build.VERSION.SDK_INT < 29 &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
         if (legacy) storagePermission.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE) else vm.saveToGallery()
+    }
+
+    /** Deletes a swiped-away path; the snackbar's action takes it back. */
+    fun deleteSwiped(path: MeasurePath) {
+        // The swipe can report its end more than once; delete (and record undo) only once.
+        if (vm.state.value.paths.none { it.id == path.id }) return
+        vm.deletePath(path.id)
+        val after = vm.state.value
+        scope.launch {
+            snackbar.currentSnackbarData?.dismiss()
+            val result = snackbar.showSnackbar(pathDeleted.format(path.name), undoLabel, duration = SnackbarDuration.Short)
+            // Only when nothing changed since, or undo would take back that later edit instead.
+            val now = vm.state.value
+            if (result == SnackbarResult.ActionPerformed && now.paths == after.paths && now.scales == after.scales) vm.undo()
+        }
     }
 
     Scaffold(
@@ -221,20 +246,23 @@ fun ConstructionScreen(onBack: () -> Unit) {
                                 color = LabelColor,
                                 style = MaterialTheme.typography.bodySmall,
                             )
-                            MapCanvas(vm, img, state, fitRequest, Modifier.weight(1f).fillMaxWidth())
+                            Box(Modifier.weight(1f).fillMaxWidth()) {
+                                MapCanvas(vm, img, state, fitRequest, Modifier.fillMaxSize())
+                                UndoButton(vm, state, Modifier.align(Alignment.BottomEnd).padding(12.dp))
+                            }
                         }
                     }
                     if (landscape) {
                         Row(Modifier.fillMaxSize()) {
                             canvas(Modifier.weight(1f).fillMaxHeight())
                             VerticalDivider()
-                            PathsPanel(vm, state, { optionsPathId = it }, Modifier.width(340.dp).fillMaxHeight())
+                            PathsPanel(vm, state, { optionsPathId = it }, ::deleteSwiped, Modifier.width(340.dp).fillMaxHeight())
                         }
                     } else {
                         Column(Modifier.fillMaxSize()) {
                             canvas(Modifier.weight(1f).fillMaxWidth())
                             HorizontalDivider()
-                            PathsPanel(vm, state, { optionsPathId = it }, Modifier.fillMaxWidth().heightIn(max = panelMaxHeight))
+                            PathsPanel(vm, state, { optionsPathId = it }, ::deleteSwiped, Modifier.fillMaxWidth().heightIn(max = panelMaxHeight))
                         }
                     }
                 }
@@ -303,7 +331,28 @@ private fun EmptyState(open: ImageOpeners) {
     }
 }
 
-/** Tool choice and undo; below it the draw style and the scales. */
+/**
+ * Round undo button floating over the map, so it stays within reach while drawing. Each tap takes
+ * back one step: a point, a whole freehand stroke, or another edit.
+ */
+@Composable
+private fun UndoButton(vm: ConstructionViewModel, state: ConstructionState, modifier: Modifier) {
+    val label = stringResource(R.string.undo)
+    IconButton(
+        onClick = vm::undo,
+        enabled = state.canUndo,
+        modifier = modifier
+            .size(48.dp)
+            .alpha(if (state.canUndo) 1f else 0.4f)
+            .clip(CircleShape)
+            .background(Color.Black.copy(alpha = 0.6f))
+            .semantics { contentDescription = label },
+    ) {
+        Text("↶", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+    }
+}
+
+/** Tool choice; below it the draw style and the scales. */
 @Composable
 private fun ToolRows(vm: ConstructionViewModel, state: ConstructionState, onScaleOptions: (Long) -> Unit) {
     Row(
@@ -319,7 +368,6 @@ private fun ToolRows(vm: ConstructionViewModel, state: ConstructionState, onScal
         ).forEach { (tool, label) ->
             FilterChip(selected = state.tool == tool, onClick = { vm.setTool(tool) }, label = { Text(stringResource(label)) })
         }
-        TextButton(onClick = vm::undo, enabled = state.canUndo) { Text("↶ " + stringResource(R.string.undo)) }
     }
     Row(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp),
@@ -366,6 +414,7 @@ private fun PathsPanel(
     vm: ConstructionViewModel,
     state: ConstructionState,
     onOptions: (Long) -> Unit,
+    onDelete: (MeasurePath) -> Unit,
     modifier: Modifier,
 ) {
     val ranking = Construction.ranking(state.paths, state.scales)
@@ -404,15 +453,46 @@ private fun PathsPanel(
             }
         }
         items(state.paths, key = { it.id }) { p ->
-            PathRow(
-                path = p,
-                state = state,
-                ranking = ranking[p.id],
-                onClick = { vm.selectPath(p.id) },
-                onToggle = { vm.toggleVisible(p.id) },
-                onOptions = { onOptions(p.id) },
-            )
+            SwipeToDelete(onDelete = { onDelete(p) }) {
+                PathRow(
+                    path = p,
+                    state = state,
+                    ranking = ranking[p.id],
+                    onClick = { vm.selectPath(p.id) },
+                    onToggle = { vm.toggleVisible(p.id) },
+                    onOptions = { onOptions(p.id) },
+                )
+            }
         }
+    }
+}
+
+/** Swiping the row away to either side calls [onDelete]; a red band shows behind it while swiping. */
+@Composable
+private fun SwipeToDelete(onDelete: () -> Unit, content: @Composable () -> Unit) {
+    val currentOnDelete by rememberUpdatedState(onDelete)
+    val swipe = rememberSwipeToDismissBoxState(
+        confirmValueChange = {
+            if (it != SwipeToDismissBoxValue.Settled) currentOnDelete()
+            // The row disappears with its path; stay settled so a restored path comes back in place.
+            false
+        },
+        // Well past halfway, so a sloppy vertical scroll does not delete a path.
+        positionalThreshold = { it * 0.4f },
+    )
+    SwipeToDismissBox(
+        state = swipe,
+        backgroundContent = {
+            val toStart = swipe.dismissDirection == SwipeToDismissBoxValue.EndToStart
+            Box(
+                Modifier.fillMaxSize().background(LongestColor).padding(horizontal = 20.dp),
+                contentAlignment = if (toStart) Alignment.CenterEnd else Alignment.CenterStart,
+            ) {
+                Text(stringResource(R.string.delete), color = Color.Black, fontWeight = FontWeight.Bold)
+            }
+        },
+    ) {
+        Box(Modifier.background(MaterialTheme.colorScheme.background)) { content() }
     }
 }
 

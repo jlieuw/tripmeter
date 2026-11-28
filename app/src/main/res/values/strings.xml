@@ -134,6 +134,7 @@
     <string name="delete_all_paths_question">Alle paden wissen?</string>
     <string name="can_still_undo">Je kunt dit nog ongedaan maken.</string>
     <string name="delete">Verwijderen</string>
+    <string name="path_deleted">%1$s verwijderd</string>
     <string name="no_camera_app">Geen camera-app gevonden</string>
     <string name="tool_move">Verplaatsen</string>
     <string name="tool_draw">Tekenen</string>
