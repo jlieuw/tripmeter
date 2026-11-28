@@ -98,7 +98,7 @@ fun SettingsScreen(onBack: () -> Unit, onCalibrateByDriving: () -> Unit) {
                 update { it.copy(backgroundGps = v) }
                 if (v && Build.VERSION.SDK_INT >= 33) notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
-            SwitchRow(stringResource(R.string.force_location_manager), null, settings.forceLocationManager) { v -> update { it.copy(forceLocationManager = v) } }
+            SwitchRow(stringResource(R.string.force_location_manager), stringResource(R.string.force_location_manager_summary), settings.forceLocationManager) { v -> update { it.copy(forceLocationManager = v) } }
             SwitchRow(
                 stringResource(R.string.stationary_filter),
                 stringResource(R.string.stationary_filter_summary),

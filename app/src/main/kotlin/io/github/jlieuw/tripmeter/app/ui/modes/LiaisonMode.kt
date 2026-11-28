@@ -60,9 +60,12 @@ fun LiaisonMode(
                     Modifier.weight(1f).fillMaxSize(),
                 )
                 VLine()
-                // Schedule gets the most room: it carries the penalty warning.
+                // Schedule gets the most room: it carries the penalty warning. The narrow ideal-distance
+                // panel gets a short label with the unit in it, so nothing is cut off.
                 LabeledValuePanel(
-                    stringResource(R.string.ideal_distance), liaison.idealDistance, liaison.idealDistanceUnit, onOpenTimeControls,
+                    liaison.idealDistanceUnit?.let { stringResource(R.string.ideal_short_with_unit, it) }
+                        ?: stringResource(R.string.ideal_short),
+                    liaison.idealDistance, null, onOpenTimeControls,
                     Modifier.weight(0.8f).fillMaxSize(),
                 )
                 VLine()

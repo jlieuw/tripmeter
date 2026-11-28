@@ -31,6 +31,8 @@
     <string name="time_to_tc">Tijd tot eindpunt</string>
     <string name="ideal_distance">Ideale afstand</string>
     <string name="ideal_distance_with_unit">Ideale afstand (%1$s)</string>
+    <string name="ideal_short">Ideaal</string>
+    <string name="ideal_short_with_unit">Ideaal (%1$s)</string>
     <string name="schedule">Schema</string>
     <string name="average">Gemiddeld</string>
     <string name="recommended_average">Advies</string>
@@ -73,6 +75,7 @@
     <string name="background_gps">Achtergrond-GPS toestaan</string>
     <string name="background_gps_summary">Blijft meten als het scherm uit is</string>
     <string name="force_location_manager">Android-locatiebeheer forceren</string>
+    <string name="force_location_manager_summary">Gebruikt alleen de GPS-chip van de telefoon in plaats van de locatie van Google Play-services (GPS + wifi + zendmasten). Alleen aanzetten als de meting afwijkt of Google Play-services ontbreken.</string>
     <string name="stationary_filter">GPS-drift negeren bij stilstand</string>
     <string name="stationary_filter_summary">Er wordt geen afstand opgeteld zolang de GPS-snelheid onder 3,6 km/u is. Uit = oorspronkelijk gedrag.</string>
     <string name="section_display">Weergave</string>

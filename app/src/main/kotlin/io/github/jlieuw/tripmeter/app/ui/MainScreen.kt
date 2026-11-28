@@ -29,7 +29,7 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
@@ -43,7 +43,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import java.time.Duration
 import java.time.LocalDateTime
@@ -83,6 +88,7 @@ fun MainScreen(
     val actions = rememberLocationActions()
     val scope = rememberCoroutineScope()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
+    val haptics = LocalHapticFeedback.current
     var showClock by rememberSaveable { mutableStateOf(false) }
     var showTimeControls by rememberSaveable { mutableStateOf(false) }
 
@@ -158,11 +164,22 @@ fun MainScreen(
     ) {
         Scaffold(
             topBar = {
-                TopAppBar(
+                CenterAlignedTopAppBar(
                     title = {
+                        // As large as the bar allows. Sized in dp, not sp, so a large system font
+                        // cannot make it taller than the bar; tabular digits keep it from jittering.
+                        val size = with(LocalDensity.current) { CLOCK_HEIGHT.toSp() }
                         Text(
                             Format.clock(rallyNow.toLocalTime()),
                             modifier = Modifier.clickable { showClock = true },
+                            style = TextStyle(
+                                fontSize = size,
+                                lineHeight = size,
+                                fontWeight = FontWeight.Medium,
+                                fontFeatureSettings = "tnum",
+                            ),
+                            maxLines = 1,
+                            softWrap = false,
                         )
                     },
                     navigationIcon = {
@@ -170,7 +187,7 @@ fun MainScreen(
                             Text("☰") // trigram for heaven: hamburger glyph, avoids an icons dependency
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Black),
+                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = Color.Black),
                 )
             },
             contentWindowInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout),
@@ -193,7 +210,11 @@ fun MainScreen(
                     Modifier.weight(1f).fillMaxSize().pointerInput(settings) {
                         detectTapGestures(
                             onTap = { InputActions.execute(settings.tapActions, app.repo, settings) },
-                            onLongPress = { InputActions.execute(settings.longPressActions, app.repo, settings) },
+                            onLongPress = {
+                                // A short buzz confirms the long press did something (by default: reset Trip 2).
+                                if (settings.longPressActions.isNotEmpty()) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                InputActions.execute(settings.longPressActions, app.repo, settings)
+                            },
                         )
                     },
                 ) {
@@ -225,6 +246,9 @@ fun MainScreen(
         }
     }
 }
+
+/** Height of the rally clock digits in the 64 dp top bar. */
+private val CLOCK_HEIGHT = 44.dp
 
 /** Reads the repository on a 100 ms tick and renders the current mode. */
 @Composable
