@@ -2,13 +2,14 @@
 
 Install the debug build (`adb install -r app\build\outputs\apk\debug\app-debug.apk`), walk every item on the
 phone and fill in the Result column (pass / fail + a short note). Items 1–12 come from the original plan;
-items 13–20 were added after the final branch review; items 21–31 cover changes made after device tests; items 32–43 cover the Constructie page; items 44–47 are small changes after the third run.
+items 13–20 were added after the final branch review; items 21–31 cover changes made after device tests; items 32–43 cover the Constructie page; items 44–47 are small changes after the third run; items 48–53 cover saved constructions.
 
 | Device | Android version | Build (commit) | Date | Tester |
 |---|---|---|---|---|
 | | | 0940d11 (first push) | 2026-11-25 | Joeri (first run) |
 | | | e47ab58 | 2026-11-26 | Joeri (second run) |
 | | | 95e8cc1 | 2026-11-28 | Joeri (third run) |
+| | | 3873504 | 2026-11-28 | Joeri (fourth run) |
 
 ## Still to test
 
@@ -30,9 +31,12 @@ items 13–20 were added after the final branch review; items 21–31 cover chan
 | 33 | Schaal: place start and end on a scale bar, enter e.g. 500 m (and once in km); the message shows "100 px = …"; a known distance on the map measures correctly (±2%). | [ ] | |
 | 38 | Two scales (e.g. two maps in one image): a path switched to the second scale in its options shows "… wordt nu gemeten met …" and its length changes accordingly; a sixth scale is refused. | [ ] | |
 | 44 | Settings › Locatie: "Android-locatiebeheer forceren" shows a small explanation underneath. | [ ] | |
-| 45 | Liaison: the ideal distance panel reads "Ideaal (km)" (or mi) in full, portrait and landscape; "Ideaal" when not set. | [ ] | |
-| 46 | Long-pressing the screen (reset Trip 2) gives a short vibration; no vibration when no long-press action is set. | [ ] | |
-| 47 | Rally clock is centred in the top bar, larger than before, the bar is not taller; the digits do not jitter as seconds change; tapping it still opens Rallytijd. | [ ] | |
+| 48 | ⋮ › Opslaan…: the name is suggested and selected (typing replaces it); after OK the top bar shows the name and the message says changes are saved automatically. | [ ] | |
+| 49 | Autosave: draw, edit, delete a path or add a scale in a saved constructie, close the app completely (swipe it away), reopen it from Opgeslagen constructies: everything is there, including the last change. | [ ] | |
+| 50 | Opgeslagen constructies: newest first, each with a picture of the map and routes, name, date and time, number of paths and the shortest; reachable from ⋮ and from the empty Constructie page. | [ ] | |
+| 51 | Opening a saved constructie shows it fitted, in Verplaatsen (tapping adds no points), with the right lengths and scales; switching to Tekenen and drawing continues it. | [ ] | |
+| 52 | Swiping a saved constructie away deletes it; Ongedaan maken brings it back; deleting the open one keeps it on screen with the title back to "Constructie". | [ ] | |
+| 53 | Opening a new image after working in a saved constructie starts empty and unsaved; the saved one is unchanged in the overview. A camera photo that was saved still opens after taking new photos. | [ ] | |
 
 ## Passed
 
@@ -66,3 +70,6 @@ items 13–20 were added after the final branch review; items 21–31 cover chan
 | 41 | Alle paden wissen asks first and can be undone. | [x] | Pass (third run) |
 | 42 | Undo button (↶, bottom-right of the map): while drawing, each tap removes the last point (Punten) or the last stroke (Vrije hand); tapping repeatedly keeps going back; it dims when there is nothing left to undo. | [x] | Pass (third run) |
 | 43 | Swiping a path in the Paden list to either side deletes it; the snackbar's Ongedaan maken (or the ↶ button) brings it back in its place; scrolling the list does not delete paths. | [x] | Pass (third run) |
+| 45 | Liaison: the ideal distance panel reads "Ideaal (km)" (or mi) in full, portrait and landscape; "Ideaal" when not set. | [x] | Pass (fourth run) |
+| 46 | Long-pressing the screen (reset Trip 2) gives a short vibration; no vibration when no long-press action is set. | [x] | Pass (fourth run) |
+| 47 | Rally clock is centred in the top bar, larger than before, the bar is not taller; the digits do not jitter as seconds change; tapping it still opens Rallytijd. | [x] | Pass (fourth run) |

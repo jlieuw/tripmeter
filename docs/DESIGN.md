@@ -134,6 +134,16 @@ routes on a map is the shortest. Nothing here uses GPS.
   removes one point (Punten), one whole stroke (Vrije hand) or one other edit.
 - **Export:** "Delen" and "Opslaan in galerij" (Pictures/Rally Tripmeter) produce a PNG of the map
   with the visible paths, their lengths, and a legend below the map, shortest first.
-- The work lives as long as the app process (leaving and reopening the page keeps it); it is not
-  saved when the app is closed.
-- Logic and maths live in `engine/` (`Construction`, `ConstructionEditor`) with unit tests.
+- **Saving:** ⋮ › Opslaan… asks for a name (suggested: "Constructie 28 nov 14:05") and stores a copy
+  of the map, the paths and the scales in the app's own storage. From then on every change is saved
+  automatically, half a second after the last edit; the top bar shows the save's name. ⋮ › Naam
+  wijzigen… renames it. Opening another image starts new, unsaved work. Unsaved work lives as long
+  as the app process (leaving and reopening the page keeps it).
+- **Opgeslagen constructies** (⋮ menu, or the empty page): newest first by the date of first save,
+  each with a small picture of the map and routes, the name, date and time, the number of paths and
+  the shortest one. Tap to open (in the Verplaatsen tool, so looking around adds no points; undo
+  starts empty). Swipe away to delete, with Ongedaan maken; deleting the open one keeps it on screen
+  as unsaved work.
+- Logic and maths live in `engine/` (`Construction`, `ConstructionEditor`, `SavedConstruction`) with
+  unit tests; files on disk in `ConstructionStore` (one folder per save: `construction.json`,
+  `map.jpg`, `thumb.jpg`).
