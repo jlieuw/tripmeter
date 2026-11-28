@@ -42,6 +42,8 @@ items 13–20 were added after the final branch review; items 21–31 cover chan
 | 39 | Delen: the shared PNG shows the routes, length labels and the legend; Opslaan in galerij puts it in Pictures/Rally Tripmeter. | [ ] | |
 | 40 | Leaving the page and coming back, and rotating, keep the image and paths; volume keys do nothing on this page. | [ ] | |
 | 41 | Alle paden wissen asks first and can be undone. | [ ] | |
+| 42 | Undo button (↶, bottom-right of the map): while drawing, each tap removes the last point (Punten) or the last stroke (Vrije hand); tapping repeatedly keeps going back; it dims when there is nothing left to undo. | [ ] | |
+| 43 | Swiping a path in the Paden list to either side deletes it; the snackbar's Ongedaan maken (or the ↶ button) brings it back in its place; scrolling the list does not delete paths. | [ ] | |
 
 ## Passed
 

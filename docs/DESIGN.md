@@ -127,7 +127,10 @@ routes on a map is the shortest. Nothing here uses GPS.
   2 dp on screen. Each path gets the next free colour of a 10-colour palette and is named after it.
 - **Comparison:** the path list ranks all paths with at least two points, shortest first: KORTSTE /
   LANGSTE badges and the difference with the shortest ("+120 m (+4.2%)"). Paths can be hidden,
-  renamed, recoloured, cleared for redrawing or deleted. Undo keeps the last 200 steps.
+  renamed, recoloured, cleared for redrawing or deleted (also by swiping its row away; the snackbar
+  offers Ongedaan maken). Undo keeps the last 200 steps; its round ↶
+  button floats in the bottom-right corner of the map so it is within reach while drawing. One tap
+  removes one point (Punten), one whole stroke (Vrije hand) or one other edit.
 - **Export:** "Delen" and "Opslaan in galerij" (Pictures/Rally Tripmeter) produce a PNG of the map
   with the visible paths, their lengths, and a legend below the map, shortest first.
 - The work lives as long as the app process (leaving and reopening the page keeps it); it is not
