@@ -26,6 +26,14 @@ Requirements: JDK 21 and the Android SDK (platform 35, build-tools 35.0.0).
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
+## Versioning
+
+The version comes from git (`app/build.gradle.kts`): versionCode = number of commits, versionName =
+the latest `v*` tag, e.g. `0.5.0` on the tagged commit, `0.5.0+3 (3078bce)` three commits later, with
+`-dirty` for uncommitted changes. Release by tagging: `git tag v0.6.0 && git push origin v0.6.0`.
+The installed version shows at the bottom of the side menu (tap to copy), or:
+`adb shell dumpsys package io.github.jlieuw.tripmeter | grep version`.
+
 ## Privacy
 
 The app has no internet permission. Location data stays on the device and Android cloud backup

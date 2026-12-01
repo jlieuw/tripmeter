@@ -7,6 +7,8 @@
     <string name="mode_average_speed">Gemiddelde snelheid</string>
     <string name="mode_liaison">Liaison</string>
     <string name="mode_compass">Kompas</string>
+    <string name="version">Versie %1$s</string>
+    <string name="version_copied">Versie gekopieerd</string>
     <string name="compass_drive_to_start">Rijd om de koers te bepalen</string>
     <string name="compass_overlay_rose">Roos</string>
     <string name="compass_overlay_a">Straal A</string>

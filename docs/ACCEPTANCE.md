@@ -45,6 +45,7 @@ items 13–20 were added after the final branch review; items 21–31 cover chan
 | 59 | Roos: N/O/Z/W turn with the heading, the accent mark is at the top; Straal A / B show rays 1–8 as in SRA-I, each with its heading; after turning into a ray the big number matches that ray's heading. The choice is remembered. | [ ] | |
 | 60 | IJken on the Kernkampweg towards Kwattaweg: Start/Stop collects samples, shows mean and spread; Opslaan makes the heading read 16° there; "Geijkt +x.x°" shows under the dial; IJking wissen returns to "Niet geijkt". | [ ] | |
 | 61 | The side menu lists Gemiddelde snelheid, Liaison and Kompas (no Tripmeter); after updating from a version that was in Tripmeter, the app opens in Gemiddelde snelheid. The Trips page is still there. | [ ] | |
+| 62 | The side menu shows "Versie …" at the bottom (e.g. "Versie 0.5.0 (abc1234)" on a tagged build); tapping it copies the text; a newer build installs over an older one without uninstalling. | [ ] | |
 
 ## Passed
 

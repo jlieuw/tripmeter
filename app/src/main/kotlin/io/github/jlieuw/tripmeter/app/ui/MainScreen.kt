@@ -2,7 +2,15 @@ package io.github.jlieuw.tripmeter.app.ui
 
 import androidx.compose.ui.res.stringResource
 import io.github.jlieuw.tripmeter.app.R
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.os.Build
+import android.widget.Toast
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.unit.sp
+import io.github.jlieuw.tripmeter.app.BuildConfig
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import io.github.jlieuw.tripmeter.app.input.InputActions
@@ -168,6 +176,8 @@ fun MainScreen(
                         color = io.github.jlieuw.tripmeter.app.ui.theme.LabelColor,
                     )
                 }
+                Spacer(Modifier.weight(1f))
+                VersionLine()
             }
         },
     ) {
@@ -380,4 +390,28 @@ private fun resetHint(id: TripId, s: Settings, longText: String, tapText: String
         reset in s.tapActions -> tapText
         else -> null
     }
+}
+
+/** "Versie 0.5.0 (3078bce)" from the git-derived build version; tap to copy it. */
+internal fun versionText(versionName: String, commit: String): String =
+    if ("(" in versionName || commit == "unknown") versionName else "$versionName ($commit)"
+
+@Composable
+private fun VersionLine() {
+    val context = LocalContext.current
+    val text = stringResource(R.string.version, versionText(BuildConfig.VERSION_NAME, BuildConfig.GIT_COMMIT))
+    val copied = stringResource(R.string.version_copied)
+    Text(
+        text,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable {
+                context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText(text, text))
+                // Android 13+ shows its own confirmation when something is copied.
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) Toast.makeText(context, copied, Toast.LENGTH_SHORT).show()
+            }
+            .padding(horizontal = 28.dp, vertical = 16.dp),
+        color = io.github.jlieuw.tripmeter.app.ui.theme.LabelColor,
+        fontSize = 13.sp,
+    )
 }
