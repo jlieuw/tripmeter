@@ -14,12 +14,19 @@ class SettingsMappingTest {
     @Test fun round_trip() {
         val s = Settings(
             distanceUnit = DistanceUnit.MI, trip1Unit = DistanceUnit.KM, speedUnit = SpeedUnit.MPH,
-            calibrationFactor = 1.02, rallyOffsetMs = -1500, equipe = 10, deviationMinutes = -2, lastMode = Mode.LIAISON, stationaryFilter = false,
+            calibrationFactor = 1.02, rallyOffsetMs = -1500, equipe = 10, deviationMinutes = -2,
+            compassOverlay = CompassOverlay.RAY_B, compassOffsetDeg = 2.5, lastMode = Mode.LIAISON, stationaryFilter = false,
             tapActions = setOf(InputAction.PLUS_10, InputAction.PAUSE_TRIPS), volUpTapActions = emptySet(),
             liaison = LiaisonState(100L, 5, 600L),
         )
         val p = mutablePreferencesOf().also { it.writeSettings(s) }
         assertEquals(s, p.toSettings())
+    }
+
+    @Test fun cleared_compass_offset_is_removed() {
+        val p = mutablePreferencesOf().also { it.writeSettings(Settings(compassOffsetDeg = 3.0)) }
+        p.writeSettings(Settings(compassOffsetDeg = null))
+        assertEquals(null, p.toSettings().compassOffsetDeg)
     }
 
     @Test fun unknown_enum_names_fall_back() {

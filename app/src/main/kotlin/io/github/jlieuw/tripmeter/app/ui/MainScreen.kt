@@ -7,6 +7,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import io.github.jlieuw.tripmeter.app.input.InputActions
 import io.github.jlieuw.tripmeter.app.ui.controls.TripToolbar
+import android.hardware.GeomagneticField
 import io.github.jlieuw.tripmeter.app.data.InputAction
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -66,7 +67,12 @@ import io.github.jlieuw.tripmeter.app.TripId
 import io.github.jlieuw.tripmeter.app.TripmeterApp
 import io.github.jlieuw.tripmeter.app.data.Mode
 import io.github.jlieuw.tripmeter.app.data.Settings
+import io.github.jlieuw.tripmeter.app.data.CompassOverlay
+import io.github.jlieuw.tripmeter.app.ui.calibration.CompassCalibrationSheet
+import io.github.jlieuw.tripmeter.app.ui.calibration.compassOffsetText
 import io.github.jlieuw.tripmeter.app.ui.modes.AverageSpeedMode
+import io.github.jlieuw.tripmeter.app.ui.modes.CompassMode
+import io.github.jlieuw.tripmeter.engine.Compass
 import io.github.jlieuw.tripmeter.app.ui.modes.LiaisonMode
 import io.github.jlieuw.tripmeter.app.ui.modes.LiaisonUi
 import io.github.jlieuw.tripmeter.app.ui.modes.TripUi
@@ -94,6 +100,7 @@ fun MainScreen(
     val haptics = LocalHapticFeedback.current
     var showClock by rememberSaveable { mutableStateOf(false) }
     var showTimeControls by rememberSaveable { mutableStateOf(false) }
+    var showCompassCalibration by rememberSaveable { mutableStateOf(false) }
 
     // First launch: ask for location permission once automatically.
     var autoAsked by rememberSaveable { mutableStateOf(false) }
@@ -114,6 +121,7 @@ fun MainScreen(
                     Mode.TRIPMETER to stringResource(R.string.mode_tripmeter),
                     Mode.AVERAGE_SPEED to stringResource(R.string.mode_average_speed),
                     Mode.LIAISON to stringResource(R.string.mode_liaison),
+                    Mode.COMPASS to stringResource(R.string.mode_compass),
                 ).forEach { (mode, title) ->
                     NavigationDrawerItem(
                         label = { Text(title) },
@@ -233,7 +241,12 @@ fun MainScreen(
                         )
                     },
                 ) {
-                    ModeContent(app, settings, rallyNow) { showTimeControls = true }
+                    ModeContent(
+                        app, settings, rallyNow,
+                        onOpenTimeControls = { showTimeControls = true },
+                        onOpenCompassCalibration = { showCompassCalibration = true },
+                        onCompassOverlay = { o -> scope.launch { app.settings.update { it.copy(compassOverlay = o) } } },
+                    )
                 }
             }
         }
@@ -252,6 +265,15 @@ fun MainScreen(
                 },
                 onReset = { scope.launch { app.settings.update { it.copy(rallyOffsetMs = 0, equipe = 0, deviationMinutes = 0) } } },
                 onDismiss = { showClock = false },
+            )
+        }
+        if (showCompassCalibration) {
+            CompassCalibrationSheet(
+                courseSamples = app.repo.courseSamples,
+                currentOffsetDeg = settings.compassOffsetDeg,
+                onSave = { off -> scope.launch { app.settings.update { it.copy(compassOffsetDeg = off) } } },
+                onClear = { scope.launch { app.settings.update { it.copy(compassOffsetDeg = null) } } },
+                onDismiss = { showCompassCalibration = false },
             )
         }
         if (showTimeControls) {
@@ -278,6 +300,8 @@ private fun ModeContent(
     settings: Settings,
     rallyNow: java.time.LocalDateTime,
     onOpenTimeControls: () -> Unit,
+    onOpenCompassCalibration: () -> Unit,
+    onCompassOverlay: (CompassOverlay) -> Unit,
 ) {
     val repo = app.repo
     val tick by rememberTick(100)
@@ -335,6 +359,19 @@ private fun ModeContent(
                 scheduleOff = (sch?.penaltyMinutes ?: 0L) != 0L,
             )
             LiaisonMode(ui, trip1, trip2, avg, speed, speedUnit, onOpenTimeControls)
+        }
+        Mode.COMPASS -> {
+            val trueHeading by repo.heading.collectAsState()
+            val fix by repo.lastFix.collectAsState()
+            val magnetic = trueHeading?.let { h ->
+                val declination = fix?.let {
+                    GeomagneticField(it.latitude.toFloat(), it.longitude.toFloat(), it.altitude.toFloat(), System.currentTimeMillis()).declination.toDouble()
+                } ?: 0.0
+                Compass.magnetic(h, declination, settings.compassOffsetDeg)
+            }
+            val calibrationText = settings.compassOffsetDeg?.let { stringResource(R.string.compass_calibrated_short, compassOffsetText(it)) }
+                ?: stringResource(R.string.compass_not_calibrated_short)
+            CompassMode(trip1, trip2, magnetic, settings.compassOverlay, calibrationText, onCompassOverlay, onOpenCompassCalibration)
         }
     }
 }

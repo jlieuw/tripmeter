@@ -4,7 +4,10 @@ import io.github.jlieuw.tripmeter.engine.DistanceUnit
 import io.github.jlieuw.tripmeter.engine.LiaisonState
 import io.github.jlieuw.tripmeter.engine.SpeedUnit
 
-enum class Mode { TRIPMETER, AVERAGE_SPEED, LIAISON }
+enum class Mode { TRIPMETER, AVERAGE_SPEED, LIAISON, COMPASS }
+
+/** Overlay on the Kompas dial: compass rose or SRA-I ray diagram A/B. */
+enum class CompassOverlay { ROSE, RAY_A, RAY_B }
 
 enum class InputAction { RESET_TRIP1, RESET_TRIP2, PLUS_10, PLUS_100, MINUS_10, MINUS_100, PAUSE_TRIPS }
 
@@ -26,6 +29,9 @@ data class Settings(
     val equipe: Int = 0,
     /** Deviation carried from the last time control, in minutes; + = late (clock goes back). */
     val deviationMinutes: Int = 0,
+    val compassOverlay: CompassOverlay = CompassOverlay.ROSE,
+    /** Kernkampweg calibration: magnetic = GPS true course + offset; null = geomagnetic model. */
+    val compassOffsetDeg: Double? = null,
     val lastMode: Mode = Mode.TRIPMETER,
     val tapActions: Set<InputAction> = setOf(InputAction.RESET_TRIP1),
     val longPressActions: Set<InputAction> = setOf(InputAction.RESET_TRIP2),

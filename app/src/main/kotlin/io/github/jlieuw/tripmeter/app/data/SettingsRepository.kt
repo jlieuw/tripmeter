@@ -44,6 +44,8 @@ internal object SettingsKeys {
     val rallyOffsetMs = longPreferencesKey("rallyOffsetMs")
     val equipe = intPreferencesKey("equipe")
     val deviationMinutes = intPreferencesKey("deviationMinutes")
+    val compassOverlay = stringPreferencesKey("compassOverlay")
+    val compassOffsetDeg = doublePreferencesKey("compassOffsetDeg")
     val lastMode = stringPreferencesKey("lastMode")
     val tapActions = stringPreferencesKey("tapActions")
     val longPressActions = stringPreferencesKey("longPressActions")
@@ -81,6 +83,8 @@ internal fun Preferences.toSettings(): Settings {
         rallyOffsetMs = this[SettingsKeys.rallyOffsetMs] ?: d.rallyOffsetMs,
         equipe = this[SettingsKeys.equipe] ?: d.equipe,
         deviationMinutes = this[SettingsKeys.deviationMinutes] ?: d.deviationMinutes,
+        compassOverlay = parseEnum<CompassOverlay>(this[SettingsKeys.compassOverlay]) ?: d.compassOverlay,
+        compassOffsetDeg = this[SettingsKeys.compassOffsetDeg],
         lastMode = parseEnum<Mode>(this[SettingsKeys.lastMode]) ?: d.lastMode,
         tapActions = parseActions(this[SettingsKeys.tapActions], d.tapActions),
         longPressActions = parseActions(this[SettingsKeys.longPressActions], d.longPressActions),
@@ -107,6 +111,8 @@ internal fun MutablePreferences.writeSettings(s: Settings) {
     this[SettingsKeys.rallyOffsetMs] = s.rallyOffsetMs
     this[SettingsKeys.equipe] = s.equipe
     this[SettingsKeys.deviationMinutes] = s.deviationMinutes
+    this[SettingsKeys.compassOverlay] = s.compassOverlay.name
+    if (s.compassOffsetDeg != null) this[SettingsKeys.compassOffsetDeg] = s.compassOffsetDeg else remove(SettingsKeys.compassOffsetDeg)
     this[SettingsKeys.lastMode] = s.lastMode.name
     this[SettingsKeys.tapActions] = encodeActions(s.tapActions)
     this[SettingsKeys.longPressActions] = encodeActions(s.longPressActions)

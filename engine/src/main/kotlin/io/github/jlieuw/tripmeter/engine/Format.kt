@@ -50,6 +50,10 @@ object Format {
         if (t.second != 0 || t.nano != 0) clock(t)
         else String.format(Locale.US, "%02d:%02d", t.hour, t.minute)
 
+    /** Compass heading as three digits and a degree sign: "005°", "182°" (359.6° → "000°"). */
+    fun heading(deg: Double): String =
+        String.format(Locale.US, "%03d°", Math.round(Compass.normalize(deg)).toInt() % 360)
+
     /** Carried time-control deviation in minutes: "+1" (late), "−2" (early, Unicode minus), "0". */
     fun deviationMinutes(minutes: Int): String = when {
         minutes > 0 -> "+$minutes"

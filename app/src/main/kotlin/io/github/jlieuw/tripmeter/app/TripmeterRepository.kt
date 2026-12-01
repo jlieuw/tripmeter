@@ -35,6 +35,7 @@ import io.github.jlieuw.tripmeter.app.location.LocationSource
 import io.github.jlieuw.tripmeter.app.location.PermissionState
 import io.github.jlieuw.tripmeter.engine.Fix
 import io.github.jlieuw.tripmeter.engine.GeoPoint
+import io.github.jlieuw.tripmeter.engine.HeadingTracker
 import io.github.jlieuw.tripmeter.engine.LocationStatus
 import io.github.jlieuw.tripmeter.engine.OdoFix
 import io.github.jlieuw.tripmeter.engine.OdoReading
@@ -127,6 +128,21 @@ class TripmeterRepository(
     )
     val calibrationFixes: SharedFlow<Pair<Fix, Long>> = _calibrationFixes.asSharedFlow()
 
+    private val headingTracker = HeadingTracker()
+
+    private val _heading = MutableStateFlow<Double?>(null)
+
+    /** The car's true course from GPS (degrees), frozen while slow or standing; null before the first. */
+    val heading: StateFlow<Double?> = _heading.asStateFlow()
+
+    private val _courseSamples = MutableSharedFlow<Double>(
+        extraBufferCapacity = 256,
+        onBufferOverflow = BufferOverflow.DROP_OLDEST,
+    )
+
+    /** Every valid GPS course sample (true degrees), for the compass calibration. */
+    val courseSamples: SharedFlow<Double> = _courseSamples.asSharedFlow()
+
     private val fineGranted = MutableStateFlow(permissionState.hasFine())
     private val pendingSave = MutableStateFlow<TripsSnapshot?>(null)
     private val saveDispatcher = Dispatchers.IO.limitedParallelism(1)
@@ -178,7 +194,14 @@ class TripmeterRepository(
             if (loc.hasSpeed()) loc.speed.toDouble() else null,
             if (loc.hasAccuracy()) loc.accuracy.toDouble() else null,
         )
+        val bearing = if (loc.hasBearing()) loc.bearing.toDouble() else null
+        val bearingAccuracy = if (loc.hasBearingAccuracy()) loc.bearingAccuracyDegrees.toDouble() else null
+        var courseSample: Double? = null
         synchronized(lock) {
+            if (headingTracker.onSample(now, fix.speedMps, bearing, bearingAccuracy)) {
+                courseSample = bearing
+                _heading.value = headingTracker.heading
+            }
             val state = engine.onFix(fix, now)
             var trips = _trips.value
             if (state != null && !bound) {
@@ -192,6 +215,7 @@ class TripmeterRepository(
             _lastFix.value = loc
         }
         _calibrationFixes.tryEmit(fix to now)
+        courseSample?.let { _courseSamples.tryEmit(it) }
     }
 
     private fun startLocation() {

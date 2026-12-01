@@ -14,6 +14,7 @@ lines only, like the original.
 - **Liaison:** [Beginpunt (Last TC) | Rijtijd (allowed) | Eindpunt (Next TC)], [Tijd tot eindpunt | Ideaal (km) | Schema],
   [Trip 1 | Trip 2],
   [Gemiddeld (Trip 2) | Advies (recommended average) | Snelheid]. Portrait: time controls above trips (3:4); landscape: side by side.
+- **Kompas:** [Trip 1 | Trip 2] above a heading-up dial (portrait 2:5; landscape trips left, dial right).
 
 The app bar shows the rally clock, centred and as large as the bar allows (tap to set). The drawer switches modes, opens Settings, and
 shows the calibration factor when it is not 1.0. The last mode is remembered. A status bar
@@ -111,6 +112,33 @@ Enter a factor directly, or calibrate by driving a known distance: START and STO
 interpolated to the exact button press, measurement uses its own odometer at factor 1.0, and the
 new factor = real distance / measured distance, rounded to 4 decimals, with a warning outside
 0.8–1.2.
+
+## Kompas (compass and ray-diagram rides)
+
+For SRA-G compass rides (distance + magnetic course) and SRA-I ray-diagram rides. The crew drives
+the distance (Trip 1), stops at the junction and reads which way to turn; the phone may be mounted or
+handheld.
+
+- **Heading = the car's direction of travel from GPS**, never the phone's magnetometer (the car's
+  steel bends it 10–30°, and a handheld phone makes that unpredictable) or gyroscope (needs a fixed
+  mount). Engine `HeadingTracker`: a fix counts when its speed is ≥ 2.8 m/s (10 km/h) and its bearing
+  accuracy, when reported, is ≤ 15°; the heading is the circular mean of the valid bearings of the
+  last 2 s. Slower fixes are ignored, so the heading **freezes** while slowing down and standing at a
+  junction: the car still points along the approach road. Before the first valid fix: "–" and
+  "Rijd om de koers te bepalen". If the approach road bends in the last metres, the frozen heading is
+  the direction of that bend.
+- **Magnetic:** calibrated → true + offset; otherwise true − declination from Android's
+  `GeomagneticField` at the last fix. Shown as three digits ("005°").
+- **Calibration (IJken)** per SRA-A 11.1: drive the Prof. W.J.A. Kernkampweg towards Kwattaweg,
+  Start/Stop on a straight stretch; offset = reference (default 16°) − circular mean of the collected
+  GPS courses (≥ 5 samples). The sheet shows the number of samples, the mean and the spread, and warns
+  above 3° spread. "IJking wissen" returns to the magnetic model.
+- **Dial:** up = driving direction (accent mark). Overlays (remembered): **Roos** — N/O/Z/W, 10°
+  ticks and 30° numbers turned by −heading; **Straal A / B** — the SRA-I diagrams (A: ray n at
+  (n−1)·45°; B: 22.5° + (n−1)·45°, clockwise from straight ahead), each ray with its number and its
+  absolute heading (heading + ray angle), so after the turn the big number confirms the ray. The
+  2026 rulings allow a ray to differ up to 12° from the road. No clock overlay (SRA-H orientation
+  depends on the description).
 
 ## Location and background
 

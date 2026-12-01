@@ -40,6 +40,10 @@ items 13–20 were added after the final branch review; items 21–31 cover chan
 | 54 | Rallytijd: set official time (hour/minute wheels) and equipe 10: the clock shows official time − 10 min, with the seconds equal to the phone's clock, even after waiting on the wheels. | [ ] | |
 | 55 | Deviation: + twice → clock goes back 2 minutes and "+2" shows beside the clock; − back to 0 hides it. Opening the sheet across a minute change and only tapping +/− does not move the clock otherwise. Reset clears official offset, equipe and deviation. | [ ] | |
 | 56 | Beginpunt picker has hour and minute only; Rijtijd has hours and minutes only; Eindpunt shows HH:MM. Equipe, deviation and the clock survive an app restart. | [ ] | |
+| 57 | Kompas (side menu): before driving the heading shows "–" with "Rijd om de koers te bepalen"; after driving above 10 km/h it shows a three-digit heading that matches the road direction on a map (within a few degrees). | [ ] | |
+| 58 | Slowing down and stopping at a junction keeps the approach heading; the number does not wander while standing; it updates again after driving off. Works the same with the phone in the hand as in the mount. | [ ] | |
+| 59 | Roos: N/O/Z/W turn with the heading, the accent mark is at the top; Straal A / B show rays 1–8 as in SRA-I, each with its heading; after turning into a ray the big number matches that ray's heading. The choice is remembered. | [ ] | |
+| 60 | IJken on the Kernkampweg towards Kwattaweg: Start/Stop collects samples, shows mean and spread; Opslaan makes the heading read 16° there; "Geijkt +x.x°" shows under the dial; IJking wissen returns to "Niet geijkt". | [ ] | |
 
 ## Passed
 
