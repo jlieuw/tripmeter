@@ -1,5 +1,7 @@
 package io.github.jlieuw.tripmeter.app.construction
 
+import io.github.jlieuw.tripmeter.app.analytics.Analytics
+import io.github.jlieuw.tripmeter.app.analytics.AnalyticsEvent
 import android.app.Application
 import android.content.ContentValues
 import android.graphics.Bitmap
@@ -116,6 +118,7 @@ class ConstructionViewModel(app: Application) : AndroidViewModel(app) {
     fun save(name: String) {
         val map = _image.value ?: return
         if (_current.value != null) return
+        Analytics.event(AnalyticsEvent.CONSTRUCTION_SAVED)
         viewModelScope.launch {
             _busy.value = true
             val now = System.currentTimeMillis()
@@ -352,6 +355,7 @@ class ConstructionViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Opens another map image; this starts over with no paths and no scales. */
     fun openImage(uri: Uri) {
+        Analytics.event(AnalyticsEvent.CONSTRUCTION_IMAGE_OPENED)
         viewModelScope.launch {
             _busy.value = true
             // OutOfMemoryError is caught too: a huge image must not crash the app.
@@ -431,6 +435,7 @@ class ConstructionViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Writes the export to the cache and returns a shareable uri, or null without an image. */
     suspend fun exportForSharing(): Uri? {
+        Analytics.event(AnalyticsEvent.CONSTRUCTION_SHARED)
         val app = getApplication<Application>()
         return try {
             val bmp = renderExport() ?: return null
@@ -454,6 +459,7 @@ class ConstructionViewModel(app: Application) : AndroidViewModel(app) {
     fun saveToGallery() {
         viewModelScope.launch {
             if (_image.value == null) return@launch
+            Analytics.event(AnalyticsEvent.CONSTRUCTION_GALLERY)
             val ok = try {
                 val bmp = renderExport() ?: return@launch
                 withContext(Dispatchers.IO) { writeToMediaStore(bmp) }

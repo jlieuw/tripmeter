@@ -5,6 +5,13 @@ plugins {
 }
 
 /**
+ * Firebase Analytics only when app/google-services.json is present (it is kept out of the public
+ * repo). Without it the app builds and logs nothing.
+ */
+val hasFirebaseConfig = file("google-services.json").exists()
+if (hasFirebaseConfig) apply(plugin = "com.google.gms.google-services")
+
+/**
  * Version from git (tag a release with `git tag v0.6.0`):
  * - versionCode = number of commits, so every build installs over the previous one;
  * - versionName = "0.5.0" on a clean tagged commit, otherwise "0.5.0+3 (3078bce)" (3 commits after
@@ -63,6 +70,7 @@ android {
         versionCode = appVersion.code
         versionName = appVersion.name
         buildConfigField("String", "GIT_COMMIT", "\"${appVersion.commit}\"")
+        buildConfigField("boolean", "ANALYTICS_CONFIGURED", hasFirebaseConfig.toString())
     }
 
     signingConfigs {
@@ -104,6 +112,8 @@ android {
 }
 
 dependencies {
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.analytics)
     implementation(project(":engine"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

@@ -1,5 +1,7 @@
 package io.github.jlieuw.tripmeter.app.ui.trips
 
+import io.github.jlieuw.tripmeter.app.analytics.Analytics
+import io.github.jlieuw.tripmeter.app.analytics.AnalyticsEvent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -116,7 +118,10 @@ private fun TripSection(app: TripmeterApp, settings: Settings, id: TripId) {
         }
 
         OutlinedButton(
-            onClick = { repo.apply(setOf(id)) { t, r, geo -> if (stopped) TripOps.start(t, r, geo) else TripOps.stop(t, r, geo) } },
+            onClick = {
+                Analytics.event(AnalyticsEvent.TRIP_START_STOP, "state" to if (stopped) "start" else "stop")
+                repo.apply(setOf(id)) { t, r, geo -> if (stopped) TripOps.start(t, r, geo) else TripOps.stop(t, r, geo) }
+            },
             modifier = Modifier.fillMaxWidth(),
         ) { Text(stringResource(if (stopped) R.string.start else R.string.stop)) }
 
@@ -147,6 +152,7 @@ private fun TripSection(app: TripmeterApp, settings: Settings, id: TripId) {
                     TripEditInput.Empty -> Unit
                     is TripEditInput.Invalid -> attempted = true // keep the input, show errors
                     is TripEditInput.Valid -> {
+                        Analytics.event(AnalyticsEvent.TRIP_DISTANCE_SET, "with_average" to if (input.average != null) "yes" else "no")
                         repo.apply(setOf(id)) { t, r, geo ->
                             val distM = input.distance?.let { tripInputToMeters(it, unit) } ?: t.distanceAt(r)
                             val elapsed = input.average?.let { elapsedFromAverage(distM, it, settings.speedUnit) }

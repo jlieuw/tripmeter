@@ -33,6 +33,8 @@ data class Settings(
     val compassOverlay: CompassOverlay = CompassOverlay.ROSE,
     /** Kernkampweg calibration: magnetic = GPS true course + offset; null = geomagnetic model. */
     val compassOffsetDeg: Double? = null,
+    /** Anonymous usage analytics (Firebase), on by default; switch in Settings › Privacy. */
+    val analyticsEnabled: Boolean = true,
     val lastMode: Mode = Mode.AVERAGE_SPEED,
     val tapActions: Set<InputAction> = setOf(InputAction.RESET_TRIP1),
     val longPressActions: Set<InputAction> = setOf(InputAction.RESET_TRIP2),

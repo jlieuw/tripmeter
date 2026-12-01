@@ -1,5 +1,7 @@
 package io.github.jlieuw.tripmeter.app.ui.calibration
 
+import io.github.jlieuw.tripmeter.app.analytics.Analytics
+import io.github.jlieuw.tripmeter.app.analytics.AnalyticsEvent
 import androidx.compose.ui.res.stringResource
 import io.github.jlieuw.tripmeter.app.R
 import android.os.SystemClock
@@ -117,6 +119,7 @@ fun CalibrateByDrivingScreen(onBack: () -> Unit) {
                     settings = settings,
                     onDiscard = { vm.discard() },
                     onApply = { f ->
+                        Analytics.event(AnalyticsEvent.DISTANCE_CALIBRATION, "method" to "driving")
                         scope.launch {
                             app.settings.update { it.copy(calibrationFactor = f) }
                             onBack()

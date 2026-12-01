@@ -1,5 +1,7 @@
 package io.github.jlieuw.tripmeter.app.ui.settings
 
+import io.github.jlieuw.tripmeter.app.analytics.Analytics
+import io.github.jlieuw.tripmeter.app.analytics.AnalyticsEvent
 import androidx.compose.ui.res.stringResource
 import io.github.jlieuw.tripmeter.app.R
 import android.Manifest
@@ -95,6 +97,7 @@ fun SettingsScreen(onBack: () -> Unit, onCalibrateByDriving: () -> Unit) {
             HorizontalDivider()
             Section(stringResource(R.string.section_location))
             SwitchRow(stringResource(R.string.background_gps), stringResource(R.string.background_gps_summary), settings.backgroundGps) { v ->
+                Analytics.event(AnalyticsEvent.BACKGROUND_GPS, "state" to if (v) "on" else "off")
                 update { it.copy(backgroundGps = v) }
                 if (v && Build.VERSION.SDK_INT >= 33) notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
@@ -108,6 +111,12 @@ fun SettingsScreen(onBack: () -> Unit, onCalibrateByDriving: () -> Unit) {
             Section(stringResource(R.string.section_display))
             SwitchRow(stringResource(R.string.show_trip_toolbar), null, settings.showTripToolbar) { v -> update { it.copy(showTripToolbar = v) } }
             HorizontalDivider()
+            Section(stringResource(R.string.section_privacy))
+            SwitchRow(stringResource(R.string.analytics_enabled), stringResource(R.string.analytics_enabled_summary), settings.analyticsEnabled) { v ->
+                if (!v) Analytics.event(AnalyticsEvent.ANALYTICS_DISABLED)
+                update { it.copy(analyticsEnabled = v) }
+            }
+            HorizontalDivider()
             Section(stringResource(R.string.section_actions))
             TextRow(stringResource(R.string.action_screen_tap), settings.tapActions.summary()) { picker = "tap" }
             TextRow(stringResource(R.string.action_screen_long_press), settings.longPressActions.summary()) { picker = "long" }
@@ -120,7 +129,10 @@ fun SettingsScreen(onBack: () -> Unit, onCalibrateByDriving: () -> Unit) {
         CalibrationSheet(
             factor = settings.calibrationFactor,
             onCalibrateByDriving = { showCalibration = false; onCalibrateByDriving() },
-            onSetFactor = { f -> update { it.copy(calibrationFactor = f) } },
+            onSetFactor = { f ->
+                Analytics.event(AnalyticsEvent.DISTANCE_CALIBRATION, "method" to if (f == 1.0) "reset" else "manual")
+                update { it.copy(calibrationFactor = f) }
+            },
             onDismiss = { showCalibration = false },
         )
     }

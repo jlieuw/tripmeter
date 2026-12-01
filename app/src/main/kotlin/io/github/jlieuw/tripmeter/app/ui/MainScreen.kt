@@ -1,5 +1,8 @@
 package io.github.jlieuw.tripmeter.app.ui
 
+import io.github.jlieuw.tripmeter.app.analytics.Analytics
+import io.github.jlieuw.tripmeter.app.analytics.AnalyticsEvent
+import io.github.jlieuw.tripmeter.app.analytics.AnalyticsScreen
 import androidx.compose.ui.res.stringResource
 import io.github.jlieuw.tripmeter.app.R
 import android.content.ClipData
@@ -108,6 +111,16 @@ fun MainScreen(
     var showClock by rememberSaveable { mutableStateOf(false) }
     var showTimeControls by rememberSaveable { mutableStateOf(false) }
     var showCompassCalibration by rememberSaveable { mutableStateOf(false) }
+    // Each mode counts as a screen; re-reported when coming back from another page.
+    LaunchedEffect(settings.lastMode) {
+        Analytics.screen(
+            when (settings.lastMode) {
+                Mode.AVERAGE_SPEED -> AnalyticsScreen.MODE_AVERAGE_SPEED
+                Mode.LIAISON -> AnalyticsScreen.MODE_LIAISON
+                Mode.COMPASS -> AnalyticsScreen.MODE_COMPASS
+            },
+        )
+    }
 
     // First launch: ask for location permission once automatically.
     var autoAsked by rememberSaveable { mutableStateOf(false) }
@@ -240,11 +253,11 @@ fun MainScreen(
                 Box(
                     Modifier.weight(1f).fillMaxSize().pointerInput(settings) {
                         detectTapGestures(
-                            onTap = { InputActions.execute(settings.tapActions, app.repo, settings) },
+                            onTap = { InputActions.execute(settings.tapActions, app.repo, settings, "screen_tap") },
                             onLongPress = {
                                 // A short buzz confirms the long press did something (by default: reset Trip 2).
                                 if (settings.longPressActions.isNotEmpty()) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                InputActions.execute(settings.longPressActions, app.repo, settings)
+                                InputActions.execute(settings.longPressActions, app.repo, settings, "screen_long_press")
                             },
                         )
                     },
@@ -253,7 +266,7 @@ fun MainScreen(
                         app, settings, rallyNow,
                         onOpenTimeControls = { showTimeControls = true },
                         onOpenCompassCalibration = { showCompassCalibration = true },
-                        onCompassOverlay = { o -> scope.launch { app.settings.update { it.copy(compassOverlay = o) } } },
+                        onCompassOverlay = { o -> Analytics.event(AnalyticsEvent.COMPASS_OVERLAY, "overlay" to o.name.lowercase()); scope.launch { app.settings.update { it.copy(compassOverlay = o) } } },
                     )
                 }
             }
@@ -264,6 +277,11 @@ fun MainScreen(
                 equipe = settings.equipe,
                 deviationMinutes = settings.deviationMinutes,
                 onApply = { official, equipe, deviation ->
+                    if (official != null) Analytics.event(AnalyticsEvent.RALLY_CLOCK_SET)
+                    if (equipe != settings.equipe) Analytics.event(AnalyticsEvent.EQUIPE_CHANGED)
+                    if (deviation != settings.deviationMinutes) {
+                        Analytics.event(AnalyticsEvent.DEVIATION_CHANGED, "direction" to if (deviation > settings.deviationMinutes) "plus" else "minus")
+                    }
                     val offset = official?.let { RallyClock.minuteOffsetFor(it, LocalDateTime.now()).toMillis() }
                     scope.launch {
                         app.settings.update {
@@ -279,8 +297,8 @@ fun MainScreen(
             CompassCalibrationSheet(
                 courseSamples = app.repo.courseSamples,
                 currentOffsetDeg = settings.compassOffsetDeg,
-                onSave = { off -> scope.launch { app.settings.update { it.copy(compassOffsetDeg = off) } } },
-                onClear = { scope.launch { app.settings.update { it.copy(compassOffsetDeg = null) } } },
+                onSave = { off -> Analytics.event(AnalyticsEvent.COMPASS_CALIBRATION, "result" to "saved"); scope.launch { app.settings.update { it.copy(compassOffsetDeg = off) } } },
+                onClear = { Analytics.event(AnalyticsEvent.COMPASS_CALIBRATION, "result" to "cleared"); scope.launch { app.settings.update { it.copy(compassOffsetDeg = null) } } },
                 onDismiss = { showCompassCalibration = false },
             )
         }
@@ -289,9 +307,9 @@ fun MainScreen(
                 state = settings.liaison,
                 rallyNow = rallyNow,
                 idealUnit = settings.effectiveTrip2Unit,
-                onSetLastTc = { picked -> scope.launch { app.settings.update { it.copy(liaison = it.liaison.withLastTc(picked, rallyNow)) } } },
-                onSetAllowed = { d -> scope.launch { app.settings.update { it.copy(liaison = it.liaison.withAllowedSeconds(d.seconds)) } } },
-                onSetIdealDistance = { m -> scope.launch { app.settings.update { it.copy(liaison = it.liaison.withIdealDistanceM(m)) } } },
+                onSetLastTc = { picked -> Analytics.event(AnalyticsEvent.TIME_CONTROLS_SET, "field" to "begin"); scope.launch { app.settings.update { it.copy(liaison = it.liaison.withLastTc(picked, rallyNow)) } } },
+                onSetAllowed = { d -> Analytics.event(AnalyticsEvent.TIME_CONTROLS_SET, "field" to "rijtijd"); scope.launch { app.settings.update { it.copy(liaison = it.liaison.withAllowedSeconds(d.seconds)) } } },
+                onSetIdealDistance = { m -> Analytics.event(AnalyticsEvent.TIME_CONTROLS_SET, "field" to if (m == null) "ideal_cleared" else "ideal"); scope.launch { app.settings.update { it.copy(liaison = it.liaison.withIdealDistanceM(m)) } } },
                 onDismiss = { showTimeControls = false },
             )
         }

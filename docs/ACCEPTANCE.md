@@ -48,6 +48,7 @@ items 13–20 were added after the final branch review; items 21–31 cover chan
 | 62 | The side menu shows "Versie …" at the bottom (e.g. "Versie 0.5.0 (abc1234)" on a tagged build); tapping it copies the text; a newer build installs over an older one without uninstalling. | [ ] | |
 | 63 | The launcher and app list show the SARK logo on a dark background, not cut off, with round and square icon shapes; with themed icons on (Android 13+) it shows the white lettering in the theme colour. | [ ] | |
 | 64 | Target Android 16 (SDK 36): on an Android 15/16 phone the app name is "SARK Tripmeter"; top bar and bottom toolbar are not under the status/navigation bars; back gesture leaves sheets and pages as before; rotation still works; Constructie export lands in Pictures/SARK Tripmeter. | [ ] | |
+| 65 | Analytics (DebugView: `adb shell setprop debug.firebase.analytics.app io.github.jlieuw.tripmeter`): switching modes shows mode_* screen_views; opening Trips/Constructie/Instellingen shows their screens; a screen tap reset shows trip_action (reset_trip1, screen_tap). Turning off Instellingen › Privacy › Anoniem gebruik delen stops all events; it stays off after a restart. | [ ] | |
 
 ## Passed
 

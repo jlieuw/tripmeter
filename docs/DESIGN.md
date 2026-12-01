@@ -141,6 +141,24 @@ handheld.
   2026 rulings allow a ray to differ up to 12° from the road. No clock overlay (SRA-H orientation
   depends on the description).
 
+## Usage analytics
+
+Firebase Analytics (`app/.../analytics/Analytics.kt`), only when `app/google-services.json` is present
+at build time (`BuildConfig.ANALYTICS_CONFIGURED`); otherwise a no-op. Collection is disabled in the
+manifest and enabled by `TripmeterApp` from the setting "Anoniem gebruik delen" (Instellingen ›
+Privacy, on by default). No advertising ID: `AD_ID`, `ACCESS_ADSERVICES_AD_ID` and
+`ACCESS_ADSERVICES_ATTRIBUTION` are removed; automatic activity screen reporting is off.
+
+- **Screens:** `mode_average_speed`, `mode_liaison`, `mode_compass` (MainScreen, per mode) and the
+  routes `trips`, `construction`, `construction_saved`, `settings`, `calibrate`.
+- **Events** (`AnalyticsEvent`): `trip_action` (action, source: screen_tap / screen_long_press /
+  volume_up / volume_down_long / toolbar_tap / toolbar_hold — one event per hold), `trip_start_stop`,
+  `trip_distance_set`, `rally_clock_set`, `equipe_changed`, `deviation_changed` (direction),
+  `time_controls_set` (field), `compass_overlay`, `compass_calibration`, `construction_image_opened`,
+  `construction_saved`, `construction_shared`, `construction_gallery`, `distance_calibration` (method),
+  `background_gps` (state), `analytics_disabled`.
+- Never sent: location, routes, times, distances, equipe number or any other value.
+
 ## Location and background
 
 Fused location provider at high accuracy, 50 ms interval, no distance filter (optionally Android

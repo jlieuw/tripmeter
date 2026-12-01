@@ -54,5 +54,10 @@ The installed version shows at the bottom of the side menu (tap to copy), or:
 
 Privacy policy (also used for Google Play): https://jlieuw.github.io/tripmeter/privacy/ (source: `docs/privacy/index.html`).
 
-The app has no internet permission. Location data stays on the device and Android cloud backup
-is disabled. Map images on the Constructie page stay on the device unless you share or save them.
+Location, routes, times and distances stay on the device; Android cloud backup is disabled. Map
+images on the Constructie page stay on the device unless you share or save them.
+
+The app sends anonymous usage analytics (Google Analytics for Firebase): screens opened and feature
+events without values, no advertising ID. On by default, switch in Instellingen › Privacy. The
+Firebase config `app/google-services.json` is not in the repo; without it the app builds and sends
+nothing.

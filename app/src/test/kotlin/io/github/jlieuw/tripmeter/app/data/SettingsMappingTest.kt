@@ -9,13 +9,15 @@ import io.github.jlieuw.tripmeter.engine.LiaisonState
 import io.github.jlieuw.tripmeter.engine.SpeedUnit
 
 class SettingsMappingTest {
+    @Test fun analytics_on_by_default() = org.junit.jupiter.api.Assertions.assertTrue(preferencesOf().toSettings().analyticsEnabled)
+
     @Test fun empty_prefs_give_defaults() = assertEquals(Settings(), preferencesOf().toSettings())
 
     @Test fun round_trip() {
         val s = Settings(
             distanceUnit = DistanceUnit.MI, trip1Unit = DistanceUnit.KM, speedUnit = SpeedUnit.MPH,
             calibrationFactor = 1.02, rallyOffsetMs = -1500, equipe = 10, deviationMinutes = -2,
-            compassOverlay = CompassOverlay.RAY_B, compassOffsetDeg = 2.5, lastMode = Mode.LIAISON, stationaryFilter = false,
+            compassOverlay = CompassOverlay.RAY_B, compassOffsetDeg = 2.5, analyticsEnabled = false, lastMode = Mode.LIAISON, stationaryFilter = false,
             tapActions = setOf(InputAction.PLUS_10, InputAction.PAUSE_TRIPS), volUpTapActions = emptySet(),
             liaison = LiaisonState(100L, 5, 600L),
         )

@@ -88,6 +88,9 @@
     <string name="rally_time_explained">De rallytijd loopt equipe + afwijking minuten achter op de officiële tijd en toont zo de IPT0-tijd. Afwijking: + is te laat, − is te vroeg bij de laatste tijdcontrole.</string>
 
     <!-- Settings -->
+    <string name="section_privacy">Privacy</string>
+    <string name="analytics_enabled">Anoniem gebruik delen</string>
+    <string name="analytics_enabled_summary">Stuurt anoniem welke schermen en functies u gebruikt, zodat de app beter kan worden. Nooit locatie, routes, tijden of afstanden.</string>
     <string name="section_units">Eenheden</string>
     <string name="distance_unit">Afstandseenheid</string>
     <string name="speed_unit">Snelheidseenheid</string>

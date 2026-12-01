@@ -1,5 +1,7 @@
 package io.github.jlieuw.tripmeter.app.input
 
+import io.github.jlieuw.tripmeter.app.analytics.Analytics
+import io.github.jlieuw.tripmeter.app.analytics.AnalyticsEvent
 import io.github.jlieuw.tripmeter.app.TripId
 import io.github.jlieuw.tripmeter.app.TripmeterRepository
 import io.github.jlieuw.tripmeter.app.data.InputAction
@@ -44,8 +46,15 @@ fun plan(actions: Set<InputAction>, s: Settings): List<Pair<Set<TripId>, TripOpS
     }
 }
 
+/** Analytics value of an input action, e.g. "reset_trip1". */
+fun InputAction.analyticsName(): String = name.lowercase()
+
 object InputActions {
-    fun execute(actions: Set<InputAction>, repo: TripmeterRepository, settings: Settings) {
+    /** Runs [actions]; with a [source] (e.g. "screen_tap") each action is also reported to analytics. */
+    fun execute(actions: Set<InputAction>, repo: TripmeterRepository, settings: Settings, source: String? = null) {
+        if (source != null) {
+            actions.forEach { Analytics.event(AnalyticsEvent.TRIP_ACTION, "action" to it.analyticsName(), "source" to source) }
+        }
         for ((ids, spec) in plan(actions, settings)) {
             repo.apply(ids) { t, r, geo ->
                 when (spec) {

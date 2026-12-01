@@ -1,5 +1,8 @@
 package io.github.jlieuw.tripmeter.app.ui.controls
 
+import io.github.jlieuw.tripmeter.app.analytics.Analytics
+import io.github.jlieuw.tripmeter.app.analytics.AnalyticsEvent
+import io.github.jlieuw.tripmeter.app.input.analyticsName
 import androidx.compose.ui.res.stringResource
 import io.github.jlieuw.tripmeter.app.R
 import androidx.compose.foundation.LocalIndication
@@ -65,11 +68,13 @@ fun TripToolbar(
             ToolbarButton(stringResource(R.string.reverse), reversed, onClick = {
                 // Both trips take the same value: if they differ, Trip 1 leads.
                 val target = !(trips.getValue(TripId.TRIP1).config.reversed)
+                Analytics.event(AnalyticsEvent.TRIP_ACTION, "action" to "reverse", "source" to "toolbar_tap")
                 repo.apply(setOf(TripId.TRIP1, TripId.TRIP2)) { t, r, geo -> TripOps.setReversed(t, r, target, geo) }
             })
             HoldButton("−", settings, InputAction.MINUS_10, InputAction.MINUS_100, repo)
             ToolbarButton(stringResource(R.string.pause), paused, onClick = {
                 val target = !(trips.getValue(TripId.TRIP1).config.paused)
+                Analytics.event(AnalyticsEvent.TRIP_ACTION, "action" to "pause_trips", "source" to "toolbar_tap")
                 repo.apply(setOf(TripId.TRIP1, TripId.TRIP2)) { t, r, geo -> TripOps.setPaused(t, r, target, geo) }
             })
             HoldButton("+", settings, InputAction.PLUS_10, InputAction.PLUS_100, repo)
@@ -116,6 +121,8 @@ private fun RowScope.HoldButton(label: String, settings: Settings, tap: InputAct
                         val up: Any? = withTimeoutOrNull(timeout) { waitForUpOrCancellation() ?: Unit }
                         when (up) {
                             null -> { // still down after the timeout: hold-repeat
+                                // One event per hold, not per repeat step.
+                                Analytics.event(AnalyticsEvent.TRIP_ACTION, "action" to hold.analyticsName(), "source" to "toolbar_hold")
                                 val job = scope.launch {
                                     var i = 0
                                     while (true) {
@@ -127,7 +134,7 @@ private fun RowScope.HoldButton(label: String, settings: Settings, tap: InputAct
                                 try { waitForUpOrCancellation() } finally { job.cancel() }
                             }
                             Unit -> Unit // cancelled before the timeout: nothing
-                            else -> InputActions.execute(setOf(tap), repo, s)
+                            else -> InputActions.execute(setOf(tap), repo, s, "toolbar_tap")
                         }
                     } finally {
                         interactions.tryEmit(PressInteraction.Release(press))

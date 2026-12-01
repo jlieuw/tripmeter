@@ -6,3 +6,6 @@ local.properties
 .kotlin/
 *.keystore
 *.jks
+
+# Firebase config (contains an API key; kept out of the public repo)
+app/google-services.json

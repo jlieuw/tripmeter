@@ -1,5 +1,8 @@
 package io.github.jlieuw.tripmeter.app
 
+import io.github.jlieuw.tripmeter.app.analytics.Analytics
+import io.github.jlieuw.tripmeter.app.analytics.AnalyticsEvent
+import io.github.jlieuw.tripmeter.app.analytics.AnalyticsScreen
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.WindowManager
@@ -39,7 +42,11 @@ class MainActivity : ComponentActivity() {
             TripmeterTheme {
                 val nav = rememberNavController()
                 DisposableEffect(nav) {
-                    val l = NavController.OnDestinationChangedListener { _, d, _ -> currentRoute = d.route }
+                    val l = NavController.OnDestinationChangedListener { _, d, _ ->
+                        currentRoute = d.route
+                        // "main" reports its mode itself (MainScreen).
+                        AnalyticsScreen.forRoute(d.route)?.let { Analytics.screen(it) }
+                    }
                     nav.addOnDestinationChangedListener(l)
                     onDispose { nav.removeOnDestinationChangedListener(l) }
                 }
@@ -73,12 +80,12 @@ class MainActivity : ComponentActivity() {
     private fun isVolumeKey(code: Int) = code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN
 
     /** Runs the configured actions with the latest settings; keys are always consumed. */
-    private fun runVolumeActions(pick: (Settings) -> Set<InputAction>) {
+    private fun runVolumeActions(source: String, pick: (Settings) -> Set<InputAction>) {
         if (currentRoute != "main") return
         val app = application as TripmeterApp
         lifecycleScope.launch {
             val s = app.settings.settings.first()
-            InputActions.execute(pick(s), app.repo, s)
+            InputActions.execute(pick(s), app.repo, s, source)
         }
     }
 
@@ -95,14 +102,14 @@ class MainActivity : ComponentActivity() {
         if (!isVolumeKey(keyCode)) return super.onKeyLongPress(keyCode, event)
         volumeLongFired = true
         // Volume-up long press has no setting: consumed, does nothing.
-        if (keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) runVolumeActions { it.volDownLongPressActions }
+        if (keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) runVolumeActions("volume_down_long") { it.volDownLongPressActions }
         return true
     }
 
     override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
         if (!isVolumeKey(keyCode)) return super.onKeyUp(keyCode, event)
         if (!volumeLongFired && event.isTracking && !event.isCanceled && keyCode == KeyEvent.KEYCODE_VOLUME_UP) {
-            runVolumeActions { it.volUpTapActions }
+            runVolumeActions("volume_up") { it.volUpTapActions }
         }
         // Volume-down tap has no setting: consumed, does nothing.
         return true

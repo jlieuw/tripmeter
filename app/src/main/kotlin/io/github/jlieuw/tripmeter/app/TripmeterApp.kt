@@ -1,5 +1,10 @@
 package io.github.jlieuw.tripmeter.app
 
+import io.github.jlieuw.tripmeter.app.analytics.Analytics
+import io.github.jlieuw.tripmeter.app.analytics.FirebaseAnalyticsSink
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import android.app.Application
 import android.util.Log
 import java.io.File
@@ -44,5 +49,12 @@ class TripmeterApp : Application() {
         val initial = runBlocking { settings.settings.first() }
         settingsState = settings.settings.stateIn(appScope, SharingStarted.Eagerly, initial)
         repo = TripmeterRepository(this, settings, StateStore(File(filesDir, "trips.json")), appScope)
+        // Collection starts disabled (manifest) and follows the user's switch from here on.
+        if (BuildConfig.ANALYTICS_CONFIGURED) {
+            Analytics.install(FirebaseAnalyticsSink(this))
+            appScope.launch {
+                settingsState.map { it.analyticsEnabled }.distinctUntilChanged().collect { Analytics.setEnabled(it) }
+            }
+        }
     }
 }
