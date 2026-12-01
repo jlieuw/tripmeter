@@ -170,7 +170,7 @@ routes on a map is the shortest. Nothing here uses GPS.
   offers Ongedaan maken). Undo keeps the last 200 steps; its round ↶
   button floats in the bottom-right corner of the map so it is within reach while drawing. One tap
   removes one point (Punten), one whole stroke (Vrije hand) or one other edit.
-- **Export:** "Delen" and "Opslaan in galerij" (Pictures/Rally Tripmeter) produce a PNG of the map
+- **Export:** "Delen" and "Opslaan in galerij" (Pictures/SARK Tripmeter) produce a PNG of the map
   with the visible paths, their lengths, and a legend below the map, shortest first.
 - **Saving:** ⋮ › Opslaan… asks for a name (suggested: "Constructie 28 nov 14:05") and stores a copy
   of the map, the paths and the scales in the app's own storage. From then on every change is saved

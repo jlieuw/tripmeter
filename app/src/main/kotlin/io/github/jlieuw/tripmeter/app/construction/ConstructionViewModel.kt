@@ -450,7 +450,7 @@ class ConstructionViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Saves the export to Pictures/Rally Tripmeter. */
+    /** Saves the export to Pictures/SARK Tripmeter. */
     fun saveToGallery() {
         viewModelScope.launch {
             if (_image.value == null) return@launch
@@ -472,7 +472,7 @@ class ConstructionViewModel(app: Application) : AndroidViewModel(app) {
             put(MediaStore.Images.Media.DISPLAY_NAME, "routes_${System.currentTimeMillis()}.png")
             put(MediaStore.Images.Media.MIME_TYPE, "image/png")
             if (Build.VERSION.SDK_INT >= 29) {
-                put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Rally Tripmeter")
+                put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/SARK Tripmeter")
                 put(MediaStore.Images.Media.IS_PENDING, 1)
             }
         }

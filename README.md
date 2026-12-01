@@ -1,4 +1,4 @@
-# Rally Tripmeter
+# SARK Tripmeter
 
 A personal Android tripmeter for navigation rallies: two trips, speed, average speed,
 rally clock, liaison time controls and calibration, built for glanceable use in a car.
@@ -15,7 +15,7 @@ rally clock, liaison time controls and calibration, built for glanceable use in 
 
 ## Build
 
-Requirements: JDK 21 and the Android SDK (platform 35, build-tools 35.0.0).
+Requirements: JDK 21 and the Android SDK (platform 36; the build installs it when missing).
 
 - Create `local.properties` with `sdk.dir=<path to your Android SDK>` (not committed).
 - `gradle.properties` pins `org.gradle.java.home` to a local JDK 21 path; change it for your machine
@@ -25,6 +25,22 @@ Requirements: JDK 21 and the Android SDK (platform 35, build-tools 35.0.0).
 ./gradlew :engine:test :app:testDebugUnitTest :app:assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
+
+## Release (Google Play)
+
+1. Create the upload key once, outside the repo, and back it up:
+   `keytool -genkeypair -v -keystore "%USERPROFILE%\.android-keys\tripmeter-upload.jks" -alias upload -keyalg RSA -keysize 2048 -validity 10000`
+2. Add to `~/.gradle/gradle.properties` (your user's, not the project's):
+   ```
+   TRIPMETER_UPLOAD_STORE_FILE=C:/Users/<you>/.android-keys/tripmeter-upload.jks
+   TRIPMETER_UPLOAD_STORE_PASSWORD=...
+   TRIPMETER_UPLOAD_KEY_ALIAS=upload
+   TRIPMETER_UPLOAD_KEY_PASSWORD=...
+   ```
+3. Tag the release (`git tag v0.6.0`), then `./gradlew :app:bundleRelease` and upload
+   `app/build/outputs/bundle/release/app-release.aab` (Play App Signing holds the final app key).
+
+Without these properties the release bundle is built unsigned.
 
 ## Versioning
 

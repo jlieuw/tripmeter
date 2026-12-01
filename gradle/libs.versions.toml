@@ -1,6 +1,6 @@
 [versions]
 kotlin = "2.1.0"
-agp = "8.7.3"
+agp = "8.10.1"
 composeBom = "2024.12.01"
 playServicesLocation = "21.3.0"
 datastore = "1.1.1"

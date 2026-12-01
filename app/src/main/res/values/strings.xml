@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The app is Dutch only: this is the default (and only) locale. -->
 <resources>
-    <string name="app_name" translatable="false">Rally Tripmeter</string>
+    <string name="app_name" translatable="false">SARK Tripmeter</string>
 
     <!-- Drawer and navigation -->
     <string name="mode_average_speed">Gemiddelde snelheid</string>

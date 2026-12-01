@@ -41,17 +41,47 @@ fun gitVersion(): GitVersion {
 
 val appVersion = gitVersion()
 
+/**
+ * Upload key for Google Play, read from ~/.gradle/gradle.properties (never from the repo):
+ *   TRIPMETER_UPLOAD_STORE_FILE=C:/Users/<you>/.android-keys/tripmeter-upload.jks
+ *   TRIPMETER_UPLOAD_STORE_PASSWORD=...
+ *   TRIPMETER_UPLOAD_KEY_ALIAS=upload
+ *   TRIPMETER_UPLOAD_KEY_PASSWORD=...
+ * Without them the release build is unsigned (it still builds).
+ */
+fun prop(name: String): String? = providers.gradleProperty(name).orNull?.takeIf { it.isNotBlank() }
+val uploadStoreFile = prop("TRIPMETER_UPLOAD_STORE_FILE")?.let { file(it) }?.takeIf { it.exists() }
+
 android {
     namespace = "io.github.jlieuw.tripmeter.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "io.github.jlieuw.tripmeter"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = appVersion.code
         versionName = appVersion.name
         buildConfigField("String", "GIT_COMMIT", "\"${appVersion.commit}\"")
+    }
+
+    signingConfigs {
+        if (uploadStoreFile != null) {
+            create("upload") {
+                storeFile = uploadStoreFile
+                storePassword = prop("TRIPMETER_UPLOAD_STORE_PASSWORD")
+                keyAlias = prop("TRIPMETER_UPLOAD_KEY_ALIAS") ?: "upload"
+                keyPassword = prop("TRIPMETER_UPLOAD_KEY_PASSWORD") ?: prop("TRIPMETER_UPLOAD_STORE_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            // No code shrinking yet: it can break kotlinx.serialization and cannot be device-tested here.
+            isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("upload")
+        }
     }
 
     compileOptions {
