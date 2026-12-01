@@ -6,7 +6,6 @@ import io.github.jlieuw.tripmeter.app.ui.modes.AverageSpeedMode
 import io.github.jlieuw.tripmeter.app.ui.modes.LiaisonMode
 import io.github.jlieuw.tripmeter.app.ui.modes.LiaisonUi
 import io.github.jlieuw.tripmeter.app.ui.modes.TripUi
-import io.github.jlieuw.tripmeter.app.ui.modes.TripmeterMode
 import io.github.jlieuw.tripmeter.app.ui.theme.TripmeterTheme
 
 private val t1 = TripUi("Trip 1", "12.34", "km", hint = "Lang drukken om te resetten")
@@ -19,9 +18,6 @@ private const val PORTRAIT = "spec:width=411dp,height=891dp"
 private const val LANDSCAPE = "spec:width=891dp,height=411dp"
 
 @Composable
-private fun Tripmeter() = TripmeterTheme { TripmeterMode(t1, t2, "87.4", "km/u") }
-
-@Composable
 private fun Average() = TripmeterTheme { AverageSpeedMode(t1, t2, "52.3", "87.4", "km/u") }
 
 @Composable
@@ -31,14 +27,6 @@ private fun Liaison() = TripmeterTheme { LiaisonMode(liaison, t1, t2, "52.3", "8
 private fun LiaisonPenalty() = TripmeterTheme {
     LiaisonMode(liaison.copy(schedule = "10 VROEG", scheduleDetail = "9:42 te vroeg", scheduleOff = true), t1, t2, "52.3", "87.4", "km/u", {})
 }
-
-@Preview(name = "Tripmeter portrait", device = PORTRAIT, showBackground = true)
-@Composable
-fun TripmeterPortraitPreview() = Tripmeter()
-
-@Preview(name = "Tripmeter landscape", device = LANDSCAPE, showBackground = true)
-@Composable
-fun TripmeterLandscapePreview() = Tripmeter()
 
 @Preview(name = "Average portrait", device = PORTRAIT, showBackground = true)
 @Composable

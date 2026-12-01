@@ -29,6 +29,12 @@ class SettingsMappingTest {
         assertEquals(null, p.toSettings().compassOffsetDeg)
     }
 
+    @Test fun removed_tripmeter_mode_opens_average_speed() {
+        val p = mutablePreferencesOf()
+        p[SettingsKeys.lastMode] = "TRIPMETER"
+        assertEquals(Mode.AVERAGE_SPEED, p.toSettings().lastMode)
+    }
+
     @Test fun unknown_enum_names_fall_back() {
         val p = mutablePreferencesOf()
         p[SettingsKeys.distanceUnit] = "FURLONG"

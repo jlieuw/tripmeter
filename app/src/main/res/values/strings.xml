@@ -4,7 +4,6 @@
     <string name="app_name" translatable="false">Rally Tripmeter</string>
 
     <!-- Drawer and navigation -->
-    <string name="mode_tripmeter">Tripmeter</string>
     <string name="mode_average_speed">Gemiddelde snelheid</string>
     <string name="mode_liaison">Liaison</string>
     <string name="mode_compass">Kompas</string>

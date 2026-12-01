@@ -9,8 +9,9 @@ lines only, like the original.
 
 ## Screens (modes)
 
-- **Tripmeter:** Trip 1 and Trip 2 (stacked when tall, side by side when wide) above current speed (5:3).
-- **Average speed:** as Tripmeter, with the bottom row [Average speed (Trip 2) | Speed].
+- **Average speed** (default): Trip 1 and Trip 2 (stacked when tall, side by side when wide) above
+  [Average speed (Trip 2) | Speed]. (The former Tripmeter mode, trips + speed only, was removed as a
+  subset of this one; a stored Tripmeter mode opens Average speed.)
 - **Liaison:** [Beginpunt (Last TC) | Rijtijd (allowed) | Eindpunt (Next TC)], [Tijd tot eindpunt | Ideaal (km) | Schema],
   [Trip 1 | Trip 2],
   [Gemiddeld (Trip 2) | Advies (recommended average) | Snelheid]. Portrait: time controls above trips (3:4); landscape: side by side.

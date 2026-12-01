@@ -76,7 +76,6 @@ import io.github.jlieuw.tripmeter.engine.Compass
 import io.github.jlieuw.tripmeter.app.ui.modes.LiaisonMode
 import io.github.jlieuw.tripmeter.app.ui.modes.LiaisonUi
 import io.github.jlieuw.tripmeter.app.ui.modes.TripUi
-import io.github.jlieuw.tripmeter.app.ui.modes.TripmeterMode
 import io.github.jlieuw.tripmeter.engine.Format
 import io.github.jlieuw.tripmeter.engine.Liaison
 import io.github.jlieuw.tripmeter.engine.LocationStatus
@@ -118,7 +117,6 @@ fun MainScreen(
                 Text(stringResource(R.string.app_name), Modifier.padding(16.dp), color = Color.White)
                 HorizontalDivider()
                 listOf(
-                    Mode.TRIPMETER to stringResource(R.string.mode_tripmeter),
                     Mode.AVERAGE_SPEED to stringResource(R.string.mode_average_speed),
                     Mode.LIAISON to stringResource(R.string.mode_liaison),
                     Mode.COMPASS to stringResource(R.string.mode_compass),
@@ -334,7 +332,6 @@ private fun ModeContent(
     val speedUnit = settings.speedUnit.label
 
     when (settings.lastMode) {
-        Mode.TRIPMETER -> TripmeterMode(trip1, trip2, speed, speedUnit)
         Mode.AVERAGE_SPEED -> AverageSpeedMode(trip1, trip2, avg, speed, speedUnit)
         Mode.LIAISON -> {
             val last = Liaison.lastTc(settings.liaison)

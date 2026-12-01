@@ -4,7 +4,8 @@ import io.github.jlieuw.tripmeter.engine.DistanceUnit
 import io.github.jlieuw.tripmeter.engine.LiaisonState
 import io.github.jlieuw.tripmeter.engine.SpeedUnit
 
-enum class Mode { TRIPMETER, AVERAGE_SPEED, LIAISON, COMPASS }
+/** Screen modes. A stored "TRIPMETER" (removed mode) falls back to the default, AVERAGE_SPEED. */
+enum class Mode { AVERAGE_SPEED, LIAISON, COMPASS }
 
 /** Overlay on the Kompas dial: compass rose or SRA-I ray diagram A/B. */
 enum class CompassOverlay { ROSE, RAY_A, RAY_B }
@@ -32,7 +33,7 @@ data class Settings(
     val compassOverlay: CompassOverlay = CompassOverlay.ROSE,
     /** Kernkampweg calibration: magnetic = GPS true course + offset; null = geomagnetic model. */
     val compassOffsetDeg: Double? = null,
-    val lastMode: Mode = Mode.TRIPMETER,
+    val lastMode: Mode = Mode.AVERAGE_SPEED,
     val tapActions: Set<InputAction> = setOf(InputAction.RESET_TRIP1),
     val longPressActions: Set<InputAction> = setOf(InputAction.RESET_TRIP2),
     val volUpTapActions: Set<InputAction> = setOf(InputAction.RESET_TRIP1),
