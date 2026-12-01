@@ -103,21 +103,6 @@ private fun WheelRow(content: @Composable () -> Unit) {
 @Composable
 private fun Colon() = Text(":", fontSize = 32.sp, fontWeight = FontWeight.Bold)
 
-/** HH : MM : SS wheels (00-23 / 00-59 / 00-59). */
-@Composable
-fun HmsWheels(h: Int, m: Int, s: Int, onChange: (h: Int, m: Int, s: Int) -> Unit) {
-    var ch by remember { mutableIntStateOf(h) }
-    var cm by remember { mutableIntStateOf(m) }
-    var cs by remember { mutableIntStateOf(s) }
-    WheelRow {
-        NumberWheel(0..23, h, { ch = it; onChange(ch, cm, cs) })
-        Colon()
-        NumberWheel(0..59, m, { cm = it; onChange(ch, cm, cs) })
-        Colon()
-        NumberWheel(0..59, s, { cs = it; onChange(ch, cm, cs) })
-    }
-}
-
 /** HH : MM wheels (00-23 / 00-59). */
 @Composable
 fun HmWheels(h: Int, m: Int, onChange: (h: Int, m: Int) -> Unit) {
@@ -130,18 +115,15 @@ fun HmWheels(h: Int, m: Int, onChange: (h: Int, m: Int) -> Unit) {
     }
 }
 
-/** Duration wheels: hours 0-23 (unpadded), minutes and seconds 00-59. */
+/** Duration wheels: hours 0-23 (unpadded) and minutes 00-59. */
 @Composable
-fun DurationWheels(h: Int, m: Int, s: Int, onChange: (h: Int, m: Int, s: Int) -> Unit) {
+fun HmDurationWheels(h: Int, m: Int, onChange: (h: Int, m: Int) -> Unit) {
     var ch by remember { mutableIntStateOf(h) }
     var cm by remember { mutableIntStateOf(m) }
-    var cs by remember { mutableIntStateOf(s) }
     WheelRow {
-        NumberWheel(0..23, h, { ch = it; onChange(ch, cm, cs) }, format = "%d")
+        NumberWheel(0..23, h, { ch = it; onChange(ch, cm) }, format = "%d")
         Text("h", fontSize = 20.sp)
-        NumberWheel(0..59, m, { cm = it; onChange(ch, cm, cs) })
+        NumberWheel(0..59, m, { cm = it; onChange(ch, cm) })
         Text("m", fontSize = 20.sp)
-        NumberWheel(0..59, s, { cs = it; onChange(ch, cm, cs) })
-        Text("s", fontSize = 20.sp)
     }
 }

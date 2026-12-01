@@ -26,6 +26,13 @@ object RallyClock {
     fun minuteOffsetFor(picked: LocalTime, deviceNow: LocalDateTime): Duration =
         offsetFor(picked.truncatedTo(ChronoUnit.MINUTES), deviceNow.truncatedTo(ChronoUnit.MINUTES))
 
+    /**
+     * Total rally clock offset so the clock shows IPT0 (equipe 0) time on the crew's corrected schedule:
+     * official time − [equipe] minutes (1 minute per equipe) − [deviationMinutes] (+ = recorded late).
+     */
+    fun ipt0Offset(officialOffset: Duration, equipe: Int, deviationMinutes: Int): Duration =
+        officialOffset.minusMinutes(equipe.toLong() + deviationMinutes)
+
     fun msUntilNextSecond(nowEpochMs: Long, phaseMs: Long = 0): Long =
         1000 - Math.floorMod(nowEpochMs - phaseMs, 1000L) + 10
 }

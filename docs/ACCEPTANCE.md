@@ -37,7 +37,9 @@ items 13–20 were added after the final branch review; items 21–31 cover chan
 | 51 | Opening a saved constructie shows it fitted, in Verplaatsen (tapping adds no points), with the right lengths and scales; switching to Tekenen and drawing continues it. | [ ] | |
 | 52 | Swiping a saved constructie away deletes it; Ongedaan maken brings it back; deleting the open one keeps it on screen with the title back to "Constructie". | [ ] | |
 | 53 | Opening a new image after working in a saved constructie starts empty and unsaved; the saved one is unchanged in the overview. A camera photo that was saved still opens after taking new photos. | [ ] | |
-| 54 | Rallytijd shows only hour and minute wheels; setting it 10 minutes ahead shows +10 min with the seconds still equal to the phone's clock, even after waiting on the wheels; Reset returns to device time. | [ ] | |
+| 54 | Rallytijd: set official time (hour/minute wheels) and equipe 10: the clock shows official time − 10 min, with the seconds equal to the phone's clock, even after waiting on the wheels. | [ ] | |
+| 55 | Deviation: + twice → clock goes back 2 minutes and "+2" shows beside the clock; − back to 0 hides it. Opening the sheet across a minute change and only tapping +/− does not move the clock otherwise. Reset clears official offset, equipe and deviation. | [ ] | |
+| 56 | Beginpunt picker has hour and minute only; Rijtijd has hours and minutes only; Eindpunt shows HH:MM. Equipe, deviation and the clock survive an app restart. | [ ] | |
 
 ## Passed
 

@@ -10,6 +10,9 @@ import io.github.jlieuw.tripmeter.app.ui.controls.TripToolbar
 import io.github.jlieuw.tripmeter.app.data.InputAction
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DrawerValue
@@ -84,7 +87,7 @@ fun MainScreen(
     val app = LocalContext.current.applicationContext as TripmeterApp
     val settings by app.settingsState.collectAsState()
     val status by app.repo.locationStatus.collectAsState()
-    val rallyNow by rememberRallyNow(Duration.ofMillis(settings.rallyOffsetMs))
+    val rallyNow by rememberRallyNow(RallyClock.ipt0Offset(Duration.ofMillis(settings.rallyOffsetMs), settings.equipe, settings.deviationMinutes))
     val actions = rememberLocationActions()
     val scope = rememberCoroutineScope()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
@@ -169,18 +172,30 @@ fun MainScreen(
                         // As large as the bar allows. Sized in dp, not sp, so a large system font
                         // cannot make it taller than the bar; tabular digits keep it from jittering.
                         val size = with(LocalDensity.current) { CLOCK_HEIGHT.toSp() }
-                        Text(
-                            Format.clock(rallyNow.toLocalTime()),
-                            modifier = Modifier.clickable { showClock = true },
-                            style = TextStyle(
-                                fontSize = size,
-                                lineHeight = size,
-                                fontWeight = FontWeight.Medium,
-                                fontFeatureSettings = "tnum",
-                            ),
-                            maxLines = 1,
-                            softWrap = false,
-                        )
+                        Row(Modifier.clickable { showClock = true }, verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                Format.clock(rallyNow.toLocalTime()),
+                                style = TextStyle(
+                                    fontSize = size,
+                                    lineHeight = size,
+                                    fontWeight = FontWeight.Medium,
+                                    fontFeatureSettings = "tnum",
+                                ),
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                            // Carried deviation beside the clock, e.g. "+1" = running 1 minute late.
+                            if (settings.deviationMinutes != 0) {
+                                Text(
+                                    Format.deviationMinutes(settings.deviationMinutes),
+                                    modifier = Modifier.padding(start = 8.dp),
+                                    style = TextStyle(fontSize = size * 0.6f, lineHeight = size * 0.6f, fontWeight = FontWeight.Medium, fontFeatureSettings = "tnum"),
+                                    color = MaterialTheme.colorScheme.primary,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                )
+                            }
+                        }
                     },
                     navigationIcon = {
                         IconButton(onClick = { scope.launch { drawerState.open() } }) {
@@ -224,12 +239,18 @@ fun MainScreen(
         }
         if (showClock) {
             RallyClockSheet(
-                currentRallyNow = rallyNow,
-                onSet = { picked ->
-                    val offset = RallyClock.minuteOffsetFor(picked, LocalDateTime.now()).toMillis()
-                    scope.launch { app.settings.update { it.copy(rallyOffsetMs = offset) } }
+                officialNow = LocalDateTime.now().plus(Duration.ofMillis(settings.rallyOffsetMs)),
+                equipe = settings.equipe,
+                deviationMinutes = settings.deviationMinutes,
+                onApply = { official, equipe, deviation ->
+                    val offset = official?.let { RallyClock.minuteOffsetFor(it, LocalDateTime.now()).toMillis() }
+                    scope.launch {
+                        app.settings.update {
+                            it.copy(rallyOffsetMs = offset ?: it.rallyOffsetMs, equipe = equipe, deviationMinutes = deviation)
+                        }
+                    }
                 },
-                onReset = { scope.launch { app.settings.update { it.copy(rallyOffsetMs = 0) } } },
+                onReset = { scope.launch { app.settings.update { it.copy(rallyOffsetMs = 0, equipe = 0, deviationMinutes = 0) } } },
                 onDismiss = { showClock = false },
             )
         }

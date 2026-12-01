@@ -15,6 +15,7 @@ class FormatTest {
     @Test fun parse_decimal_accepts_comma_and_minus() { assertEquals(-1.25, Format.parseDecimal(" -1,25 ")!!, 1e-12); assertEquals(3.5, Format.parseDecimal("3.5")!!, 1e-12); assertNull(Format.parseDecimal("")); assertNull(Format.parseDecimal("abc")) }
     @Test fun allowed_time_omits_zero_parts() { assertEquals("1h 5m 30s", Format.allowedTime(Duration.ofSeconds(3930))); assertEquals("45m", Format.allowedTime(Duration.ofMinutes(45))); assertEquals("0s", Format.allowedTime(Duration.ZERO)) }
     @Test fun tc_time() { assertEquals("14:32", Format.tcTime(LocalTime.of(14, 32))); assertEquals("14:32:05", Format.tcTime(LocalTime.of(14, 32, 5))) }
+    @Test fun deviation_minutes() { assertEquals("+1", Format.deviationMinutes(1)); assertEquals("−2", Format.deviationMinutes(-2)); assertEquals("0", Format.deviationMinutes(0)) }
     @Test fun countdown() { assertEquals("18:48", Format.countdown(1128)); assertEquals("1:02:03", Format.countdown(3723)); assertEquals("-00:05", Format.countdown(-5)) }
     @Test fun elapsed_from_average() { assertEquals(50_000L, elapsedFromAverage(1000.0, 72.0, SpeedUnit.KMH)); assertEquals(0L, elapsedFromAverage(1000.0, 0.0, SpeedUnit.KMH)) }
     @Test fun elapsed_from_average_ignores_distance_sign() = assertEquals(50_000L, elapsedFromAverage(-1000.0, 72.0, SpeedUnit.KMH))

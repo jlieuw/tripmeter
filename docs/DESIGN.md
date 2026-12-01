@@ -76,14 +76,19 @@ recovered. Display: 2 decimals, truncated; km or mi (per-trip override possible)
 
 ## Rally clock and liaison
 
-- Rally time = device time + a user offset in whole minutes, set with HH:MM wheels (nearest ±12 h,
-  DST-safe). Seconds are never set: the phone's time is accurate, so the rally clock's seconds stay
-  equal to the phone's however long the wheels were open. The display ticks on whole rally seconds.
-- Intended use (SARK): set the clock to official time once. Enter each Beginpunt as your own time:
-  routebook IPT0 + equipe number in minutes (1 minute per equipe) + any deviation carried from the
-  last time control (late = later, early = earlier).
-- Liaison: Last TC is stored as a full rally date-time (nearest occurrence within ±12 h of the
-  picked time, so sections across midnight work), plus an allowed time.
+- The rally clock shows **IPT0 time** (the routebook's times for equipe 0) on the crew's corrected
+  schedule: rally time = official time − equipe minutes (SARK: 1 minute per equipe) − deviation
+  minutes. Times are then typed exactly as the routebook prints them.
+- Rallytijd sheet: official time (HH:MM wheels, nearest ±12 h, DST-safe), equipe number (0–199) and
+  deviation (−/+, −60..+60; + = recorded late at the last time control, so the clock goes back).
+  Official time is applied only when its wheels were moved, so a minute ticking over while the sheet
+  is open, or only changing equipe/deviation, never shifts the clock. Reset clears all three.
+- Seconds are never set: the official offset is whole minutes and the phone's time is accurate, so
+  the rally clock's seconds stay equal to the phone's. The display ticks on whole rally seconds; a
+  non-zero deviation is shown beside it ("+1", "−2").
+- Liaison: Last TC (Beginpunt, HH:MM) is stored as a full rally date-time (nearest occurrence within
+  ±12 h of the picked time, so sections across midnight work), plus an allowed time (Rijtijd, hours
+  and minutes). With plot time (intekentijd), enter Beginpunt + intekentijd.
   Next TC = Last TC + allowed time. Time to TC counts down in whole seconds and goes negative
   after the TC time.
 - **Recommended average:** an optional ideal distance for the section (Time Controls sheet,

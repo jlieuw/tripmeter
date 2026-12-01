@@ -42,6 +42,8 @@ internal object SettingsKeys {
     val stationaryFilter = booleanPreferencesKey("stationaryFilter")
     val showTripToolbar = booleanPreferencesKey("showTripToolbar")
     val rallyOffsetMs = longPreferencesKey("rallyOffsetMs")
+    val equipe = intPreferencesKey("equipe")
+    val deviationMinutes = intPreferencesKey("deviationMinutes")
     val lastMode = stringPreferencesKey("lastMode")
     val tapActions = stringPreferencesKey("tapActions")
     val longPressActions = stringPreferencesKey("longPressActions")
@@ -77,6 +79,8 @@ internal fun Preferences.toSettings(): Settings {
         stationaryFilter = this[SettingsKeys.stationaryFilter] ?: d.stationaryFilter,
         showTripToolbar = this[SettingsKeys.showTripToolbar] ?: d.showTripToolbar,
         rallyOffsetMs = this[SettingsKeys.rallyOffsetMs] ?: d.rallyOffsetMs,
+        equipe = this[SettingsKeys.equipe] ?: d.equipe,
+        deviationMinutes = this[SettingsKeys.deviationMinutes] ?: d.deviationMinutes,
         lastMode = parseEnum<Mode>(this[SettingsKeys.lastMode]) ?: d.lastMode,
         tapActions = parseActions(this[SettingsKeys.tapActions], d.tapActions),
         longPressActions = parseActions(this[SettingsKeys.longPressActions], d.longPressActions),
@@ -101,6 +105,8 @@ internal fun MutablePreferences.writeSettings(s: Settings) {
     this[SettingsKeys.stationaryFilter] = s.stationaryFilter
     this[SettingsKeys.showTripToolbar] = s.showTripToolbar
     this[SettingsKeys.rallyOffsetMs] = s.rallyOffsetMs
+    this[SettingsKeys.equipe] = s.equipe
+    this[SettingsKeys.deviationMinutes] = s.deviationMinutes
     this[SettingsKeys.lastMode] = s.lastMode.name
     this[SettingsKeys.tapActions] = encodeActions(s.tapActions)
     this[SettingsKeys.longPressActions] = encodeActions(s.longPressActions)

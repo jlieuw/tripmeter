@@ -79,26 +79,23 @@ fun TimeControlsSheet(
             val init = remember { rallyNow.toLocalTime() }
             var h by remember { mutableIntStateOf(init.hour) }
             var m by remember { mutableIntStateOf(init.minute) }
-            var s by remember { mutableIntStateOf(init.second) }
             WheelDialog(
                 title = stringResource(R.string.last_tc),
                 onCancel = { editing = Editing.NONE },
-                onSet = { onSetLastTc(LocalTime.of(h, m, s)); editing = Editing.NONE },
-            ) { HmsWheels(init.hour, init.minute, init.second) { nh, nm, ns -> h = nh; m = nm; s = ns } }
+                onSet = { onSetLastTc(LocalTime.of(h, m)); editing = Editing.NONE },
+            ) { HmWheels(init.hour, init.minute) { nh, nm -> h = nh; m = nm } }
         }
         Editing.ALLOWED -> {
             val init = remember { state.allowedSeconds ?: 0L }
             val ih = (init / 3600).toInt().coerceAtMost(23)
             val im = (init / 60 % 60).toInt()
-            val isec = (init % 60).toInt()
             var h by remember { mutableIntStateOf(ih) }
             var m by remember { mutableIntStateOf(im) }
-            var s by remember { mutableIntStateOf(isec) }
             WheelDialog(
                 title = stringResource(R.string.allowed),
                 onCancel = { editing = Editing.NONE },
-                onSet = { onSetAllowed(Duration.ofSeconds(h * 3600L + m * 60L + s)); editing = Editing.NONE },
-            ) { DurationWheels(ih, im, isec) { nh, nm, ns -> h = nh; m = nm; s = ns } }
+                onSet = { onSetAllowed(Duration.ofMinutes(h * 60L + m)); editing = Editing.NONE },
+            ) { HmDurationWheels(ih, im) { nh, nm -> h = nh; m = nm } }
         }
         Editing.IDEAL -> {
             val initialText = remember { state.idealDistanceM?.let { formatIdealDistanceForInput(it, idealUnit) } ?: "" }

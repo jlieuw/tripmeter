@@ -63,6 +63,10 @@
 
     <!-- Rally clock -->
     <string name="rally_time">Rallytijd</string>
+    <string name="official_time">Officiële tijd</string>
+    <string name="equipe">Equipe</string>
+    <string name="deviation">Afwijking (min)</string>
+    <string name="rally_time_explained">De rallytijd loopt equipe + afwijking minuten achter op de officiële tijd en toont zo de IPT0-tijd. Afwijking: + is te laat, − is te vroeg bij de laatste tijdcontrole.</string>
 
     <!-- Settings -->
     <string name="section_units">Eenheden</string>

@@ -50,6 +50,13 @@ object Format {
         if (t.second != 0 || t.nano != 0) clock(t)
         else String.format(Locale.US, "%02d:%02d", t.hour, t.minute)
 
+    /** Carried time-control deviation in minutes: "+1" (late), "−2" (early, Unicode minus), "0". */
+    fun deviationMinutes(minutes: Int): String = when {
+        minutes > 0 -> "+$minutes"
+        minutes < 0 -> "−${-minutes}"
+        else -> "0"
+    }
+
     /** Countdown: `[-]MM:SS` under one hour, otherwise `[-]H:MM:SS`. */
     fun countdown(seconds: Long): String {
         val sign = if (seconds < 0) "-" else ""

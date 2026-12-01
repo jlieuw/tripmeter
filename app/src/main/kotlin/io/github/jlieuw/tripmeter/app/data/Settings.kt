@@ -20,7 +20,12 @@ data class Settings(
     /** Ignore GPS position wander while the Doppler speed says the car is standing still. */
     val stationaryFilter: Boolean = true,
     val showTripToolbar: Boolean = true,
+    /** Official time − device time (whole minutes). */
     val rallyOffsetMs: Long = 0,
+    /** Start number; the rally clock runs this many minutes behind official time (shows IPT0 time). */
+    val equipe: Int = 0,
+    /** Deviation carried from the last time control, in minutes; + = late (clock goes back). */
+    val deviationMinutes: Int = 0,
     val lastMode: Mode = Mode.TRIPMETER,
     val tapActions: Set<InputAction> = setOf(InputAction.RESET_TRIP1),
     val longPressActions: Set<InputAction> = setOf(InputAction.RESET_TRIP2),

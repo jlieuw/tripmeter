@@ -20,6 +20,9 @@ class ClockLiaisonTest {
     @Test fun minute_offset_zero_keeps_phone_seconds() = assertEquals(Duration.ZERO, RallyClock.minuteOffsetFor(LocalTime.of(10, 0), LocalDateTime.of(2026, 5, 1, 10, 0, 59, 999_000_000)))
     @Test fun minute_offset_wraps_forward() = assertEquals(Duration.ofMinutes(7), RallyClock.minuteOffsetFor(LocalTime.of(0, 5), LocalDateTime.of(2026, 5, 1, 23, 58, 30)))
     @Test fun minute_offset_wraps_backward() = assertEquals(Duration.ofMinutes(-7), RallyClock.minuteOffsetFor(LocalTime.of(23, 55), LocalDateTime.of(2026, 5, 2, 0, 2, 10)))
+    @Test fun ipt0_offset_equipe() = assertEquals(Duration.ofMinutes(-10), RallyClock.ipt0Offset(Duration.ZERO, 10, 0))
+    @Test fun ipt0_offset_late_goes_back() = assertEquals(Duration.ofMinutes(-6), RallyClock.ipt0Offset(Duration.ofMinutes(5), 10, 1))
+    @Test fun ipt0_offset_early_goes_forward() = assertEquals(Duration.ofMinutes(2), RallyClock.ipt0Offset(Duration.ZERO, 0, -2))
     @Test fun last_tc_nearest_occurrence_previous_day() = assertEquals(LocalDateTime.of(2026, 5, 1, 23, 50), Liaison.nearestOccurrence(LocalTime.of(23, 50), LocalDateTime.of(2026, 5, 2, 0, 5)))
     @Test fun next_tc_crosses_midnight() { val s = LiaisonState(LocalDateTime.of(2026, 5, 1, 23, 50).toEpochSecond(ZoneOffset.UTC), 0, 1800); assertEquals(LocalDateTime.of(2026, 5, 2, 0, 20), Liaison.nextTc(s)) }
     @Test fun next_tc_null_when_missing() = assertNull(Liaison.nextTc(LiaisonState(allowedSeconds = 60)))
