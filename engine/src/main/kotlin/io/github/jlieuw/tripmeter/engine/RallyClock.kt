@@ -3,6 +3,7 @@ package io.github.jlieuw.tripmeter.engine
 import java.time.Duration
 import java.time.LocalDateTime
 import java.time.LocalTime
+import java.time.temporal.ChronoUnit
 
 object RallyClock {
     private const val DAY_NANOS = 86_400L * 1_000_000_000L
@@ -17,6 +18,13 @@ object RallyClock {
         while (diff <= -HALF_DAY_NANOS) diff += DAY_NANOS
         return Duration.ofNanos(diff)
     }
+
+    /**
+     * Whole-minute offset: picked HH:MM minus device HH:MM, wrapped into (-12h, +12h].
+     * Seconds on both sides are ignored, so the rally clock's seconds stay equal to the phone's.
+     */
+    fun minuteOffsetFor(picked: LocalTime, deviceNow: LocalDateTime): Duration =
+        offsetFor(picked.truncatedTo(ChronoUnit.MINUTES), deviceNow.truncatedTo(ChronoUnit.MINUTES))
 
     fun msUntilNextSecond(nowEpochMs: Long, phaseMs: Long = 0): Long =
         1000 - Math.floorMod(nowEpochMs - phaseMs, 1000L) + 10

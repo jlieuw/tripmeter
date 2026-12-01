@@ -226,7 +226,7 @@ fun MainScreen(
             RallyClockSheet(
                 currentRallyNow = rallyNow,
                 onSet = { picked ->
-                    val offset = RallyClock.offsetFor(picked, LocalDateTime.now()).toMillis()
+                    val offset = RallyClock.minuteOffsetFor(picked, LocalDateTime.now()).toMillis()
                     scope.launch { app.settings.update { it.copy(rallyOffsetMs = offset) } }
                 },
                 onReset = { scope.launch { app.settings.update { it.copy(rallyOffsetMs = 0) } } },

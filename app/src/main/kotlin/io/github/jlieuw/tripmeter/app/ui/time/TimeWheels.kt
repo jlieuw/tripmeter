@@ -118,6 +118,18 @@ fun HmsWheels(h: Int, m: Int, s: Int, onChange: (h: Int, m: Int, s: Int) -> Unit
     }
 }
 
+/** HH : MM wheels (00-23 / 00-59). */
+@Composable
+fun HmWheels(h: Int, m: Int, onChange: (h: Int, m: Int) -> Unit) {
+    var ch by remember { mutableIntStateOf(h) }
+    var cm by remember { mutableIntStateOf(m) }
+    WheelRow {
+        NumberWheel(0..23, h, { ch = it; onChange(ch, cm) })
+        Colon()
+        NumberWheel(0..59, m, { cm = it; onChange(ch, cm) })
+    }
+}
+
 /** Duration wheels: hours 0-23 (unpadded), minutes and seconds 00-59. */
 @Composable
 fun DurationWheels(h: Int, m: Int, s: Int, onChange: (h: Int, m: Int, s: Int) -> Unit) {

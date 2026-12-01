@@ -37,7 +37,6 @@ fun RallyClockSheet(
     val initial = remember { currentRallyNow.toLocalTime() }
     var h by remember { mutableIntStateOf(initial.hour) }
     var m by remember { mutableIntStateOf(initial.minute) }
-    var s by remember { mutableIntStateOf(initial.second) }
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
@@ -45,10 +44,10 @@ fun RallyClockSheet(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(stringResource(R.string.rally_time), style = MaterialTheme.typography.titleLarge)
-            HmsWheels(initial.hour, initial.minute, initial.second) { nh, nm, ns -> h = nh; m = nm; s = ns }
+            HmWheels(initial.hour, initial.minute) { nh, nm -> h = nh; m = nm }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedButton(onClick = { onReset(); onDismiss() }, Modifier.weight(1f)) { Text(stringResource(R.string.reset)) }
-                Button(onClick = { onSet(LocalTime.of(h, m, s)); onDismiss() }, Modifier.weight(1f)) { Text(stringResource(R.string.ok)) }
+                Button(onClick = { onSet(LocalTime.of(h, m)); onDismiss() }, Modifier.weight(1f)) { Text(stringResource(R.string.ok)) }
             }
         }
     }
