@@ -52,5 +52,7 @@ The installed version shows at the bottom of the side menu (tap to copy), or:
 
 ## Privacy
 
+Privacy policy (also used for Google Play): https://jlieuw.github.io/tripmeter/privacy/ (source: `docs/privacy/index.html`).
+
 The app has no internet permission. Location data stays on the device and Android cloud backup
 is disabled. Map images on the Constructie page stay on the device unless you share or save them.

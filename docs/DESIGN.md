@@ -5,7 +5,7 @@
 A personal tripmeter for navigation rally driving, where accurate distance and speed matter most.
 Phone GPS only, Dutch UI (texts in `app/src/main/res/values/strings.xml`; "Reverse" stays English),
 dark theme, large tabular numbers readable at a glance. No panel boxes: values are separated by thin
-lines only, like the original.
+lines only.
 
 ## Screens (modes)
 
