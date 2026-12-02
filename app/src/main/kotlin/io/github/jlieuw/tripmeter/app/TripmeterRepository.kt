@@ -13,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -40,6 +41,7 @@ import io.github.jlieuw.tripmeter.engine.LocationStatus
 import io.github.jlieuw.tripmeter.engine.OdoFix
 import io.github.jlieuw.tripmeter.engine.OdoReading
 import io.github.jlieuw.tripmeter.engine.OdometerEngine
+import io.github.jlieuw.tripmeter.engine.StandstillDetector
 import io.github.jlieuw.tripmeter.engine.Trip
 import io.github.jlieuw.tripmeter.engine.TripOps
 import io.github.jlieuw.tripmeter.engine.TripsSnapshot
@@ -148,7 +150,7 @@ class TripmeterRepository(
     private val saveDispatcher = Dispatchers.IO.limitedParallelism(1)
 
     /**
-     * Whether the background GPS service should run (`backgroundGps && fine permission`); null until
+     * Whether the background GPS service should run ([backgroundServiceWanted]); null until
      * first evaluated in this process. [BackgroundGpsService] reads it after `startForeground` and
      * stops itself when it is false, so a stop never races a pending start.
      */
@@ -157,6 +159,26 @@ class TripmeterRepository(
         private set
 
     private val serviceLock = Any()
+
+    /** True while the activity is started (on screen); GPS in the background needs the service. */
+    private val visible = MutableStateFlow(false)
+
+    /** Background GPS stopped (notification "Stop" or standstill) until the app is next on screen. */
+    private val suspended = MutableStateFlow(false)
+
+    /**
+     * Time without movement, for stopping background GPS on a forgotten phone. Guarded by [lock].
+     * Counts from process start too, for a service restarted by the system with the app off screen.
+     */
+    private val standstill = StandstillDetector().apply { reset(SystemClock.elapsedRealtime()) }
+
+    private val serviceWantedFlow: Flow<Boolean> = combine(
+        settings.settings.map { it.backgroundGps },
+        fineGranted,
+        _trips.map { it.anyRunning() },
+        suspended,
+    ) { bg, granted, running, susp -> backgroundServiceWanted(bg, granted, running, susp) }
+        .distinctUntilChanged()
 
     init {
         refreshPermission()
@@ -210,6 +232,7 @@ class TripmeterRepository(
                 trips = trips.mapValues { (_, t) -> bindPending(t, r) }
             }
             val geo = GeoPoint(fix.lat, fix.lon)
+            standstill.onFix(geo, fix.accuracyM, now)
             trips = trips.mapValues { (_, t) -> TripOps.onPosition(t, geo, fix.speedMps) }
             _trips.value = trips
             _lastFix.value = loc
@@ -221,19 +244,22 @@ class TripmeterRepository(
     private fun startLocation() {
         var lastForce: Boolean? = null
         scope.launch {
-            combine(settings.settings, fineGranted) { s, granted -> s to granted }
+            val on = combine(fineGranted, visible, serviceWantedFlow) { granted, vis, service ->
+                locationWanted(granted, vis, service)
+            }
+            combine(settings.settings, on) { s, wanted -> s to wanted }
                 .onEach { (s, _) ->
                     synchronized(lock) {
                         engine.setCalibrationFactor(s.calibrationFactor)
                         engine.stationaryBelowMps = if (s.stationaryFilter) STATIONARY_BELOW_MPS else null
                     }
                 }
-                .map { (s, granted) -> s.forceLocationManager to granted }
+                .map { (s, wanted) -> s.forceLocationManager to wanted }
                 .distinctUntilChanged()
-                .flatMapLatest { (force, granted) ->
+                .flatMapLatest { (force, wanted) ->
                     if (lastForce != null && lastForce != force) synchronized(lock) { engine.resetLocation() }
                     lastForce = force
-                    if (granted) {
+                    if (wanted) {
                         // Retry with back-off instead of silently ending location updates.
                         locationSource.fixes(force).retryWhen { e, attempt -> retryAfter("Location updates failed", e, attempt) }
                     } else {
@@ -262,9 +288,7 @@ class TripmeterRepository(
 
     private fun startBackgroundServiceControl() {
         scope.launch {
-            combine(settings.settings.map { it.backgroundGps }, fineGranted) { bg, granted -> bg && granted }
-                .distinctUntilChanged()
-                .collect { run -> setBackgroundService(run) }
+            serviceWantedFlow.collect { run -> setBackgroundService(run) }
         }
     }
 
@@ -275,8 +299,44 @@ class TripmeterRepository(
      */
     fun syncBackgroundService() {
         scope.launch {
-            val run = settings.settings.first().backgroundGps && permissionState.hasFine()
+            val run = backgroundServiceWanted(
+                settings.settings.first().backgroundGps,
+                permissionState.hasFine(),
+                _trips.value.anyRunning(),
+                suspended.value,
+            )
             setBackgroundService(run)
+        }
+    }
+
+    /**
+     * The activity was started ([v] true) or stopped. On screen: GPS runs and a stopped background GPS
+     * may start again. Off screen: GPS only runs with the background service, and the standstill
+     * count starts.
+     */
+    fun setVisible(v: Boolean) {
+        if (v) {
+            suspended.value = false
+            BackgroundGpsService.cancelStandstillNotice(app)
+        } else {
+            synchronized(lock) { standstill.reset(SystemClock.elapsedRealtime()) }
+        }
+        visible.value = v
+        // In the foreground a foreground-service start is allowed: retry one that failed earlier.
+        if (v) syncBackgroundService()
+    }
+
+    /** Stops background GPS until the app is next on screen (notification "Stop"). */
+    fun suspendBackgroundGps() {
+        suspended.value = true
+    }
+
+    /** Off screen with background GPS running and no movement for [STANDSTILL_STOP_MS]: stop it. */
+    private fun checkStandstill() {
+        val still = synchronized(lock) { standstill.stillForMs(SystemClock.elapsedRealtime()) }
+        if (!suspended.value && standstillStop(visible.value, backgroundServiceWanted == true, still)) {
+            suspended.value = true
+            BackgroundGpsService.showStandstillNotice(app)
         }
     }
 
@@ -300,12 +360,16 @@ class TripmeterRepository(
         }
     }
 
-    /** Once a second: recompute the location status and save while any trip is running. */
+    /**
+     * Once a second: recompute the location status, stop background GPS after a standstill, and save
+     * while any trip is running.
+     */
     private fun startTicker() {
         scope.launch {
             while (true) {
                 delay(1000)
                 refreshPermission()
+                checkStandstill()
                 synchronized(lock) {
                     if (_trips.value.anyRunning()) requestSaveLocked(engine.read(SystemClock.elapsedRealtime()))
                 }

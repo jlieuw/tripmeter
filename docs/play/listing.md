@@ -108,6 +108,6 @@ Still needed: 2–8 phone screenshots (portrait, from the phone: power + volume-
   - Firebase is a service provider for Google Analytics, so this is "collected", not "shared".
 - **Foreground service permissions** (required for `FOREGROUND_SERVICE_LOCATION`):
   - Type: **Location**.
-  - Description: "When the user turns on 'Achtergrond-GPS' in the settings, a foreground service keeps receiving GPS fixes while the screen is off, so the tripmeter keeps measuring the driven distance during a rally. It runs only while that setting is on, always shows a notification, and stops when the setting is turned off. Off by default."
-  - Video: a short screen recording: Settings → turn on Achtergrond-GPS → the notification appears → screen off → after driving/walking, the trip distance has increased. Upload unlisted to YouTube and paste the link.
+  - Description: "When the user turns on 'Achtergrond-GPS' in the settings, a foreground service keeps receiving GPS fixes while the screen is off, so the tripmeter keeps measuring the driven distance during a rally. It runs only while that setting is on and a trip is counting, always shows a notification with a Stop button, and stops by itself after 10 minutes without movement. It is started only while the app is on screen. Off by default."
+  - Video: a short screen recording: Settings → turn on Achtergrond-GPS → the notification appears (a trip must be running) → screen off → after driving/walking, the trip distance has increased → optionally tap Stop in the notification and it disappears. Upload unlisted to YouTube and paste the link.
 - **Location permission:** the app only asks for location while in use (no `ACCESS_BACKGROUND_LOCATION`), so no background-location declaration is needed.

@@ -50,6 +50,11 @@ items 13–20 were added after the final branch review; items 21–31 cover chan
 | 64 | Target Android 16 (SDK 36): on an Android 15/16 phone the app name is "SARK Tripmeter"; top bar and bottom toolbar are not under the status/navigation bars; back gesture leaves sheets and pages as before; rotation still works; Constructie export lands in Pictures/SARK Tripmeter. | [ ] | |
 | 65 | Analytics (DebugView: `adb shell setprop debug.firebase.analytics.app io.github.jlieuw.tripmeter`): switching modes shows mode_* screen_views; opening Trips/Constructie/Instellingen shows their screens; a screen tap reset shows trip_action (reset_trip1, screen_tap). Turning off Instellingen › Privacy › Anoniem gebruik delen stops all events; it stays off after a restart. | [ ] | |
 | 66 | Kompas Straal A/B: every ray shows its number with its heading underneath; the side rays (A3/A7, B2/B3/B6/B7) no longer run together with the heading. Constructie: two routes ending at the same point show both length labels, stacked, not on top of each other. | [ ] | |
+| 67 | Achtergrond-GPS off, a trip running: leave the app (home) for 30 min with the phone still; Settings › Battery shows (almost) no background use for SARK Tripmeter, and the location indicator in the status bar goes off when the app leaves the screen. | [ ] | |
+| 68 | Achtergrond-GPS on: the notification "Achtergrond-GPS is actief" shows only while a trip is running; stopping or pausing both trips removes it; starting one brings it back. | [ ] | |
+| 69 | Notification "Stop": tapping it removes the notification and GPS (location indicator off); opening the app starts background GPS again. | [ ] | |
+| 70 | Standstill: Achtergrond-GPS on, a trip running, screen locked and the phone left on a table: after about 10 min the notification changes to "Achtergrond-GPS gestopt" and GPS is off; opening the app removes that notice and starts background GPS again. Driving with the screen locked for over 10 min keeps measuring. | [ ] | |
+| 71 | Rotating the phone with Achtergrond-GPS off does not interrupt the trip counting. | [ ] | |
 
 ## Passed
 

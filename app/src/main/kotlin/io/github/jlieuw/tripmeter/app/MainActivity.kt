@@ -120,7 +120,12 @@ class MainActivity : ComponentActivity() {
         // Covers returning from the system location / app settings screens.
         val repo = (application as TripmeterApp).repo
         repo.refreshPermission()
-        // In the foreground a foreground-service start is allowed: retry one that failed earlier.
-        repo.syncBackgroundService()
+        repo.setVisible(true)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // A rotation restarts the activity at once: keep GPS running through it.
+        if (!isChangingConfigurations) (application as TripmeterApp).repo.setVisible(false)
     }
 }

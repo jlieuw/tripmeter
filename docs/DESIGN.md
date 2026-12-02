@@ -166,6 +166,12 @@ LocationManager GPS: "Android-locatiebeheer forceren" uses only the phone's GPS 
 Google Play services, for when measurements look off or Play services are missing). An optional "Background GPS" foreground service keeps full-rate GPS with
 the screen off. The screen stays on while the app is visible.
 
+GPS is only requested while the app is on screen, or while the background service runs. The
+service runs only while the setting is on, precise location is granted and a trip is counting
+(`BackgroundPolicy.kt`). It stops until the app is next on screen when the user taps "Stop" in its
+notification, or after 10 minutes off screen without movement (`StandstillDetector`: no fix more
+than 50 m, or twice its accuracy, from the last anchor); a notice then says so.
+
 ## Constructie (measuring routes on a map)
 
 A separate page (side menu → Constructie) for construction tasks: which of several possible
