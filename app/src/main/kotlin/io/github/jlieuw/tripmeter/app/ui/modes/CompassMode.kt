@@ -157,6 +157,16 @@ private fun DrawScope.label(tm: TextMeasurer, text: String, at: Offset, style: T
     drawText(layout, topLeft = Offset(at.x - layout.size.width / 2f, at.y - layout.size.height / 2f))
 }
 
+/** [top] with [bottom] (if any) centred underneath, the block centred on [at]. */
+private fun DrawScope.stackedLabel(tm: TextMeasurer, top: String, bottom: String?, at: Offset, topStyle: TextStyle, bottomStyle: TextStyle) {
+    val t = tm.measure(top, topStyle)
+    val b = bottom?.let { tm.measure(it, bottomStyle) }
+    val h = t.size.height + (b?.size?.height ?: 0)
+    val y0 = at.y - h / 2f
+    drawText(t, topLeft = Offset(at.x - t.size.width / 2f, y0))
+    if (b != null) drawText(b, topLeft = Offset(at.x - b.size.width / 2f, y0 + t.size.height))
+}
+
 @Composable
 private fun Dial(headingDeg: Double?, overlay: CompassOverlay, modifier: Modifier) {
     val tm = rememberTextMeasurer()
@@ -206,11 +216,10 @@ private fun Dial(headingDeg: Double?, overlay: CompassOverlay, modifier: Modifie
                 val diagram = if (overlay == CompassOverlay.RAY_A) RayDiagram.A else RayDiagram.B
                 for (ray in RayDiagram.RAYS) {
                     val a = diagram.angleDeg(ray)
-                    drawLine(LabelColor, polar(c, r * 0.34f, a), polar(c, r * 0.62f, a), strokeWidth = 3f, cap = StrokeCap.Round)
-                    label(tm, ray.toString(), polar(c, r * 0.71f, a), numberStyle)
-                    if (headingDeg != null) {
-                        label(tm, Format.heading(Compass.normalize(headingDeg + a)), polar(c, r * 0.83f, a), degStyle)
-                    }
+                    drawLine(LabelColor, polar(c, r * 0.34f, a), polar(c, r * 0.58f, a), strokeWidth = 3f, cap = StrokeCap.Round)
+                    // Number with its heading underneath, as one block, so side rays don't read as "3048°".
+                    val heading = headingDeg?.let { Format.heading(Compass.normalize(it + a)) }
+                    stackedLabel(tm, ray.toString(), heading, polar(c, r * 0.76f, a), numberStyle, degStyle)
                 }
             }
         }

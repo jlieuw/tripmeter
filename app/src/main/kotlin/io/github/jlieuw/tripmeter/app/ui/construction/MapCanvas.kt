@@ -48,6 +48,8 @@ import io.github.jlieuw.tripmeter.engine.ConstructionState
 import io.github.jlieuw.tripmeter.engine.ConstructionTool
 import io.github.jlieuw.tripmeter.engine.DrawStyle
 import io.github.jlieuw.tripmeter.engine.ImagePoint
+import io.github.jlieuw.tripmeter.engine.LabelBox
+import io.github.jlieuw.tripmeter.engine.LabelLayout
 import io.github.jlieuw.tripmeter.engine.PointRef
 import kotlin.math.max
 import kotlin.math.min
@@ -208,23 +210,26 @@ fun MapCanvas(
         }
 
         // Length labels at the end of each measurable visible path, in screen coordinates.
+        // Labels of paths ending at the same point (e.g. two routes to B) are stacked, not overlapped.
         val labelStyle = TextStyle(color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-        for (p in current.paths) {
-            if (!p.visible || !p.isMeasurable) continue
-            val layout = textMeasurer.measure(Construction.lengthLabel(p, current.scales), labelStyle)
+        val pad = 4.dp.toPx()
+        val labels = current.paths
+            .filter { it.visible && it.isMeasurable }
+            .map { p -> p to textMeasurer.measure(Construction.lengthLabel(p, current.scales), labelStyle) }
+        val boxes = labels.map { (p, layout) ->
             val end = toScreen(p.points.last())
-            val pad = 4.dp.toPx()
-            val topLeft = Offset(
-                (end.x + 8.dp.toPx()).coerceAtMost(viewSize.width - layout.size.width - 2 * pad).coerceAtLeast(0f),
+            val w = layout.size.width + 2 * pad
+            LabelBox(
+                (end.x + 8.dp.toPx()).coerceAtMost(viewSize.width - w).coerceAtLeast(0f),
                 (end.y - 28.dp.toPx()).coerceAtLeast(0f),
+                w,
+                layout.size.height.toFloat(),
             )
-            drawRoundRect(
-                Color(p.argb),
-                topLeft,
-                Size(layout.size.width + 2 * pad, layout.size.height.toFloat()),
-                CornerRadius(pad),
-            )
-            drawText(layout, topLeft = topLeft + Offset(pad, 0f))
+        }
+        LabelLayout.avoidOverlap(boxes, gap = 2.dp.toPx(), maxY = viewSize.height.toFloat()).forEachIndexed { i, b ->
+            val (p, layout) = labels[i]
+            drawRoundRect(Color(p.argb), Offset(b.x, b.y), Size(b.w, b.h), CornerRadius(pad))
+            drawText(layout, topLeft = Offset(b.x + pad, b.y))
         }
 
         aim?.let { a -> drawAim(bitmap, current, a, toImage(a), zoom * LOUPE_MAGNIFICATION) }
