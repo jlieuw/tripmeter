@@ -16,13 +16,13 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.jlieuw.tripmeter.app.ui.theme.AccentColor
 import io.github.jlieuw.tripmeter.app.ui.theme.LabelColor
 import io.github.jlieuw.tripmeter.app.ui.theme.SeparatorColor
+import io.github.jlieuw.tripmeter.app.ui.theme.ValueColor
 
 /** A value area without a box: separation comes from [HLine] / [VLine] between panels. */
 @Composable
@@ -103,7 +103,7 @@ fun SchedulePanel(status: String, detail: String, highlight: Boolean, modifier: 
     PanelFrame(modifier, onClick = null) {
         Column(Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.schedule), color = LabelColor, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            AutoSizeNumber(status, Modifier.weight(1f).fillMaxWidth(), color = if (highlight) AccentColor else Color.White)
+            AutoSizeNumber(status, Modifier.weight(1f).fillMaxWidth(), color = if (highlight) AccentColor else ValueColor)
             if (detail.isNotEmpty()) {
                 Text(
                     detail, color = LabelColor, fontSize = 14.sp, maxLines = 1, textAlign = TextAlign.Center,

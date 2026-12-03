@@ -29,17 +29,38 @@ import io.github.jlieuw.tripmeter.app.ui.construction.SavedConstructionsScreen
 import io.github.jlieuw.tripmeter.app.ui.settings.SettingsScreen
 import io.github.jlieuw.tripmeter.app.ui.trips.TripsScreen
 import io.github.jlieuw.tripmeter.app.ui.theme.TripmeterTheme
+import io.github.jlieuw.tripmeter.app.data.ThemeMode
+import androidx.compose.runtime.LaunchedEffect
+import android.os.Build
+import android.app.UiModeManager
+import io.github.jlieuw.tripmeter.app.ui.theme.isDark
+import androidx.compose.runtime.collectAsState
+import android.graphics.drawable.ColorDrawable
+import android.content.res.Configuration
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge(
-            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+        val app = application as TripmeterApp
+        // Edge-to-edge before the first frame; the effect below keeps it in step with the theme.
+        val systemDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        applyWindowTheme(
+            when (app.settingsState.value.themeMode) {
+                ThemeMode.AUTO -> systemDark
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK -> true
+            },
         )
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         setContent {
-            TripmeterTheme {
+            val themeMode = app.settingsState.collectAsState().value.themeMode
+            val dark = themeMode.isDark()
+            DisposableEffect(dark) {
+                applyWindowTheme(dark)
+                onDispose {}
+            }
+            LaunchedEffect(themeMode) { applyNightMode(themeMode) }
+            TripmeterTheme(dark = dark) {
                 val nav = rememberNavController()
                 DisposableEffect(nav) {
                     val l = NavController.OnDestinationChangedListener { _, d, _ ->
@@ -70,6 +91,27 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    /** System bar icons and the window behind Compose follow the theme (no flash on recreation). */
+    private fun applyWindowTheme(dark: Boolean) {
+        val style = if (dark) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+        enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+        window.setBackgroundDrawable(ColorDrawable(if (dark) Color.BLACK else Color.WHITE))
+    }
+
+    /**
+     * Android 12+: tells the system the app's own choice, so the launch splash screen and window
+     * match it too (otherwise they follow the system setting until Compose draws).
+     */
+    private fun applyNightMode(mode: ThemeMode) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        val night = when (mode) {
+            ThemeMode.AUTO -> UiModeManager.MODE_NIGHT_AUTO
+            ThemeMode.LIGHT -> UiModeManager.MODE_NIGHT_NO
+            ThemeMode.DARK -> UiModeManager.MODE_NIGHT_YES
+        }
+        getSystemService(UiModeManager::class.java)?.setApplicationNightMode(night)
     }
 
     private var volumeLongFired = false

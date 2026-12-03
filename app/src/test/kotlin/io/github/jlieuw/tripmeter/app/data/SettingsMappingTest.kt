@@ -17,12 +17,20 @@ class SettingsMappingTest {
         val s = Settings(
             distanceUnit = DistanceUnit.MI, trip1Unit = DistanceUnit.KM, speedUnit = SpeedUnit.MPH,
             calibrationFactor = 1.02, rallyOffsetMs = -1500, equipe = 10, deviationMinutes = -2,
-            compassOverlay = CompassOverlay.RAY_B, compassOffsetDeg = 2.5, analyticsEnabled = false, lastMode = Mode.LIAISON, stationaryFilter = false,
+            compassOverlay = CompassOverlay.RAY_B, compassOffsetDeg = 2.5, analyticsEnabled = false, themeMode = ThemeMode.LIGHT, lastMode = Mode.LIAISON, stationaryFilter = false,
             tapActions = setOf(InputAction.PLUS_10, InputAction.PAUSE_TRIPS), volUpTapActions = emptySet(),
             liaison = LiaisonState(100L, 5, 600L),
         )
         val p = mutablePreferencesOf().also { it.writeSettings(s) }
         assertEquals(s, p.toSettings())
+    }
+
+    @Test fun theme_follows_system_by_default() = assertEquals(ThemeMode.AUTO, preferencesOf().toSettings().themeMode)
+
+    @Test fun unknown_theme_falls_back_to_auto() {
+        val p = mutablePreferencesOf()
+        p[SettingsKeys.themeMode] = "SEPIA"
+        assertEquals(ThemeMode.AUTO, p.toSettings().themeMode)
     }
 
     @Test fun cleared_compass_offset_is_removed() {

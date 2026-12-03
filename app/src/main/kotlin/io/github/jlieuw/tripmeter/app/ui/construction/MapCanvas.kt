@@ -42,7 +42,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.jlieuw.tripmeter.app.construction.ConstructionViewModel
-import io.github.jlieuw.tripmeter.app.ui.theme.AccentColor
+import io.github.jlieuw.tripmeter.app.ui.theme.BrandAmber
 import io.github.jlieuw.tripmeter.engine.Construction
 import io.github.jlieuw.tripmeter.engine.ConstructionState
 import io.github.jlieuw.tripmeter.engine.ConstructionTool
@@ -53,6 +53,7 @@ import io.github.jlieuw.tripmeter.engine.LabelLayout
 import io.github.jlieuw.tripmeter.engine.PointRef
 import kotlin.math.max
 import kotlin.math.min
+import androidx.compose.material3.MaterialTheme
 
 /** Touch radius for grabbing a path point in the Edit tool. */
 private val GRAB_RADIUS = 32.dp
@@ -110,6 +111,9 @@ fun MapCanvas(
 
     fun toImage(s: Offset) = ImagePoint((s.x - pan.x) / zoom, (s.y - pan.y) / zoom)
     fun toScreen(p: ImagePoint) = Offset(p.x * zoom + pan.x, p.y * zoom + pan.y)
+
+    // Only the empty area around the map follows the theme; marks on the map keep fixed colours.
+    val backdrop = MaterialTheme.colorScheme.background
 
     Canvas(
         modifier
@@ -201,7 +205,7 @@ fun MapCanvas(
                 }
             },
     ) {
-        drawRect(Color.Black)
+        drawRect(backdrop)
         withTransform({
             translate(pan.x, pan.y)
             scale(zoom, zoom, Offset.Zero)
@@ -274,10 +278,10 @@ private fun DrawScope.drawScene(bitmap: ImageBitmap, state: ConstructionState, u
     if (state.tool == ConstructionTool.SCALE) {
         for (s in state.scales) drawScaleBar(Offset(s.start.x, s.start.y), Offset(s.end.x, s.end.y), Color.White, u)
         val pending = state.pendingScalePoints.map { Offset(it.x, it.y) }
-        if (pending.size == 2) drawScaleBar(pending[0], pending[1], AccentColor, u)
+        if (pending.size == 2) drawScaleBar(pending[0], pending[1], BrandAmber, u)
         for (o in pending) {
             drawCircle(Color.Black, 6.dp.toPx() * u, o)
-            drawCircle(AccentColor, 4.dp.toPx() * u, o)
+            drawCircle(BrandAmber, 4.dp.toPx() * u, o)
         }
     }
 }
@@ -317,7 +321,7 @@ private fun DrawScope.drawAim(
 
 private fun DrawScope.drawCrosshair(c: Offset, arm: Float) {
     val w = 1.5.dp.toPx()
-    for (color in listOf(Color.Black to w * 3, AccentColor to w)) {
+    for (color in listOf(Color.Black to w * 3, BrandAmber to w)) {
         drawLine(color.first, c - Offset(arm, 0f), c + Offset(arm, 0f), color.second)
         drawLine(color.first, c - Offset(0f, arm), c + Offset(0f, arm), color.second)
     }

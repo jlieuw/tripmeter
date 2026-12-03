@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Dark window (black background) so there is no white flash before Compose draws at night. -->
-    <style name="Theme.Tripmeter" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@android:color/black</item>
-        <item name="android:colorBackground">@android:color/black</item>
+    <!-- Launch window before Compose draws; matches the system setting (theme mode Auto, the default).
+         The night variant keeps it black so there is no white flash at night. -->
+    <style name="Theme.Tripmeter" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@android:color/white</item>
+        <item name="android:colorBackground">@android:color/white</item>
     </style>
 </resources>

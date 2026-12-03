@@ -47,6 +47,7 @@ internal object SettingsKeys {
     val compassOverlay = stringPreferencesKey("compassOverlay")
     val compassOffsetDeg = doublePreferencesKey("compassOffsetDeg")
     val analyticsEnabled = booleanPreferencesKey("analyticsEnabled")
+    val themeMode = stringPreferencesKey("themeMode")
     val lastMode = stringPreferencesKey("lastMode")
     val tapActions = stringPreferencesKey("tapActions")
     val longPressActions = stringPreferencesKey("longPressActions")
@@ -87,6 +88,7 @@ internal fun Preferences.toSettings(): Settings {
         compassOverlay = parseEnum<CompassOverlay>(this[SettingsKeys.compassOverlay]) ?: d.compassOverlay,
         compassOffsetDeg = this[SettingsKeys.compassOffsetDeg],
         analyticsEnabled = this[SettingsKeys.analyticsEnabled] ?: d.analyticsEnabled,
+        themeMode = parseEnum<ThemeMode>(this[SettingsKeys.themeMode]) ?: d.themeMode,
         lastMode = parseEnum<Mode>(this[SettingsKeys.lastMode]) ?: d.lastMode,
         tapActions = parseActions(this[SettingsKeys.tapActions], d.tapActions),
         longPressActions = parseActions(this[SettingsKeys.longPressActions], d.longPressActions),
@@ -116,6 +118,7 @@ internal fun MutablePreferences.writeSettings(s: Settings) {
     this[SettingsKeys.compassOverlay] = s.compassOverlay.name
     if (s.compassOffsetDeg != null) this[SettingsKeys.compassOffsetDeg] = s.compassOffsetDeg else remove(SettingsKeys.compassOffsetDeg)
     this[SettingsKeys.analyticsEnabled] = s.analyticsEnabled
+    this[SettingsKeys.themeMode] = s.themeMode.name
     this[SettingsKeys.lastMode] = s.lastMode.name
     this[SettingsKeys.tapActions] = encodeActions(s.tapActions)
     this[SettingsKeys.longPressActions] = encodeActions(s.longPressActions)

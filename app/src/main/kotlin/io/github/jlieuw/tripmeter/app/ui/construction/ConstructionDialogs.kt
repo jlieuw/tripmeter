@@ -197,7 +197,7 @@ fun PathOptionsSheet(vm: ConstructionViewModel, path: MeasurePath, state: Constr
                                 .size(40.dp)
                                 .clip(CircleShape)
                                 .background(Color(c.argb))
-                                .border(if (chosen) 3.dp else 0.dp, Color.White, CircleShape)
+                                .border(if (chosen) 3.dp else 0.dp, MaterialTheme.colorScheme.onSurface, CircleShape)
                                 .clickable { vm.setPathColor(path.id, c.argb) },
                         )
                         Text(c.name, style = MaterialTheme.typography.labelSmall, color = LabelColor)

@@ -15,13 +15,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
+import io.github.jlieuw.tripmeter.app.ui.theme.ValueColor
 
 /** Single-line monospace text with tabular figures whose font size shrinks to fit its box. */
 @Composable
 fun AutoSizeNumber(
     text: String,
     modifier: Modifier = Modifier,
-    color: Color = Color.White,
+    color: Color = ValueColor,
     maxFontSize: TextUnit = 400.sp,
     minFontSize: TextUnit = 10.sp,
     fontWeight: FontWeight = FontWeight.Bold,

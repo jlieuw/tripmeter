@@ -57,6 +57,7 @@ import io.github.jlieuw.tripmeter.engine.Format
 import io.github.jlieuw.tripmeter.engine.GpsStatus
 import io.github.jlieuw.tripmeter.engine.LocationStatus
 import io.github.jlieuw.tripmeter.engine.gpsStatusOf
+import io.github.jlieuw.tripmeter.app.ui.theme.AppColors
 
 /** Formats elapsed milliseconds as H:MM:SS, or M:SS under an hour. */
 internal fun formatElapsed(ms: Long): String {
@@ -164,13 +165,13 @@ private fun BigButton(text: String, color: Color, onClick: () -> Unit) {
 @Composable
 private fun GpsChip(status: GpsStatus) {
     val (label, bg) = when (status) {
-        GpsStatus.READY -> stringResource(R.string.gps_ready) to Color(0xFF1B3A1F)
-        GpsStatus.WEAK -> stringResource(R.string.gps_weak) to Color(0xFF3E3300)
-        GpsStatus.NONE -> stringResource(R.string.gps_none) to Color(0xFF4A1C1C)
+        GpsStatus.READY -> stringResource(R.string.gps_ready) to AppColors.gpsReady
+        GpsStatus.WEAK -> stringResource(R.string.gps_weak) to AppColors.gpsWeak
+        GpsStatus.NONE -> stringResource(R.string.gps_none) to AppColors.gpsNone
     }
     Text(
         label,
-        color = Color.White,
+        color = AppColors.value,
         modifier = Modifier.background(bg, RoundedCornerShape(16.dp)).padding(horizontal = 12.dp, vertical = 6.dp),
     )
 }

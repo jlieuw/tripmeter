@@ -24,14 +24,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import io.github.jlieuw.tripmeter.app.TripmeterApp
 import io.github.jlieuw.tripmeter.app.location.PermissionState
 import io.github.jlieuw.tripmeter.engine.LocationStatus
-
-private val BarColor = Color(0xFF5A3A00)
+import io.github.jlieuw.tripmeter.app.ui.theme.AppColors
 
 private enum class ActionKind { ENABLE, ALLOW, RESOLVE }
 
@@ -60,11 +58,11 @@ fun StatusBar(
 ) {
     val m = messageFor(status) ?: return
     Row(
-        modifier.fillMaxWidth().background(BarColor).padding(horizontal = 16.dp, vertical = 4.dp),
+        modifier.fillMaxWidth().background(AppColors.warningBar).padding(horizontal = 16.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(stringResource(m.text), color = Color.White, modifier = Modifier.weight(1f))
+        Text(stringResource(m.text), color = AppColors.onWarningBar, modifier = Modifier.weight(1f))
         if (m.action != null) {
             val onClick = when (m.kind!!) {
                 ActionKind.ENABLE -> onEnable

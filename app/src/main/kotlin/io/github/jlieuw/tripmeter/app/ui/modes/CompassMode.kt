@@ -19,7 +19,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -48,6 +47,7 @@ import io.github.jlieuw.tripmeter.engine.RayDiagram
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
+import io.github.jlieuw.tripmeter.app.ui.theme.ValueColor
 
 /**
  * Kompas: Trip 1 and Trip 2, and a heading-up dial (up = the car's direction of travel) with the large
@@ -110,7 +110,7 @@ private fun DialWithControls(
                         fontSize = (side.value * 0.17f).sp,
                         fontWeight = FontWeight.Medium,
                         style = TextStyle(fontFeatureSettings = "tnum"),
-                        color = Color.White,
+                        color = ValueColor,
                         maxLines = 1,
                     )
                     if (headingDeg == null) {
@@ -170,11 +170,15 @@ private fun DrawScope.stackedLabel(tm: TextMeasurer, top: String, bottom: String
 @Composable
 private fun Dial(headingDeg: Double?, overlay: CompassOverlay, modifier: Modifier) {
     val tm = rememberTextMeasurer()
+    val valueColor = ValueColor
+    val labelColor = LabelColor
+    val accentColor = AccentColor
+    val separatorColor = SeparatorColor
     Canvas(modifier) {
         val c = center
         val r = size.minDimension / 2f * 0.98f
-        val numberStyle = TextStyle(color = Color.White, fontSize = (size.minDimension * 0.06f).toSp(), fontWeight = FontWeight.Bold)
-        val degStyle = TextStyle(color = LabelColor, fontSize = (size.minDimension * 0.042f).toSp())
+        val numberStyle = TextStyle(color = valueColor, fontSize = (size.minDimension * 0.06f).toSp(), fontWeight = FontWeight.Bold)
+        val degStyle = TextStyle(color = labelColor, fontSize = (size.minDimension * 0.042f).toSp())
 
         // Driving direction: a mark at the top.
         val tip = Offset(c.x, c.y - r)
@@ -184,26 +188,26 @@ private fun Dial(headingDeg: Double?, overlay: CompassOverlay, modifier: Modifie
             lineTo(tip.x + r * 0.06f, tip.y + r * 0.1f)
             close()
         }
-        drawPath(path, AccentColor)
+        drawPath(path, accentColor)
 
         when (overlay) {
             CompassOverlay.ROSE -> {
                 val ring = r * 0.86f
-                drawCircle(SeparatorColor, radius = ring, center = c, style = Stroke(width = 2f))
+                drawCircle(separatorColor, radius = ring, center = c, style = Stroke(width = 2f))
                 if (headingDeg != null) {
                     for (deg in 0 until 360 step 10) {
                         val screen = deg - headingDeg
                         val major = deg % 30 == 0
                         val inner = ring - if (major) r * 0.09f else r * 0.045f
                         drawLine(
-                            if (major) Color.White else LabelColor,
+                            if (major) valueColor else labelColor,
                             polar(c, inner, screen), polar(c, ring, screen),
                             strokeWidth = if (major) 4f else 2f, cap = StrokeCap.Round,
                         )
                         if (major) {
                             val cardinal = when (deg) { 0 -> "N"; 90 -> "O"; 180 -> "Z"; 270 -> "W"; else -> null }
                             val style = if (cardinal != null) {
-                                numberStyle.copy(color = if (deg == 0) AccentColor else Color.White)
+                                numberStyle.copy(color = if (deg == 0) accentColor else valueColor)
                             } else {
                                 degStyle
                             }
@@ -216,7 +220,7 @@ private fun Dial(headingDeg: Double?, overlay: CompassOverlay, modifier: Modifie
                 val diagram = if (overlay == CompassOverlay.RAY_A) RayDiagram.A else RayDiagram.B
                 for (ray in RayDiagram.RAYS) {
                     val a = diagram.angleDeg(ray)
-                    drawLine(LabelColor, polar(c, r * 0.34f, a), polar(c, r * 0.58f, a), strokeWidth = 3f, cap = StrokeCap.Round)
+                    drawLine(labelColor, polar(c, r * 0.34f, a), polar(c, r * 0.58f, a), strokeWidth = 3f, cap = StrokeCap.Round)
                     // Number with its heading underneath, as one block, so side rays don't read as "3048°".
                     val heading = headingDeg?.let { Format.heading(Compass.normalize(it + a)) }
                     stackedLabel(tm, ray.toString(), heading, polar(c, r * 0.76f, a), numberStyle, degStyle)

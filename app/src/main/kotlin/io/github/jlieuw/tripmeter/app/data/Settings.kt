@@ -10,6 +10,9 @@ enum class Mode { AVERAGE_SPEED, LIAISON, COMPASS }
 /** Overlay on the Kompas dial: compass rose or SRA-I ray diagram A/B. */
 enum class CompassOverlay { ROSE, RAY_A, RAY_B }
 
+/** App theme: AUTO follows the system dark-mode setting. */
+enum class ThemeMode { AUTO, LIGHT, DARK }
+
 enum class InputAction { RESET_TRIP1, RESET_TRIP2, PLUS_10, PLUS_100, MINUS_10, MINUS_100, PAUSE_TRIPS }
 
 data class Settings(
@@ -35,6 +38,7 @@ data class Settings(
     val compassOffsetDeg: Double? = null,
     /** Anonymous usage analytics (Firebase), on by default; switch in Settings › Privacy. */
     val analyticsEnabled: Boolean = true,
+    val themeMode: ThemeMode = ThemeMode.AUTO,
     val lastMode: Mode = Mode.AVERAGE_SPEED,
     val tapActions: Set<InputAction> = setOf(InputAction.RESET_TRIP1),
     val longPressActions: Set<InputAction> = setOf(InputAction.RESET_TRIP2),

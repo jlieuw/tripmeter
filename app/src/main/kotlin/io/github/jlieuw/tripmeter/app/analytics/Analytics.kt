@@ -33,6 +33,8 @@ enum class AnalyticsEvent(val id: String) {
     DISTANCE_CALIBRATION("distance_calibration"),
     /** param: state (on/off). */
     BACKGROUND_GPS("background_gps"),
+    /** param: mode (auto/light/dark). */
+    THEME_CHANGED("theme_changed"),
     /** Sent once, just before the user turns analytics off. */
     ANALYTICS_DISABLED("analytics_disabled"),
 }

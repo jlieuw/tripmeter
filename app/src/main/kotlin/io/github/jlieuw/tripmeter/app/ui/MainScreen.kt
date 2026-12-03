@@ -57,7 +57,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -90,6 +89,10 @@ import io.github.jlieuw.tripmeter.app.ui.modes.TripUi
 import io.github.jlieuw.tripmeter.engine.Format
 import io.github.jlieuw.tripmeter.engine.Liaison
 import io.github.jlieuw.tripmeter.engine.LocationStatus
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import io.github.jlieuw.tripmeter.app.data.ThemeMode
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -135,7 +138,7 @@ fun MainScreen(
         drawerState = drawerState,
         drawerContent = {
             ModalDrawerSheet {
-                Text(stringResource(R.string.app_name), Modifier.padding(16.dp), color = Color.White)
+                Text(stringResource(R.string.app_name), Modifier.padding(16.dp))
                 HorizontalDivider()
                 listOf(
                     Mode.AVERAGE_SPEED to stringResource(R.string.mode_average_speed),
@@ -190,6 +193,10 @@ fun MainScreen(
                     )
                 }
                 Spacer(Modifier.weight(1f))
+                ThemeChoice(settings.themeMode) { mode ->
+                    Analytics.event(AnalyticsEvent.THEME_CHANGED, "mode" to mode.name.lowercase())
+                    scope.launch { app.settings.update { it.copy(themeMode = mode) } }
+                }
                 VersionLine()
             }
         },
@@ -231,7 +238,7 @@ fun MainScreen(
                             Text("☰") // trigram for heaven: hamburger glyph, avoids an icons dependency
                         }
                     },
-                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = Color.Black),
+                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = MaterialTheme.colorScheme.background),
                 )
             },
             contentWindowInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout),
@@ -432,4 +439,30 @@ private fun VersionLine() {
         color = io.github.jlieuw.tripmeter.app.ui.theme.LabelColor,
         fontSize = 13.sp,
     )
+}
+
+/** Thema [ Auto | Licht | Donker ] in the drawer; Auto follows the system dark-mode setting. */
+@Composable
+private fun ThemeChoice(current: ThemeMode, onChoose: (ThemeMode) -> Unit) {
+    val options = listOf(
+        ThemeMode.AUTO to stringResource(R.string.theme_auto),
+        ThemeMode.LIGHT to stringResource(R.string.theme_light),
+        ThemeMode.DARK to stringResource(R.string.theme_dark),
+    )
+    Column(Modifier.padding(horizontal = 28.dp, vertical = 8.dp)) {
+        Text(
+            stringResource(R.string.theme),
+            color = io.github.jlieuw.tripmeter.app.ui.theme.LabelColor,
+            modifier = Modifier.padding(bottom = 6.dp),
+        )
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            options.forEachIndexed { i, (mode, label) ->
+                SegmentedButton(
+                    selected = current == mode,
+                    onClick = { if (mode != current) onChoose(mode) },
+                    shape = SegmentedButtonDefaults.itemShape(i, options.size),
+                ) { Text(label, maxLines = 1) }
+            }
+        }
+    }
 }
