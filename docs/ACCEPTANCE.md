@@ -10,6 +10,7 @@ items 13–20 were added after the final branch review; items 21–31 cover chan
 | | | e47ab58 | 2026-11-26 | Joeri (second run) |
 | | | 95e8cc1 | 2026-11-28 | Joeri (third run) |
 | | | 3873504 | 2026-11-28 | Joeri (fourth run) |
+| | | | 2026-12-03 | Joeri (fifth run) |
 
 ## Still to test
 
@@ -33,27 +34,14 @@ items 13–20 were added after the final branch review; items 21–31 cover chan
 | 44 | Settings › Locatie: "Android-locatiebeheer forceren" shows a small explanation underneath. | [ ] | |
 | 48 | ⋮ › Opslaan…: the name is suggested and selected (typing replaces it); after OK the top bar shows the name and the message says changes are saved automatically. | [ ] | |
 | 49 | Autosave: draw, edit, delete a path or add a scale in a saved constructie, close the app completely (swipe it away), reopen it from Opgeslagen constructies: everything is there, including the last change. | [ ] | |
-| 50 | Opgeslagen constructies: newest first, each with a picture of the map and routes, name, date and time, number of paths and the shortest; reachable from ⋮ and from the empty Constructie page. | [ ] | |
-| 51 | Opening a saved constructie shows it fitted, in Verplaatsen (tapping adds no points), with the right lengths and scales; switching to Tekenen and drawing continues it. | [ ] | |
-| 52 | Swiping a saved constructie away deletes it; Ongedaan maken brings it back; deleting the open one keeps it on screen with the title back to "Constructie". | [ ] | |
 | 53 | Opening a new image after working in a saved constructie starts empty and unsaved; the saved one is unchanged in the overview. A camera photo that was saved still opens after taking new photos. | [ ] | |
-| 54 | Rallytijd: set official time (hour/minute wheels) and equipe 10: the clock shows official time − 10 min, with the seconds equal to the phone's clock, even after waiting on the wheels. | [ ] | |
-| 55 | Deviation: + twice → clock goes back 2 minutes and "+2" shows beside the clock; − back to 0 hides it. Opening the sheet across a minute change and only tapping +/− does not move the clock otherwise. Reset clears official offset, equipe and deviation. | [ ] | |
-| 56 | Beginpunt picker has hour and minute only; Rijtijd has hours and minutes only; Eindpunt shows HH:MM. Equipe, deviation and the clock survive an app restart. | [ ] | |
 | 57 | Kompas (side menu): before driving the heading shows "–" with "Rijd om de koers te bepalen"; after driving above 10 km/h it shows a three-digit heading that matches the road direction on a map (within a few degrees). | [ ] | |
 | 58 | Slowing down and stopping at a junction keeps the approach heading; the number does not wander while standing; it updates again after driving off. Works the same with the phone in the hand as in the mount. | [ ] | |
 | 59 | Roos: N/O/Z/W turn with the heading, the accent mark is at the top; Straal A / B show rays 1–8 as in SRA-I, each with its heading; after turning into a ray the big number matches that ray's heading. The choice is remembered. | [ ] | |
 | 60 | IJken on the Kernkampweg towards Kwattaweg: Start/Stop collects samples, shows mean and spread; Opslaan makes the heading read 16° there; "Geijkt +x.x°" shows under the dial; IJking wissen returns to "Niet geijkt". | [ ] | |
-| 61 | The side menu lists Gemiddelde snelheid, Liaison and Kompas (no Tripmeter); after updating from a version that was in Tripmeter, the app opens in Gemiddelde snelheid. The Trips page is still there. | [ ] | |
-| 62 | The side menu shows "Versie …" at the bottom (e.g. "Versie 0.5.0 (abc1234)" on a tagged build); tapping it copies the text; a newer build installs over an older one without uninstalling. | [ ] | |
-| 63 | The launcher and app list show the SARK logo on a dark background, not cut off, with round and square icon shapes; with themed icons on (Android 13+) it shows the white lettering in the theme colour. | [ ] | |
 | 64 | Target Android 16 (SDK 36): on an Android 15/16 phone the app name is "SARK Tripmeter"; top bar and bottom toolbar are not under the status/navigation bars; back gesture leaves sheets and pages as before; rotation still works; Constructie export lands in Pictures/SARK Tripmeter. | [ ] | |
 | 65 | Analytics (DebugView: `adb shell setprop debug.firebase.analytics.app io.github.jlieuw.tripmeter`): switching modes shows mode_* screen_views; opening Trips/Constructie/Instellingen shows their screens; a screen tap reset shows trip_action (reset_trip1, screen_tap). Turning off Instellingen › Privacy › Anoniem gebruik delen stops all events; it stays off after a restart. | [ ] | |
-| 66 | Kompas Straal A/B: every ray shows its number with its heading underneath; the side rays (A3/A7, B2/B3/B6/B7) no longer run together with the heading. Constructie: two routes ending at the same point show both length labels, stacked, not on top of each other. | [ ] | |
 | 67 | Achtergrond-GPS off, a trip running: leave the app (home) for 30 min with the phone still; Settings › Battery shows (almost) no background use for SARK Tripmeter, and the location indicator in the status bar goes off when the app leaves the screen. | [ ] | |
-| 68 | Achtergrond-GPS on: the notification "Achtergrond-GPS is actief" shows only while a trip is running; stopping or pausing both trips removes it; starting one brings it back. | [ ] | |
-| 69 | Notification "Stop": tapping it removes the notification and GPS (location indicator off); opening the app starts background GPS again. | [ ] | |
-| 70 | Standstill: Achtergrond-GPS on, a trip running, screen locked and the phone left on a table: after about 10 min the notification changes to "Achtergrond-GPS gestopt" and GPS is off; opening the app removes that notice and starts background GPS again. Driving with the screen locked for over 10 min keeps measuring. | [ ] | |
 | 71 | Rotating the phone with Achtergrond-GPS off does not interrupt the trip counting. | [ ] | |
 | 72 | Side menu › Thema shows Auto / Licht / Donker; a fresh install (and an update) starts on Auto. Auto follows the phone's dark mode (switch it in quick settings: the app changes with it); Licht and Donker stay put whatever the phone uses, also after a restart. | [ ] | |
 | 73 | Licht: every page is readable with dark text on a light background: all three modes (Kompas dial included), Trips, Instellingen, Constructie (list, dialogs; the marks on the map look as in Donker), Kalibreren door rijden (GPS chip), the clock and time sheets, and the GPS message bar. Status and navigation bar icons are dark. | [ ] | |
@@ -94,3 +82,16 @@ items 13–20 were added after the final branch review; items 21–31 cover chan
 | 45 | Liaison: the ideal distance panel reads "Ideaal (km)" (or mi) in full, portrait and landscape; "Ideaal" when not set. | [x] | Pass (fourth run) |
 | 46 | Long-pressing the screen (reset Trip 2) gives a short vibration; no vibration when no long-press action is set. | [x] | Pass (fourth run) |
 | 47 | Rally clock is centred in the top bar, larger than before, the bar is not taller; the digits do not jitter as seconds change; tapping it still opens Rallytijd. | [x] | Pass (fourth run) |
+| 50 | Opgeslagen constructies: newest first, each with a picture of the map and routes, name, date and time, number of paths and the shortest; reachable from ⋮ and from the empty Constructie page. | [x] | Pass (fifth run) |
+| 51 | Opening a saved constructie shows it fitted, in Verplaatsen (tapping adds no points), with the right lengths and scales; switching to Tekenen and drawing continues it. | [x] | Pass (fifth run) |
+| 52 | Swiping a saved constructie away deletes it; Ongedaan maken brings it back; deleting the open one keeps it on screen with the title back to "Constructie". | [x] | Pass (fifth run) |
+| 54 | Rallytijd: set official time (hour/minute wheels) and equipe 10: the clock shows official time − 10 min, with the seconds equal to the phone's clock, even after waiting on the wheels. | [x] | Pass (fifth run) |
+| 55 | Deviation: + twice → clock goes back 2 minutes and "+2" shows beside the clock; − back to 0 hides it. Opening the sheet across a minute change and only tapping +/− does not move the clock otherwise. Reset clears official offset, equipe and deviation. | [x] | Pass (fifth run) |
+| 56 | Beginpunt picker has hour and minute only; Rijtijd has hours and minutes only; Eindpunt shows HH:MM. Equipe, deviation and the clock survive an app restart. | [x] | Pass (fifth run) |
+| 61 | The side menu lists Gemiddelde snelheid, Liaison and Kompas (no Tripmeter); after updating from a version that was in Tripmeter, the app opens in Gemiddelde snelheid. The Trips page is still there. | [x] | Pass (fifth run) |
+| 62 | The side menu shows "Versie …" at the bottom (e.g. "Versie 0.5.0 (abc1234)" on a tagged build); tapping it copies the text; a newer build installs over an older one without uninstalling. | [x] | Pass (fifth run) |
+| 63 | The launcher and app list show the SARK logo on a dark background, not cut off, with round and square icon shapes; with themed icons on (Android 13+) it shows the white lettering in the theme colour. | [x] | Pass (fifth run) |
+| 66 | Kompas Straal A/B: every ray shows its number with its heading underneath; the side rays (A3/A7, B2/B3/B6/B7) no longer run together with the heading. Constructie: two routes ending at the same point show both length labels, stacked, not on top of each other. | [x] | Pass (fifth run) |
+| 68 | Achtergrond-GPS on: the notification "Achtergrond-GPS is actief" shows only while a trip is running; stopping or pausing both trips removes it; starting one brings it back. | [x] | Pass (fifth run) |
+| 69 | Notification "Stop": tapping it removes the notification and GPS (location indicator off); opening the app starts background GPS again. | [x] | Pass (fifth run) |
+| 70 | Standstill: Achtergrond-GPS on, a trip running, screen locked and the phone left on a table: after about 10 min the notification changes to "Achtergrond-GPS gestopt" and GPS is off; opening the app removes that notice and starts background GPS again. Driving with the screen locked for over 10 min keeps measuring. | [x] | Pass (fifth run) |
