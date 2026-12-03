@@ -86,8 +86,12 @@ android {
 
     buildTypes {
         release {
-            // No code shrinking yet: it can break kotlinx.serialization and cannot be device-tested here.
-            isMinifyEnabled = false
+            // R8 shrinking and obfuscation (Google Play requires it). Safe without extra keep rules:
+            // JSON uses explicit compile-time serializers (kotlinx.serialization ships its own R8
+            // rules) and nothing looks up classes by name. The mapping file goes into the bundle.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("upload")
         }
     }
