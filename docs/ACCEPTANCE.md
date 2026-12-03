@@ -44,6 +44,7 @@ items 13–20 were added after the final branch review; items 21–31 cover chan
 | 65 | Analytics (DebugView: `adb shell setprop debug.firebase.analytics.app io.github.jlieuw.tripmeter`): switching modes shows mode_* screen_views; opening Trips/Constructie/Instellingen shows their screens; a screen tap reset shows trip_action (reset_trip1, screen_tap). Turning off Instellingen › Privacy › Anoniem gebruik delen stops all events; it stays off after a restart. | [ ] | |
 | 67 | Achtergrond-GPS off, a trip running: leave the app (home) for 30 min with the phone still; Settings › Battery shows (almost) no background use for SARK Tripmeter, and the location indicator in the status bar goes off when the app leaves the screen. | [ ] | |
 | 71 | Rotating the phone with Achtergrond-GPS off does not interrupt the trip counting. | [ ] | |
+| 75 | Quick double tap on back: open Constructie, tap ← and straight away ☰ (same spot); the main page shows with the side menu, never an empty black/white screen. Same for Trips and Instellingen, and for tapping a saved constructie twice quickly. | [ ] | |
 
 ## Passed
 

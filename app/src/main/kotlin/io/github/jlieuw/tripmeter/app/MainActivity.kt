@@ -38,6 +38,15 @@ import androidx.compose.runtime.collectAsState
 import android.graphics.drawable.ColorDrawable
 import android.content.res.Configuration
 
+/**
+ * Leaves the page [route] (back button). Pops by route, not "one step", so it does nothing once the
+ * page is already leaving: during the 0.7 s fade-out the old page still takes taps (its ← sits where
+ * the main page's ☰ is), and a second plain popBackStack() would pop "main" too, leaving an empty screen.
+ */
+private fun NavController.leave(route: String) {
+    popBackStack(route, inclusive = true)
+}
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -79,15 +88,15 @@ class MainActivity : ComponentActivity() {
                             onOpenConstruction = { nav.navigate("construction") },
                         )
                     }
-                    composable("trips") { TripsScreen(onBack = { nav.popBackStack() }) }
+                    composable("trips") { TripsScreen(onBack = { nav.leave("trips") }) }
                     composable("construction") {
-                        ConstructionScreen(onBack = { nav.popBackStack() }, onOpenSaved = { nav.navigate("construction_saved") })
+                        ConstructionScreen(onBack = { nav.leave("construction") }, onOpenSaved = { nav.navigate("construction_saved") })
                     }
-                    composable("construction_saved") { SavedConstructionsScreen(onBack = { nav.popBackStack() }) }
+                    composable("construction_saved") { SavedConstructionsScreen(onBack = { nav.leave("construction_saved") }) }
                     composable("settings") {
-                        SettingsScreen(onBack = { nav.popBackStack() }, onCalibrateByDriving = { nav.navigate("calibrate") })
+                        SettingsScreen(onBack = { nav.leave("settings") }, onCalibrateByDriving = { nav.navigate("calibrate") })
                     }
-                    composable("calibrate") { CalibrateByDrivingScreen(onBack = { nav.popBackStack() }) }
+                    composable("calibrate") { CalibrateByDrivingScreen(onBack = { nav.leave("calibrate") }) }
                 }
             }
         }
