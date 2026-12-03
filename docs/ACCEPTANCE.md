@@ -11,6 +11,7 @@ items 13–20 were added after the final branch review; items 21–31 cover chan
 | | | 95e8cc1 | 2026-11-28 | Joeri (third run) |
 | | | 3873504 | 2026-11-28 | Joeri (fourth run) |
 | | | | 2026-12-03 | Joeri (fifth run) |
+| | | | 2026-12-03 | Joeri (sixth run, theme) |
 
 ## Still to test
 
@@ -43,9 +44,6 @@ items 13–20 were added after the final branch review; items 21–31 cover chan
 | 65 | Analytics (DebugView: `adb shell setprop debug.firebase.analytics.app io.github.jlieuw.tripmeter`): switching modes shows mode_* screen_views; opening Trips/Constructie/Instellingen shows their screens; a screen tap reset shows trip_action (reset_trip1, screen_tap). Turning off Instellingen › Privacy › Anoniem gebruik delen stops all events; it stays off after a restart. | [ ] | |
 | 67 | Achtergrond-GPS off, a trip running: leave the app (home) for 30 min with the phone still; Settings › Battery shows (almost) no background use for SARK Tripmeter, and the location indicator in the status bar goes off when the app leaves the screen. | [ ] | |
 | 71 | Rotating the phone with Achtergrond-GPS off does not interrupt the trip counting. | [ ] | |
-| 72 | Side menu › Thema shows Auto / Licht / Donker; a fresh install (and an update) starts on Auto. Auto follows the phone's dark mode (switch it in quick settings: the app changes with it); Licht and Donker stay put whatever the phone uses, also after a restart. | [ ] | |
-| 73 | Licht: every page is readable with dark text on a light background: all three modes (Kompas dial included), Trips, Instellingen, Constructie (list, dialogs; the marks on the map look as in Donker), Kalibreren door rijden (GPS chip), the clock and time sheets, and the GPS message bar. Status and navigation bar icons are dark. | [ ] | |
-| 74 | No flash at launch: Donker with the phone in light mode, and Auto with the phone in dark mode, both open on black (Android 12+: the splash screen too); Licht with the phone in dark mode opens on white. | [ ] | |
 
 ## Passed
 
@@ -95,3 +93,6 @@ items 13–20 were added after the final branch review; items 21–31 cover chan
 | 68 | Achtergrond-GPS on: the notification "Achtergrond-GPS is actief" shows only while a trip is running; stopping or pausing both trips removes it; starting one brings it back. | [x] | Pass (fifth run) |
 | 69 | Notification "Stop": tapping it removes the notification and GPS (location indicator off); opening the app starts background GPS again. | [x] | Pass (fifth run) |
 | 70 | Standstill: Achtergrond-GPS on, a trip running, screen locked and the phone left on a table: after about 10 min the notification changes to "Achtergrond-GPS gestopt" and GPS is off; opening the app removes that notice and starts background GPS again. Driving with the screen locked for over 10 min keeps measuring. | [x] | Pass (fifth run) |
+| 72 | Side menu › Thema shows Auto / Licht / Donker; a fresh install (and an update) starts on Auto. Auto follows the phone's dark mode (switch it in quick settings: the app changes with it); Licht and Donker stay put whatever the phone uses, also after a restart. | [x] | Pass (sixth run) |
+| 73 | Licht: every page is readable with dark text on a light background: all three modes (Kompas dial included), Trips, Instellingen, Constructie (list, dialogs; the marks on the map look as in Donker), Kalibreren door rijden (GPS chip), the clock and time sheets, and the GPS message bar. Status and navigation bar icons are dark. | [x] | Pass (sixth run) |
+| 74 | No flash at launch: Donker with the phone in light mode, and Auto with the phone in dark mode, both open on black (Android 12+: the splash screen too); Licht with the phone in dark mode opens on white. | [x] | Pass (sixth run) |
