@@ -64,8 +64,10 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import java.time.Duration
 import java.time.LocalDateTime
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.datetime.toKotlinLocalTime
 import io.github.jlieuw.tripmeter.app.ui.time.RallyClockSheet
 import io.github.jlieuw.tripmeter.app.ui.time.TimeControlsSheet
 import io.github.jlieuw.tripmeter.app.ui.time.withAllowedSeconds
@@ -106,7 +108,7 @@ fun MainScreen(
     val app = LocalContext.current.applicationContext as TripmeterApp
     val settings by app.settingsState.collectAsState()
     val status by app.repo.locationStatus.collectAsState()
-    val rallyNow by rememberRallyNow(RallyClock.ipt0Offset(Duration.ofMillis(settings.rallyOffsetMs), settings.equipe, settings.deviationMinutes))
+    val rallyNow by rememberRallyNow(RallyClock.ipt0Offset(settings.rallyOffsetMs.milliseconds, settings.equipe, settings.deviationMinutes))
     val actions = rememberLocationActions()
     val scope = rememberCoroutineScope()
     val drawerState = rememberDrawerState(DrawerValue.Closed)
@@ -210,7 +212,7 @@ fun MainScreen(
                         val size = with(LocalDensity.current) { CLOCK_HEIGHT.toSp() }
                         Row(Modifier.clickable { showClock = true }, verticalAlignment = Alignment.CenterVertically) {
                             Text(
-                                Format.clock(rallyNow.toLocalTime()),
+                                Format.clock(rallyNow.time),
                                 style = TextStyle(
                                     fontSize = size,
                                     lineHeight = size,
@@ -280,7 +282,7 @@ fun MainScreen(
         }
         if (showClock) {
             RallyClockSheet(
-                officialNow = LocalDateTime.now().plus(Duration.ofMillis(settings.rallyOffsetMs)),
+                officialNow = LocalDateTime.now().plus(java.time.Duration.ofMillis(settings.rallyOffsetMs)),
                 equipe = settings.equipe,
                 deviationMinutes = settings.deviationMinutes,
                 onApply = { official, equipe, deviation ->
@@ -289,7 +291,7 @@ fun MainScreen(
                     if (deviation != settings.deviationMinutes) {
                         Analytics.event(AnalyticsEvent.DEVIATION_CHANGED, "direction" to if (deviation > settings.deviationMinutes) "plus" else "minus")
                     }
-                    val offset = official?.let { RallyClock.minuteOffsetFor(it, LocalDateTime.now()).toMillis() }
+                    val offset = official?.let { RallyClock.minuteOffsetFor(it.toKotlinLocalTime(), deviceNow()).inWholeMilliseconds }
                     scope.launch {
                         app.settings.update {
                             it.copy(rallyOffsetMs = offset ?: it.rallyOffsetMs, equipe = equipe, deviationMinutes = deviation)
@@ -315,7 +317,7 @@ fun MainScreen(
                 rallyNow = rallyNow,
                 idealUnit = settings.effectiveTrip2Unit,
                 onSetLastTc = { picked -> Analytics.event(AnalyticsEvent.TIME_CONTROLS_SET, "field" to "begin"); scope.launch { app.settings.update { it.copy(liaison = it.liaison.withLastTc(picked, rallyNow)) } } },
-                onSetAllowed = { d -> Analytics.event(AnalyticsEvent.TIME_CONTROLS_SET, "field" to "rijtijd"); scope.launch { app.settings.update { it.copy(liaison = it.liaison.withAllowedSeconds(d.seconds)) } } },
+                onSetAllowed = { d -> Analytics.event(AnalyticsEvent.TIME_CONTROLS_SET, "field" to "rijtijd"); scope.launch { app.settings.update { it.copy(liaison = it.liaison.withAllowedSeconds(d.inWholeSeconds)) } } },
                 onSetIdealDistance = { m -> Analytics.event(AnalyticsEvent.TIME_CONTROLS_SET, "field" to if (m == null) "ideal_cleared" else "ideal"); scope.launch { app.settings.update { it.copy(liaison = it.liaison.withIdealDistanceM(m)) } } },
                 onDismiss = { showTimeControls = false },
             )
@@ -331,7 +333,7 @@ private val CLOCK_HEIGHT = 44.dp
 private fun ModeContent(
     app: TripmeterApp,
     settings: Settings,
-    rallyNow: java.time.LocalDateTime,
+    rallyNow: kotlinx.datetime.LocalDateTime,
     onOpenTimeControls: () -> Unit,
     onOpenCompassCalibration: () -> Unit,
     onCompassOverlay: (CompassOverlay) -> Unit,
@@ -374,9 +376,9 @@ private fun ModeContent(
             val t2 = trips.getValue(TripId.TRIP2).distanceAt(reading)
             val sch = Liaison.schedule(settings.liaison, t2, rallyNow)
             val ui = LiaisonUi(
-                lastTc = last?.let { Format.tcTime(it.toLocalTime()) } ?: notSet,
-                allowed = settings.liaison.allowedSeconds?.let { Format.allowedTime(Duration.ofSeconds(it)) } ?: notSet,
-                nextTc = next?.let { Format.tcTime(it.toLocalTime()) } ?: notSet,
+                lastTc = last?.let { Format.tcTime(it.time) } ?: notSet,
+                allowed = settings.liaison.allowedSeconds?.let { Format.allowedTime(it.seconds) } ?: notSet,
+                nextTc = next?.let { Format.tcTime(it.time) } ?: notSet,
                 countdown = next?.let { Format.countdown(Liaison.secondsToTc(it, rallyNow)) } ?: notSet,
                 countdownSet = next != null,
                 recommended = Liaison.requiredSpeedMps(

@@ -1,7 +1,7 @@
 package io.github.jlieuw.tripmeter.engine
 
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Test
+import kotlin.test.assertEquals
+import kotlin.test.Test
 
 class GeoTest {
     @Test fun one_degree_latitude() =

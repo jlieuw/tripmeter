@@ -1,12 +1,16 @@
 package io.github.jlieuw.tripmeter.engine
 
-import java.time.Duration
-import java.time.LocalDateTime
-import java.time.LocalTime
-import java.time.ZoneOffset
-import java.time.temporal.ChronoUnit
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.Instant
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlin.math.roundToLong
-import kotlin.math.abs
 import kotlin.math.ceil
 import kotlinx.serialization.Serializable
 
@@ -27,24 +31,28 @@ data class LiaisonState(
 data class Schedule(val penaltyMinutes: Long, val deviationSeconds: Long)
 
 object Liaison {
+    /** About 1000 years: far beyond any real section, well inside what date arithmetic supports. */
+    private const val MAX_OFFSET_MS = 1000L * 366 * 86_400_000L
+
     /** The occurrence of [time] within +-12 h of [rallyNow] (ties go to the earlier one). */
     fun nearestOccurrence(time: LocalTime, rallyNow: LocalDateTime): LocalDateTime {
-        val base = rallyNow.toLocalDate().atTime(time)
-        return listOf(base.minusDays(1), base, base.plusDays(1))
-            .minWith(compareBy<LocalDateTime> { abs(Duration.between(it, rallyNow).toNanos()) }.thenBy { it })
+        val day = rallyNow.date
+        return listOf(day.minus(1, DateTimeUnit.DAY), day, day.plus(1, DateTimeUnit.DAY))
+            .map { LocalDateTime(it, time) }
+            .minWith(compareBy<LocalDateTime> { rallyNow.since(it).absoluteValue }.thenBy { it })
     }
 
     fun lastTc(s: LiaisonState): LocalDateTime? =
-        s.lastTcEpochSecond?.let { LocalDateTime.ofEpochSecond(it, s.lastTcNano, ZoneOffset.UTC) }
+        s.lastTcEpochSecond?.let { Instant.fromEpochSeconds(it, s.lastTcNano).toLocalDateTime(TimeZone.UTC) }
 
     fun nextTc(s: LiaisonState): LocalDateTime? {
         val last = lastTc(s) ?: return null
         val allowed = s.allowedSeconds ?: return null
-        return last.plusSeconds(allowed)
+        return last.plusDuration(allowed.seconds)
     }
 
     fun secondsToTc(next: LocalDateTime, rallyNow: LocalDateTime): Long =
-        ceil(Duration.between(rallyNow, next).toMillis() / 1000.0).toLong()
+        ceil(next.since(rallyNow).floorMillis() / 1000.0).toLong()
 
     /**
      * Average speed (m/s) required from now on to cover the rest of [idealDistanceM] in [secondsLeft];
@@ -62,14 +70,16 @@ object Liaison {
         val allowed = s.allowedSeconds ?: return null
         val ideal = s.idealDistanceM ?: return null
         if (ideal <= 0) return null
-        return last.plus((allowed * 1000.0 * travelledM / ideal).roundToLong(), ChronoUnit.MILLIS)
+        // Clamped so an absurd input (e.g. a near-zero ideal distance) cannot leave the supported date range.
+        val offsetMs = (allowed * 1000.0 * travelledM / ideal).roundToLong().coerceIn(-MAX_OFFSET_MS, MAX_OFFSET_MS)
+        return last.plusDuration(offsetMs.milliseconds)
     }
 
     /** Schedule status at [travelledM] and [rallyNow]; only the clock minute counts for the penalty. */
     fun schedule(s: LiaisonState, travelledM: Double, rallyNow: LocalDateTime): Schedule? {
         val ideal = idealTimeAt(s, travelledM) ?: return null
-        val minutes = Duration.between(ideal.truncatedTo(ChronoUnit.MINUTES), rallyNow.truncatedTo(ChronoUnit.MINUTES)).toMinutes()
-        var deviation = (Duration.between(rallyNow, ideal).toMillis() / 1000.0).roundToLong()
+        val minutes = rallyNow.truncatedToMinutes().since(ideal.truncatedToMinutes()).inWholeMinutes
+        var deviation = (ideal.since(rallyNow).floorMillis() / 1000.0).roundToLong()
         // Rounding must not contradict a lost minute: show at least 1 s on the penalty side.
         if (minutes > 0 && deviation >= 0) deviation = -1
         if (minutes < 0 && deviation <= 0) deviation = 1

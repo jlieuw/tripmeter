@@ -1,6 +1,5 @@
 package io.github.jlieuw.tripmeter.engine
 
-import java.util.Random
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -10,10 +9,10 @@ object Tracks {
     private const val LAT0 = 52.0
     private const val LON0 = 5.0
 
-    private fun northM(m: Double) = LAT0 + Math.toDegrees(m / R)
+    private fun northM(m: Double) = LAT0 + toDegrees(m / R)
     private fun offset(northM: Double, eastM: Double) = Pair(
-        LAT0 + Math.toDegrees(northM / R),
-        LON0 + Math.toDegrees(eastM / (R * cos(Math.toRadians(LAT0)))),
+        LAT0 + toDegrees(northM / R),
+        LON0 + toDegrees(eastM / (R * cos(toRadians(LAT0)))),
     )
 
     fun straightLine(): List<Pair<Fix, Long>> =
@@ -32,7 +31,7 @@ object Tracks {
 
     /** 6000 jittery fixes, accuracy 49 m: never commits, trail exceeds 5000 points (decimation). */
     fun noisyLong(): List<Pair<Fix, Long>> {
-        val rnd = Random(7)
+        val rnd = JavaRandom(7)
         return (0 until 6000).map { i ->
             val n = (rnd.nextDouble() * 2 - 1) * 15.0
             val e = (rnd.nextDouble() * 2 - 1) * 15.0
@@ -45,7 +44,7 @@ object Tracks {
         straightLine().filter { (_, t) -> t <= 10_000L || t >= 40_000L }
 
     fun stationary(seed: Long = 42L): List<Pair<Fix, Long>> {
-        val rnd = Random(seed)
+        val rnd = JavaRandom(seed)
         return (0 until 600).map { i ->
             val n = (rnd.nextDouble() * 2 - 1) * 5.0
             val e = (rnd.nextDouble() * 2 - 1) * 5.0

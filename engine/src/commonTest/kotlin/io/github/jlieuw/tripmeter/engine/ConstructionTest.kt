@@ -1,10 +1,13 @@
 package io.github.jlieuw.tripmeter.engine
 
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertNull
-import org.junit.jupiter.api.Assertions.assertTrue
-import org.junit.jupiter.api.Test
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.PI
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.test.Test
 
 class ConstructionTest {
     private fun pt(x: Number, y: Number) = ImagePoint(x.toFloat(), y.toFloat())
@@ -176,8 +179,8 @@ class ConstructionEditorTest {
         val e = ConstructionEditor()
         val steps = 160
         fun at(i: Int): ImagePoint {
-            val a = Math.PI / 2 * i / steps
-            return pt(100 * Math.cos(a), 100 * Math.sin(a))
+            val a = PI / 2 * i / steps
+            return pt(100 * cos(a), 100 * sin(a))
         }
         e.beginStroke(at(0))
         for (i in 1..steps) e.extendStroke(at(i), tolerance = 5f)

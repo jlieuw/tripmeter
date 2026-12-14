@@ -1,7 +1,6 @@
 package io.github.jlieuw.tripmeter.engine
 
 import kotlinx.serialization.Serializable
-import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.hypot
 
@@ -95,17 +94,17 @@ object Construction {
 
     /** ">= 1000 m": "1.23 km"; ">= 100 m": "123 m"; else "12.3 m". */
     fun meters(m: Double): String = when {
-        abs(m) >= 1000.0 -> String.format(Locale.US, "%.2f km", m / 1000.0)
-        abs(m) >= 100.0 -> String.format(Locale.US, "%.0f m", m)
-        else -> String.format(Locale.US, "%.1f m", m)
+        abs(m) >= 1000.0 -> formatFixed(m / 1000.0, 2) + " km"
+        abs(m) >= 100.0 -> formatFixed(m, 0) + " m"
+        else -> formatFixed(m, 1) + " m"
     }
 
-    fun pixels(px: Double): String = String.format(Locale.US, "%.0f px", px)
+    fun pixels(px: Double): String = formatFixed(px, 0) + " px"
 
     /** Difference with the shortest path, e.g. "+120 m (+4.2%)". */
     fun diffLabel(r: Ranking, hasScale: Boolean): String =
         "+" + (if (hasScale) meters(r.diff) else pixels(r.diff)) +
-            String.format(Locale.US, " (+%.1f%%)", r.diffPercent)
+            " (+" + formatFixed(r.diffPercent, 1) + "%)"
 
     /** Ranks all measurable paths (hidden ones included) by length, shortest first. */
     fun ranking(paths: List<MeasurePath>, scales: List<ScaleCalibration>): Map<Long, Ranking> {

@@ -1,6 +1,5 @@
 package io.github.jlieuw.tripmeter.engine
 
-import java.util.Locale
 
 enum class ConstructionTool { MOVE, DRAW, EDIT, SCALE }
 
@@ -343,14 +342,9 @@ class ConstructionEditor {
             state.selectedPath?.let { "$base Tekent: ${it.name}" } ?: base
         }
         ConstructionTool.EDIT -> "Sleep een punt van een pad om het te verplaatsen. Twee vingers: verplaatsen/zoomen."
-        ConstructionTool.SCALE -> String.format(
-            Locale.US,
-            "Schaal %d van %d: %s",
-            state.scales.size + 1,
-            Construction.MAX_SCALES,
+        ConstructionTool.SCALE -> "Schaal ${state.scales.size + 1} van ${Construction.MAX_SCALES}: " +
             if (state.pendingScalePoints.isEmpty()) "plaats een punt op het BEGIN (0) van de schaalbalk."
-            else "plaats nu een punt op het EINDE van de schaalbalk.",
-        )
+            else "plaats nu een punt op het EINDE van de schaalbalk."
     }
 
     companion object {

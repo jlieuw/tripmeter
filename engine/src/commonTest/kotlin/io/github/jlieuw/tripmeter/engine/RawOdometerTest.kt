@@ -1,8 +1,8 @@
 package io.github.jlieuw.tripmeter.engine
 
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertTrue
-import org.junit.jupiter.api.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.test.Test
 
 class RawOdometerTest {
     @Test fun straight_line_1km() { val o = RawOdometer(); feed(o, Tracks.straightLine()); assertEquals(1000.0, o.total + lastChord(o, Tracks.straightLine()), 5.0) }

@@ -1,11 +1,11 @@
 package io.github.jlieuw.tripmeter.engine
 
 import kotlinx.serialization.json.Json
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertNull
-import org.junit.jupiter.api.Assertions.assertTrue
-import org.junit.jupiter.api.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.test.Test
 
 class SavedConstructionTest {
     private fun pt(x: Number, y: Number) = ImagePoint(x.toFloat(), y.toFloat())

@@ -46,7 +46,7 @@ poor signal, unavailable) with a button to fix them.
   commit phantom distance. Nothing real is lost: the next moving fix measures from the last
   anchor. Fixes without a speed are never filtered. Off = exact baseline behaviour.
 - **Calibration factor** (default 1.0) multiplies all new distance.
-- Golden test data in `engine/src/test/resources/golden/` pins the engine's numeric behaviour
+- Golden test data in `engine/src/jvmTest/resources/golden/` pins the engine's numeric behaviour
   (filter off).
 
 ## Trips

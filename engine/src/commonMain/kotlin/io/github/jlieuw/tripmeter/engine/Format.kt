@@ -1,8 +1,7 @@
 package io.github.jlieuw.tripmeter.engine
 
-import java.time.Duration
-import java.time.LocalTime
-import java.util.Locale
+import kotlinx.datetime.LocalTime
+import kotlin.time.Duration
 import kotlin.math.floor
 import kotlin.math.abs
 import kotlin.math.roundToLong
@@ -11,21 +10,21 @@ object Format {
     /** Distance in the given unit, 2 decimals, truncated (not rounded). */
     fun trip(m: Double, u: DistanceUnit): String {
         val truncated = floor(m / 1000 / u.factor * 100 + 1e-9) / 100
-        return String.format(Locale.US, "%.2f", truncated)
+        return formatFixed(truncated, 2)
     }
 
     /** Speed in the given unit; 1 decimal, or 2 when [extraDecimal]. */
     fun speed(mps: Double, u: SpeedUnit, extraDecimal: Boolean): String {
         val value = mps * 3.6 / u.factor
-        return String.format(Locale.US, if (extraDecimal) "%.2f" else "%.1f", value)
+        return formatFixed(value, if (extraDecimal) 2 else 1)
     }
 
     /** Measured calibration distance in the given unit, 3 decimals. */
     fun calibrationMeasured(m: Double, u: DistanceUnit): String =
-        String.format(Locale.US, "%.3f", m / 1000 / u.factor)
+        formatFixed(m / 1000 / u.factor, 3)
 
     /** Calibration factor, 3 decimals. */
-    fun factor(f: Double): String = String.format(Locale.US, "%.3f", f)
+    fun factor(f: Double): String = formatFixed(f, 3)
 
     /** Parses user input that may use a comma as decimal separator. Null if not a number. */
     fun parseDecimal(text: String): Double? =
@@ -33,7 +32,7 @@ object Format {
 
     /** Allowed time as e.g. "1h 5m 30s"; zero parts are omitted, zero duration is "0s". */
     fun allowedTime(d: Duration): String {
-        val total = d.seconds
+        val total = d.inWholeSeconds
         val h = total / 3600
         val m = (total % 3600) / 60
         val s = total % 60
@@ -47,12 +46,12 @@ object Format {
 
     /** Time control time: "HH:mm", or "HH:mm:ss" when seconds or nanos are non-zero. */
     fun tcTime(t: LocalTime): String =
-        if (t.second != 0 || t.nano != 0) clock(t)
-        else String.format(Locale.US, "%02d:%02d", t.hour, t.minute)
+        if (t.second != 0 || t.nanosecond != 0) clock(t)
+        else "${pad(t.hour)}:${pad(t.minute)}"
 
     /** Compass heading as three digits and a degree sign: "005°", "182°" (359.6° → "000°"). */
     fun heading(deg: Double): String =
-        String.format(Locale.US, "%03d°", Math.round(Compass.normalize(deg)).toInt() % 360)
+        pad(roundHalfUp(Compass.normalize(deg)) % 360, 3) + "°"
 
     /** Carried time-control deviation in minutes: "+1" (late), "−2" (early, Unicode minus), "0". */
     fun deviationMinutes(minutes: Int): String = when {
@@ -69,9 +68,9 @@ object Format {
         val m = (a % 3600) / 60
         val s = a % 60
         return if (h == 0L) {
-            String.format(Locale.US, "%s%02d:%02d", sign, m, s)
+            "$sign${pad(m)}:${pad(s)}"
         } else {
-            String.format(Locale.US, "%s%d:%02d:%02d", sign, h, m, s)
+            "$sign$h:${pad(m)}:${pad(s)}"
         }
     }
 
@@ -89,13 +88,13 @@ object Format {
     fun scheduleDeviation(deviationSeconds: Long): String {
         if (deviationSeconds == 0L) return "op schema"
         val a = abs(deviationSeconds)
-        val text = String.format(Locale.US, "%d:%02d", a / 60, a % 60)
+        val text = "${a / 60}:${pad(a % 60)}"
         return if (deviationSeconds > 0) "$text te vroeg" else "$text te laat"
     }
 
     /** Clock time as "HH:mm:ss". */
     fun clock(t: LocalTime): String =
-        String.format(Locale.US, "%02d:%02d:%02d", t.hour, t.minute, t.second)
+        "${pad(t.hour)}:${pad(t.minute)}:${pad(t.second)}"
 }
 
 /** Converts a distance typed in [u] (e.g. trip-input value in km or mi) to meters. */

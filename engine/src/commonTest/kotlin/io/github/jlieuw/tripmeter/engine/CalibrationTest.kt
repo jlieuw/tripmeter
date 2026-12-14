@@ -1,10 +1,10 @@
 package io.github.jlieuw.tripmeter.engine
 
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertNull
-import org.junit.jupiter.api.Assertions.assertTrue
-import org.junit.jupiter.api.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.test.Test
 
 class CalibrationTest {
     @Test fun press_point_interpolates() { val p = Calibration.pressPoint(500, TimedPoint(GeoPoint(52.0, 5.0), 0), TimedPoint(GeoPoint(52.001, 5.0), 1000))!!; assertEquals(52.0005, p.lat, 1e-9) }
@@ -26,7 +26,7 @@ class CalibrationTest {
         assertEquals(1000.0, session.measuredM, 5.0)
         session.stop()
         val (lf, lt) = track.last()
-        val extra = lf.copy(lat = lf.lat + Math.toDegrees(20.0 / Geo.EARTH_RADIUS_M))
+        val extra = lf.copy(lat = lf.lat + toDegrees(20.0 / Geo.EARTH_RADIUS_M))
         now = lt + 1000; session.onFix(extra, now)
         session.finish()
         assertEquals(1000.0, session.measuredM, 5.0)

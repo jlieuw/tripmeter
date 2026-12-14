@@ -30,7 +30,7 @@ object Compass {
         return if (n > 180.0) n - 360.0 else n
     }
 
-    private fun toRad(d: Double) = Math.toRadians(d)
+    private fun toRad(d: Double) = toRadians(d)
 
     /** Mean direction of [degs] (so 359° and 1° average to 0°); null when empty or undefined. */
     fun circularMean(degs: Collection<Double>): Double? {
@@ -38,7 +38,7 @@ object Compass {
         val s = degs.sumOf { sin(toRad(it)) }
         val c = degs.sumOf { cos(toRad(it)) }
         if (hypot(s, c) < 1e-9) return null
-        return normalize(Math.toDegrees(atan2(s, c)))
+        return normalize(toDegrees(atan2(s, c)))
     }
 
     /** Circular standard deviation in degrees (0 = all equal). */
@@ -47,7 +47,7 @@ object Compass {
         val s = degs.sumOf { sin(toRad(it)) } / degs.size
         val c = degs.sumOf { cos(toRad(it)) } / degs.size
         val r = hypot(s, c).coerceIn(1e-12, 1.0)
-        return Math.toDegrees(sqrt(-2.0 * ln(r)))
+        return toDegrees(sqrt(-2.0 * ln(r)))
     }
 
     /**

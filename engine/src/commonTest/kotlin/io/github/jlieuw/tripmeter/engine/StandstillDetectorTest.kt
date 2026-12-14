@@ -1,12 +1,12 @@
 package io.github.jlieuw.tripmeter.engine
 
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Test
-import java.util.Random
+import kotlin.math.cos
+import kotlin.test.assertEquals
+import kotlin.test.Test
 
 class StandstillDetectorTest {
     private val mLat = 1.0 / 111_195.0
-    private val mLon = 1.0 / (111_195.0 * Math.cos(Math.toRadians(52.0)))
+    private val mLon = 1.0 / (111_195.0 * cos(toRadians(52.0)))
 
     private fun p(northM: Double, eastM: Double = 0.0) = GeoPoint(52.0 + northM * mLat, 5.0 + eastM * mLon)
 
@@ -24,7 +24,7 @@ class StandstillDetectorTest {
     @Test fun drift_within_the_radius_keeps_counting() {
         val d = StandstillDetector()
         d.reset(0)
-        val rnd = Random(7)
+        val rnd = JavaRandom(7)
         for (s in 1..600) {
             d.onFix(p((rnd.nextDouble() * 2 - 1) * 20, (rnd.nextDouble() * 2 - 1) * 20), 15.0, s * 1000L)
         }

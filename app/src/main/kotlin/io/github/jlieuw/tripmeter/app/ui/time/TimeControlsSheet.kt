@@ -29,9 +29,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import java.time.Duration
-import java.time.LocalDateTime
-import java.time.LocalTime
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
 import io.github.jlieuw.tripmeter.engine.DistanceUnit
 import io.github.jlieuw.tripmeter.engine.Format
 import io.github.jlieuw.tripmeter.engine.Liaison
@@ -55,8 +57,8 @@ fun TimeControlsSheet(
     onDismiss: () -> Unit = {},
 ) {
     var editing by remember { mutableStateOf(Editing.NONE) }
-    val lastText = Liaison.lastTc(state)?.let { Format.tcTime(it.toLocalTime()) } ?: stringResource(R.string.tap_to_set)
-    val allowedText = state.allowedSeconds?.let { Format.allowedTime(Duration.ofSeconds(it)) } ?: stringResource(R.string.tap_to_set)
+    val lastText = Liaison.lastTc(state)?.let { Format.tcTime(it.time) } ?: stringResource(R.string.tap_to_set)
+    val allowedText = state.allowedSeconds?.let { Format.allowedTime(it.seconds) } ?: stringResource(R.string.tap_to_set)
     val idealText = state.idealDistanceM?.let { "${Format.trip(it, idealUnit)} ${idealUnit.label}" } ?: stringResource(R.string.tap_to_set)
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
@@ -76,13 +78,13 @@ fun TimeControlsSheet(
 
     when (editing) {
         Editing.LAST_TC -> {
-            val init = remember { rallyNow.toLocalTime() }
+            val init = remember { rallyNow.time }
             var h by remember { mutableIntStateOf(init.hour) }
             var m by remember { mutableIntStateOf(init.minute) }
             WheelDialog(
                 title = stringResource(R.string.last_tc),
                 onCancel = { editing = Editing.NONE },
-                onSet = { onSetLastTc(LocalTime.of(h, m)); editing = Editing.NONE },
+                onSet = { onSetLastTc(LocalTime(h, m)); editing = Editing.NONE },
             ) { HmWheels(init.hour, init.minute) { nh, nm -> h = nh; m = nm } }
         }
         Editing.ALLOWED -> {
@@ -94,7 +96,7 @@ fun TimeControlsSheet(
             WheelDialog(
                 title = stringResource(R.string.allowed),
                 onCancel = { editing = Editing.NONE },
-                onSet = { onSetAllowed(Duration.ofMinutes(h * 60L + m)); editing = Editing.NONE },
+                onSet = { onSetAllowed((h * 60L + m).minutes); editing = Editing.NONE },
             ) { HmDurationWheels(ih, im) { nh, nm -> h = nh; m = nm } }
         }
         Editing.IDEAL -> {

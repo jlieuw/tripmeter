@@ -29,7 +29,7 @@ class GoldenTest {
     @Tag("fixtures")
     @Test
     fun writeFixtures() {
-        val dir = File("src/test/resources/golden").apply { mkdirs() }
+        val dir = File("src/jvmTest/resources/golden").apply { mkdirs() }
         for ((name, gen) in tracks) {
             val arr = JsonArray(gen().map { (f, t) ->
                 JsonObject(

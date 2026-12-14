@@ -1,20 +1,20 @@
 package io.github.jlieuw.tripmeter.engine
 
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertTrue
-import org.junit.jupiter.api.Test
-import java.util.Random
+import kotlin.math.cos
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.test.Test
 
 class StationaryFilterTest {
     private val mLat = 1.0 / 111_195.0
-    private val mLon = 1.0 / (111_195.0 * Math.cos(Math.toRadians(52.0)))
+    private val mLon = 1.0 / (111_195.0 * cos(toRadians(52.0)))
 
     /** Parked at (lat, lon): positions wander uniformly within ±[radius] m, Doppler speed [speed]. */
     private fun parked(
         lat: Double, lon: Double, radius: Double, acc: Double, speed: Double?,
         fromMs: Long, seconds: Int, seed: Long,
     ): List<Pair<Fix, Long>> {
-        val rnd = Random(seed)
+        val rnd = JavaRandom(seed)
         return (0 until seconds).map { s ->
             Fix(
                 lat + (rnd.nextDouble() * 2 - 1) * radius * mLat,

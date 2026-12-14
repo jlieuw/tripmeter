@@ -22,7 +22,7 @@ object Calibration {
         )
     }
 
-    fun round4(f: Double): Double = Math.round(f * 10000) / 10000.0
+    fun round4(f: Double): Double = roundHalfUp(f * 10000) / 10000.0
 
     fun factor(realKm: Double, measuredM: Double): Double? =
         if (realKm > 0 && measuredM > 0) round4(realKm * 1000 / measuredM) else null

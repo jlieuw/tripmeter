@@ -1,29 +1,40 @@
 # SARK Tripmeter
 
-A personal Android tripmeter for navigation rallies: two trips, speed, average speed,
+A personal tripmeter for navigation rallies (Android; iOS in progress): two trips, speed, average speed,
 rally clock, liaison time controls and calibration, built for glanceable use in a car.
 
 ## Project layout
 
 | Path | What it is |
 |---|---|
-| `engine/` | Pure Kotlin/JVM module (`io.github.jlieuw.tripmeter.engine`): distance engine, trips, formatting, rally clock, liaison and calibration maths. No Android dependencies; fast unit tests. |
+| `engine/` | Kotlin Multiplatform module (`io.github.jlieuw.tripmeter.engine`): distance engine, trips, formatting, rally clock, liaison and calibration maths. No platform dependencies (`commonMain`); used by Android through its JVM target and by iOS as the `TripmeterEngine` framework. Fast unit tests (`commonTest`, plus JVM-only golden and parity tests in `jvmTest`). |
 | `app/` | Android app (`io.github.jlieuw.tripmeter.app`, applicationId `io.github.jlieuw.tripmeter`): Jetpack Compose UI, GPS, settings, trip persistence, background GPS service. |
 | `docs/DESIGN.md` | How the app behaves (screens, distance measurement, controls, Constructie page). |
 | `docs/ACCEPTANCE.md` | On-device test checklist. |
 | `docs/KNOWN-ISSUES.md` | Known minor issues deferred to later iterations. |
+| `docs/SARK-RULES.md` | The SARK rules and rulings the features are built on, summarised. |
 
 ## Build
 
 Requirements: JDK 21 and the Android SDK (platform 36; the build installs it when missing).
 
 - Create `local.properties` with `sdk.dir=<path to your Android SDK>` (not committed).
-- `gradle.properties` pins `org.gradle.java.home` to a local JDK 21 path; change it for your machine
-  or remove it if `JAVA_HOME` already points to JDK 21.
+- Gradle runs on an installed JDK 21 (`gradle/gradle-daemon-jvm.properties`), whatever `JAVA_HOME`
+  points to; it finds the usual install locations by itself.
 
 ```
-./gradlew :engine:test :app:testDebugUnitTest :app:assembleDebug
+./gradlew :engine:jvmTest :app:testDebugUnitTest :app:assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+### iOS (macOS only)
+
+The iOS app is in progress. The engine builds for iOS on a Mac with Xcode; on other systems Gradle
+skips the iOS targets.
+
+```
+./gradlew :engine:iosSimulatorArm64Test                # engine tests on the iOS simulator
+./gradlew :engine:assembleTripmeterEngineXCFramework   # TripmeterEngine.xcframework for Xcode
 ```
 
 ## Release (Google Play)
