@@ -39,6 +39,26 @@ skips the iOS targets.
 ./gradlew :engine:assembleTripmeterEngineXCFramework   # TripmeterEngine.xcframework for Xcode
 ```
 
+The app is the Xcode project `ios/Tripmeter.xcodeproj` (SwiftUI, iOS 17, iPhone and iPad).
+Requirements: Xcode and JDK 21. Open the project in Xcode and run the `Tripmeter` scheme; its
+"Build engine" script phase runs `./gradlew :engine:embedAndSignAppleFrameworkForXcode`, so the
+engine is rebuilt with the app. The script uses `JAVA_HOME` when set, otherwise
+`/usr/libexec/java_home -v 21`, otherwise Homebrew's `/opt/homebrew/opt/openjdk@21`. The engine has
+Apple Silicon targets only, so simulator builds are arm64.
+
+Simulator builds need no signing. For a device, give Xcode your Apple developer Team ID in a local
+file that is not committed:
+
+```
+cp ios/Local.xcconfig.template ios/Local.xcconfig   # then set DEVELOPMENT_TEAM
+```
+
+Tests from the command line:
+
+```
+xcodebuild test -project ios/Tripmeter.xcodeproj -scheme Tripmeter -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
+```
+
 ## Release (Google Play)
 
 1. Create the upload key once, outside the repo, and back it up:

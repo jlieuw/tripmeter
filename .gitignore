@@ -9,3 +9,9 @@ local.properties
 
 # Firebase config (contains an API key; kept out of the public repo)
 app/google-services.json
+
+# iOS / Xcode
+ios/Local.xcconfig
+xcuserdata/
+ios/build/
+GoogleService-Info.plist

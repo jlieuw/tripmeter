@@ -65,7 +65,7 @@ Map the Android behaviour (details in DESIGN.md) to iOS:
 | Android | iOS |
 |---|---|
 | Fused location, high accuracy, 50 ms interval, no distance filter | `CLLocationManager`, `kCLLocationAccuracyBestForNavigation`, `distanceFilter = kCLDistanceFilterNone`, `activityType = .automotiveNavigation` |
-| `SystemClock.elapsedRealtime()` fix timestamps | A monotonic clock (`ProcessInfo.systemUptime` or `clock_gettime(CLOCK_UPTIME_RAW)`), taken when the fix is processed |
+| `SystemClock.elapsedRealtime()` fix timestamps | `clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW)` (keeps counting during sleep, like elapsedRealtime), taken when the fix is processed |
 | `Location.speed` / `bearing` / accuracy | `CLLocation.speed` / `course` / `horizontalAccuracy` / `courseAccuracy` (negative = invalid → null) |
 | `GeomagneticField` declination | No public API: `CLHeading` true vs magnetic, or bundle a World Magnetic Model; the GPS course stays the heading source |
 | Background GPS foreground service, stops after 10 min standstill | Background location mode (`allowsBackgroundLocationUpdates`), same `BackgroundPolicy` and `StandstillDetector` rules |
