@@ -6,7 +6,6 @@ import android.location.Location
 import android.os.SystemClock
 import android.util.Log
 import androidx.core.content.ContextCompat
-import kotlin.math.min
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -36,69 +35,20 @@ import io.github.jlieuw.tripmeter.app.location.LocationSource
 import io.github.jlieuw.tripmeter.app.location.PermissionState
 import io.github.jlieuw.tripmeter.engine.Fix
 import io.github.jlieuw.tripmeter.engine.GeoPoint
-import io.github.jlieuw.tripmeter.engine.HeadingTracker
 import io.github.jlieuw.tripmeter.engine.LocationStatus
-import io.github.jlieuw.tripmeter.engine.OdoFix
 import io.github.jlieuw.tripmeter.engine.OdoReading
-import io.github.jlieuw.tripmeter.engine.OdometerEngine
-import io.github.jlieuw.tripmeter.engine.StandstillDetector
 import io.github.jlieuw.tripmeter.engine.Trip
-import io.github.jlieuw.tripmeter.engine.TripOps
+import io.github.jlieuw.tripmeter.engine.TripmeterCore
 import io.github.jlieuw.tripmeter.engine.TripsSnapshot
+import io.github.jlieuw.tripmeter.engine.anyRunning
 import io.github.jlieuw.tripmeter.engine.liveLocationStatus
-import io.github.jlieuw.tripmeter.engine.restore
-import io.github.jlieuw.tripmeter.engine.snapshot
+import io.github.jlieuw.tripmeter.engine.retryDelayMs
 
 typealias TripId = io.github.jlieuw.tripmeter.engine.TripId
 
 /**
- * odoA time of a trip that has been restored (or created) but not yet bound to this session's
- * odometer. Such a trip is frozen (`r.timeMs <= odoA.timeMs` for every reading), so it shows its saved
- * values until the first engine state, or until a trip operation rebases it.
- */
-internal const val PENDING_TIME_MS = Long.MAX_VALUE
-
-internal val PENDING_READING = OdoReading(0.0, PENDING_TIME_MS)
-
-/** The trips shown before the first fix: the snapshot (or fresh running trips), frozen and unbound. */
-internal fun initialTrips(snapshot: TripsSnapshot?): Map<TripId, Trip> =
-    if (snapshot == null) {
-        TripId.entries.associateWith { TripOps.initialRunning(PENDING_READING, null) }
-    } else {
-        mapOf(TripId.TRIP1 to snapshot.trip1.restore(PENDING_READING), TripId.TRIP2 to snapshot.trip2.restore(PENDING_READING))
-    }
-
-/** Binds a still-pending trip to reading [r] (restore semantics: odoA = r, saved accum/time kept). */
-internal fun bindPending(t: Trip, r: OdoReading): Trip {
-    val d = t.data ?: return t
-    return if (d.odoA.timeMs == PENDING_TIME_MS) t.copy(data = d.copy(odoA = r)) else t
-}
-
-internal fun Trip.isRunning(): Boolean {
-    val d = data ?: return false
-    return !d.stopped && !config.paused
-}
-
-/** A speed older than this (no new engine state) is shown as 0 instead of freezing on the last fix. */
-internal const val SPEED_STALE_MS = 3000L
-
-/** Speed to display at [nowMs]: the last engine state's speed, or 0 when there is none or it is stale. */
-internal fun liveSpeedMps(state: OdoFix?, nowMs: Long): Double {
-    val s = state ?: return 0.0
-    return if (nowMs - s.timeMs > SPEED_STALE_MS) 0.0 else s.speedMps
-}
-
-/** Back-off before retry [attempt] (0-based) of a failed location flow: 2 s, 4 s, ... capped at 30 s. */
-internal fun retryDelayMs(attempt: Long): Long = min(30_000L, 2_000L * (attempt.coerceIn(0L, 15L) + 1))
-
-internal fun Map<TripId, Trip>.anyRunning(): Boolean = values.any { it.isRunning() }
-
-internal fun Map<TripId, Trip>.toSnapshot(r: OdoReading): TripsSnapshot =
-    TripsSnapshot(getValue(TripId.TRIP1).snapshot(r), getValue(TripId.TRIP2).snapshot(r))
-
-/**
- * Application-scoped owner of the location flow, the odometer engine and the trip state.
- * All engine/trip mutation happens under [lock]; saves run on a single-threaded IO context.
+ * Application-scoped owner of the location flow and the trip state, wrapping a [TripmeterCore].
+ * All core calls happen under [lock]; saves run on a single-threaded IO context.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class TripmeterRepository(
@@ -108,14 +58,16 @@ class TripmeterRepository(
     private val scope: CoroutineScope,
 ) {
     private val lock = Any()
-    private val engine = OdometerEngine()
     private val locationSource = LocationSource(app)
     private val permissionState = PermissionState(app)
 
-    /** True once the first engine state of this process has bound the pending trips. */
-    private var bound = false
+    /**
+     * Odometer, trips, heading and standstill. Guarded by [lock]. The standstill count starts at
+     * process start too, for a service restarted by the system with the app off screen.
+     */
+    private val core = TripmeterCore(store.load(), SystemClock.elapsedRealtime())
 
-    private val _trips = MutableStateFlow(initialTrips(store.load()))
+    private val _trips = MutableStateFlow(core.trips)
     val trips: StateFlow<Map<TripId, Trip>> = _trips.asStateFlow()
 
     private val _lastFix = MutableStateFlow<Location?>(null)
@@ -129,8 +81,6 @@ class TripmeterRepository(
         onBufferOverflow = BufferOverflow.DROP_OLDEST,
     )
     val calibrationFixes: SharedFlow<Pair<Fix, Long>> = _calibrationFixes.asSharedFlow()
-
-    private val headingTracker = HeadingTracker()
 
     private val _heading = MutableStateFlow<Double?>(null)
 
@@ -166,12 +116,6 @@ class TripmeterRepository(
     /** Background GPS stopped (notification "Stop" or standstill) until the app is next on screen. */
     private val suspended = MutableStateFlow(false)
 
-    /**
-     * Time without movement, for stopping background GPS on a forgotten phone. Guarded by [lock].
-     * Counts from process start too, for a service restarted by the system with the app off screen.
-     */
-    private val standstill = StandstillDetector().apply { reset(SystemClock.elapsedRealtime()) }
-
     private val serviceWantedFlow: Flow<Boolean> = combine(
         settings.settings.map { it.backgroundGps },
         fineGranted,
@@ -188,18 +132,23 @@ class TripmeterRepository(
         startTicker()
     }
 
-    fun reading(): OdoReading = synchronized(lock) { engine.read(SystemClock.elapsedRealtime()) }
+    fun reading(): OdoReading = synchronized(lock) { core.reading(SystemClock.elapsedRealtime()) }
 
-    fun speedMps(): Double = synchronized(lock) { liveSpeedMps(engine.state, SystemClock.elapsedRealtime()) }
+    fun speedMps(): Double = synchronized(lock) { core.speedMps(SystemClock.elapsedRealtime()) }
 
     /** Applies [op] to the given trips at the current reading and position, then saves. */
     fun apply(ids: Set<TripId>, op: (Trip, OdoReading, GeoPoint?) -> Trip) {
-        synchronized(lock) {
-            val r = engine.read(SystemClock.elapsedRealtime())
-            val geo = _lastFix.value?.let { GeoPoint(it.latitude, it.longitude) }
-            _trips.value = _trips.value.mapValues { (id, t) -> if (id in ids) op(t, r, geo) else t }
-            requestSaveLocked(r)
-        }
+        synchronized(lock) { publishLocked(core.apply(ids, SystemClock.elapsedRealtime(), op)) }
+    }
+
+    /** Both trips toggle reversed (Trip 1 leads), then saves. */
+    fun toggleReversed() {
+        synchronized(lock) { publishLocked(core.toggleReversed(SystemClock.elapsedRealtime())) }
+    }
+
+    /** Both trips toggle paused (Trip 1 leads), then saves. */
+    fun togglePaused() {
+        synchronized(lock) { publishLocked(core.togglePaused(SystemClock.elapsedRealtime())) }
     }
 
     /** Re-reads permission and services state; starts/stops location collection accordingly. */
@@ -220,21 +169,9 @@ class TripmeterRepository(
         val bearingAccuracy = if (loc.hasBearingAccuracy()) loc.bearingAccuracyDegrees.toDouble() else null
         var courseSample: Double? = null
         synchronized(lock) {
-            if (headingTracker.onSample(now, fix.speedMps, bearing, bearingAccuracy)) {
-                courseSample = bearing
-                _heading.value = headingTracker.heading
-            }
-            val state = engine.onFix(fix, now)
-            var trips = _trips.value
-            if (state != null && !bound) {
-                bound = true
-                val r = engine.read(now)
-                trips = trips.mapValues { (_, t) -> bindPending(t, r) }
-            }
-            val geo = GeoPoint(fix.lat, fix.lon)
-            standstill.onFix(geo, fix.accuracyM, now)
-            trips = trips.mapValues { (_, t) -> TripOps.onPosition(t, geo, fix.speedMps) }
-            _trips.value = trips
+            courseSample = core.onFix(fix, bearing, bearingAccuracy, now)
+            if (courseSample != null) _heading.value = core.heading
+            _trips.value = core.trips
             _lastFix.value = loc
         }
         _calibrationFixes.tryEmit(fix to now)
@@ -250,14 +187,14 @@ class TripmeterRepository(
             combine(settings.settings, on) { s, wanted -> s to wanted }
                 .onEach { (s, _) ->
                     synchronized(lock) {
-                        engine.setCalibrationFactor(s.calibrationFactor)
-                        engine.stationaryBelowMps = if (s.stationaryFilter) STATIONARY_BELOW_MPS else null
+                        core.setCalibrationFactor(s.calibrationFactor)
+                        core.setStationaryFilter(s.stationaryFilter)
                     }
                 }
                 .map { (s, wanted) -> s.forceLocationManager to wanted }
                 .distinctUntilChanged()
                 .flatMapLatest { (force, wanted) ->
-                    if (lastForce != null && lastForce != force) synchronized(lock) { engine.resetLocation() }
+                    if (lastForce != null && lastForce != force) synchronized(lock) { core.resetLocation() }
                     lastForce = force
                     if (wanted) {
                         // Retry with back-off instead of silently ending location updates.
@@ -319,7 +256,7 @@ class TripmeterRepository(
             suspended.value = false
             BackgroundGpsService.cancelStandstillNotice(app)
         } else {
-            synchronized(lock) { standstill.reset(SystemClock.elapsedRealtime()) }
+            synchronized(lock) { core.resetStandstill(SystemClock.elapsedRealtime()) }
         }
         visible.value = v
         // In the foreground a foreground-service start is allowed: retry one that failed earlier.
@@ -333,7 +270,7 @@ class TripmeterRepository(
 
     /** Off screen with background GPS running and no movement for [STANDSTILL_STOP_MS]: stop it. */
     private fun checkStandstill() {
-        val still = synchronized(lock) { standstill.stillForMs(SystemClock.elapsedRealtime()) }
+        val still = synchronized(lock) { core.stillForMs(SystemClock.elapsedRealtime()) }
         if (!suspended.value && standstillStop(visible.value, backgroundServiceWanted == true, still)) {
             suspended.value = true
             BackgroundGpsService.showStandstillNotice(app)
@@ -371,7 +308,7 @@ class TripmeterRepository(
                 refreshPermission()
                 checkStandstill()
                 synchronized(lock) {
-                    if (_trips.value.anyRunning()) requestSaveLocked(engine.read(SystemClock.elapsedRealtime()))
+                    core.tick(SystemClock.elapsedRealtime())?.let { pendingSave.value = it }
                 }
             }
         }
@@ -388,9 +325,10 @@ class TripmeterRepository(
         )
     }
 
-    /** Must hold [lock]. Freezes the trips at [r] and hands the snapshot to the saver. */
-    private fun requestSaveLocked(r: OdoReading) {
-        pendingSave.value = _trips.value.toSnapshot(r)
+    /** Must hold [lock]. Publishes the core's trips and hands [snap] to the saver. */
+    private fun publishLocked(snap: TripsSnapshot) {
+        _trips.value = core.trips
+        pendingSave.value = snap
     }
 
     /** Writes the latest requested snapshot (conflated, in order) on a single-threaded IO context. */
@@ -411,8 +349,5 @@ class TripmeterRepository(
 
     private companion object {
         const val TAG = "TripmeterRepository"
-
-        /** Doppler speed below which the car counts as standing still (1 m/s = 3.6 km/h). */
-        const val STATIONARY_BELOW_MPS = 1.0
     }
 }

@@ -49,7 +49,6 @@ import io.github.jlieuw.tripmeter.app.ui.components.HLine
 import io.github.jlieuw.tripmeter.app.ui.theme.AccentColor
 import io.github.jlieuw.tripmeter.app.ui.theme.LabelColor
 import io.github.jlieuw.tripmeter.engine.HoldRepeat
-import io.github.jlieuw.tripmeter.engine.TripOps
 
 /** Reverse · − · Pauze · +, acting on both trips. */
 @Composable
@@ -67,15 +66,13 @@ fun TripToolbar(
         Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             ToolbarButton(stringResource(R.string.reverse), reversed, onClick = {
                 // Both trips take the same value: if they differ, Trip 1 leads.
-                val target = !(trips.getValue(TripId.TRIP1).config.reversed)
                 Analytics.event(AnalyticsEvent.TRIP_ACTION, "action" to "reverse", "source" to "toolbar_tap")
-                repo.apply(setOf(TripId.TRIP1, TripId.TRIP2)) { t, r, geo -> TripOps.setReversed(t, r, target, geo) }
+                repo.toggleReversed()
             })
             HoldButton("−", settings, InputAction.MINUS_10, InputAction.MINUS_100, repo)
             ToolbarButton(stringResource(R.string.pause), paused, onClick = {
-                val target = !(trips.getValue(TripId.TRIP1).config.paused)
                 Analytics.event(AnalyticsEvent.TRIP_ACTION, "action" to "pause_trips", "source" to "toolbar_tap")
-                repo.apply(setOf(TripId.TRIP1, TripId.TRIP2)) { t, r, geo -> TripOps.setPaused(t, r, target, geo) }
+                repo.togglePaused()
             })
             HoldButton("+", settings, InputAction.PLUS_10, InputAction.PLUS_100, repo)
         }

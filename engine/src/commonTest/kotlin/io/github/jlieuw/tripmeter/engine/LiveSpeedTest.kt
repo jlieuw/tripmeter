@@ -1,8 +1,7 @@
-package io.github.jlieuw.tripmeter.app
+package io.github.jlieuw.tripmeter.engine
 
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Test
-import io.github.jlieuw.tripmeter.engine.OdoFix
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class LiveSpeedTest {
     private val state = OdoFix(distanceM = 100.0, speedMps = 20.0, timeMs = 10_000)
