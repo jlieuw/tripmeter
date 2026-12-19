@@ -56,6 +56,10 @@ private struct PressHighlightStyle: ButtonStyle {
 /// a task that ticks every `HoldRepeat.TICK_MS` from tick 0 and applies [hold] when it fires; it is
 /// cancelled on release, when the finger leaves the button, and when the scene stops being active.
 /// A tap therefore never also fires the hold step.
+///
+/// The tap decision is made in `onEnded` from press state that only `onEnded` and the start of the
+/// next press clear. The `@GestureState` reset (which SwiftUI may apply before or after `onEnded`)
+/// only stops the repeat and marks the press interrupted, so the tap never depends on that order.
 private struct HoldButton: View {
     let label: String
     let tap: InputAction
@@ -66,49 +70,60 @@ private struct HoldButton: View {
     /// Resets to false by itself when the gesture ends or is cancelled by the system.
     @GestureState private var touching = false
     @State private var size: CGSize = .zero
-    /// The current press: waits for the timeout, then repeats. nil when not pressed.
-    @State private var pressTask: Task<Void, Never>?
+    /// A press is in progress (set on touch-down inside; cleared by onEnded or the next press).
+    @State private var pressed = false
+    /// Waits for the timeout, then repeats the hold step. nil when not running.
+    @State private var repeatTask: Task<Void, Never>?
     /// The press turned into a hold: release does not also tap.
     @State private var holding = false
-    /// The finger left the button (or the press was interrupted): release does nothing.
+    /// The finger left the button, or the scene went inactive: release does nothing.
     @State private var cancelled = false
+    /// The gesture state was reset; if onEnded never follows (system cancel), the next touch starts
+    /// a fresh press.
+    @State private var interrupted = false
 
     var body: some View {
         Text(verbatim: label)
             .font(.system(size: 24))
             .foregroundStyle(Theme.label)
             .frame(maxWidth: .infinity, minHeight: 48)
-            .background(pressTask != nil ? Theme.separator : Color.clear)
+            .background(touching && pressed && !cancelled ? Theme.separator : Color.clear)
             .contentShape(Rectangle())
             .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .updating($touching) { _, state, _ in state = true }
                     .onChanged { v in
-                        if !inside(v.location) {
-                            cancel()
-                        } else if pressTask == nil && !cancelled {
-                            begin()
+                        if !pressed || interrupted {
+                            // First event of a new gesture.
+                            if inside(v.location) { begin() }
+                        } else if !inside(v.location) {
+                            cancelPress()
                         }
                     }
                     .onEnded { v in
-                        let tapped = pressTask != nil && !holding && !cancelled && inside(v.location)
-                        cancel()
+                        // Decide first, from state the gesture-state reset never clears.
+                        let tapped = pressed && !holding && !cancelled && inside(v.location)
+                        stopRepeat()
+                        pressed = false
+                        holding = false
                         cancelled = false
+                        interrupted = false
                         if tapped { model.execute([tap]) }
                     }
             )
             .onChange(of: touching) { _, now in
-                // Gesture cancelled without onEnded (e.g. a system interruption).
-                if !now {
-                    cancel()
-                    cancelled = false
+                // Gesture ended or was cancelled by the system: stop repeating. The tap decision is
+                // left to onEnded (if it has not already run).
+                if !now && pressed {
+                    stopRepeat()
+                    interrupted = true
                 }
             }
             .onChange(of: scenePhase) { _, phase in
-                if phase != .active { cancel() }
+                if phase != .active { cancelPress() }
             }
-            .onDisappear { cancel() }
+            .onDisappear { cancelPress() }
             .accessibilityElement()
             .accessibilityLabel(Text(verbatim: label))
             .accessibilityAddTraits(.isButton)
@@ -120,10 +135,14 @@ private struct HoldButton: View {
     }
 
     private func begin() {
+        stopRepeat()
+        pressed = true
         holding = false
+        cancelled = false
+        interrupted = false
         let hold = hold
         let model = model
-        pressTask = Task { @MainActor in
+        repeatTask = Task { @MainActor in
             do {
                 try await Task.sleep(for: longPressTimeout)
                 holding = true
@@ -139,11 +158,14 @@ private struct HoldButton: View {
         }
     }
 
-    /// Stops any press in progress; a later release then does nothing.
-    private func cancel() {
-        if pressTask != nil { cancelled = true }
-        pressTask?.cancel()
-        pressTask = nil
-        holding = false
+    private func stopRepeat() {
+        repeatTask?.cancel()
+        repeatTask = nil
+    }
+
+    /// Stops the press in progress; its release then does nothing.
+    private func cancelPress() {
+        stopRepeat()
+        if pressed { cancelled = true }
     }
 }

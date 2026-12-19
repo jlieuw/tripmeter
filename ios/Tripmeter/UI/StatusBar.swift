@@ -31,6 +31,8 @@ struct StatusMessage {
         case .unavailable:
             return StatusMessage(text: "status_unavailable", button: nil, action: nil)
         default:
+            // Unreachable: only needed because the Kotlin enum is bridged as a class, so the
+            // switch cannot be exhaustive.
             return nil
         }
     }
