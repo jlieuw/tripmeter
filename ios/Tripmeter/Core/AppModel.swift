@@ -27,6 +27,8 @@ final class AppModel {
     @ObservationIgnored private let saveQueue = DispatchQueue(label: "io.github.jlieuw.tripmeter.save", qos: .utility)
     @ObservationIgnored private var frameTimer: Timer?
     @ObservationIgnored private var tickTimer: Timer?
+    /// Whether the scene is active (visible); location only runs then.
+    @ObservationIgnored private var isActive = false
 
     /// CoreLocation may first deliver a cached fix from before the app was away; older ones are dropped.
     private static let maxFixAgeS: TimeInterval = 10
@@ -55,8 +57,9 @@ final class AppModel {
 
     /// Starts or stops location and the timers; follows the scene phase (active = visible).
     func setActive(_ active: Bool) {
+        isActive = active
         if active {
-            refreshPermission()
+            permission = location.permission
             location.start()
             startTimers()
             refreshNow()
@@ -102,8 +105,15 @@ final class AppModel {
         trips = core.trips
     }
 
+    /// Called when authorisation or Location Services changes. Once the user has granted access
+    /// (for example from the in-app prompt) while the app is visible, (re)starts location updates
+    /// without waiting for a scene-phase change.
     private func refreshPermission() {
-        permission = location.permission
+        let p = location.permission
+        permission = p
+        if isActive && p != .notAsked && p != .denied {
+            location.start()
+        }
     }
 
     private func refreshNow() {
@@ -117,12 +127,17 @@ final class AppModel {
 
     private func startTimers() {
         guard frameTimer == nil else { return }
-        frameTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
+        // Common modes: the display and the 1 s saves keep running while a gesture is tracking.
+        let frame = Timer(timeInterval: 0.1, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.refreshNow() }
         }
-        tickTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
+        let tick = Timer(timeInterval: 1.0, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.tick() }
         }
+        RunLoop.main.add(frame, forMode: .common)
+        RunLoop.main.add(tick, forMode: .common)
+        frameTimer = frame
+        tickTimer = tick
     }
 
     private func stopTimers() {
