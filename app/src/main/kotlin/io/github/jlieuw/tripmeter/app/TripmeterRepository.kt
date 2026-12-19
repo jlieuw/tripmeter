@@ -49,7 +49,7 @@ import io.github.jlieuw.tripmeter.engine.liveLocationStatus
 import io.github.jlieuw.tripmeter.engine.restore
 import io.github.jlieuw.tripmeter.engine.snapshot
 
-enum class TripId { TRIP1, TRIP2 }
+typealias TripId = io.github.jlieuw.tripmeter.engine.TripId
 
 /**
  * odoA time of a trip that has been restored (or created) but not yet bound to this session's

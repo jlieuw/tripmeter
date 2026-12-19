@@ -13,7 +13,7 @@ enum class CompassOverlay { ROSE, RAY_A, RAY_B }
 /** App theme: AUTO follows the system dark-mode setting. */
 enum class ThemeMode { AUTO, LIGHT, DARK }
 
-enum class InputAction { RESET_TRIP1, RESET_TRIP2, PLUS_10, PLUS_100, MINUS_10, MINUS_100, PAUSE_TRIPS }
+typealias InputAction = io.github.jlieuw.tripmeter.engine.InputAction
 
 data class Settings(
     val distanceUnit: DistanceUnit = DistanceUnit.KM,
