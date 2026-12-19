@@ -145,12 +145,16 @@ private struct HoldButton: View {
         repeatTask = Task { @MainActor in
             do {
                 try await Task.sleep(for: longPressTimeout)
+                // The sleep only throws if cancelled before its timer fired: re-check, so a release
+                // that raced the wake-up never starts a hold step.
+                guard !Task.isCancelled else { return }
                 holding = true
                 var i: Int32 = 0
                 while true {
                     if HoldRepeat.shared.firesOnTick(i: i) { model.execute([hold]) }
                     i += 1
                     try await Task.sleep(for: .milliseconds(HoldRepeat.shared.TICK_MS))
+                    guard !Task.isCancelled else { return }
                 }
             } catch {
                 // Cancelled: released, left the button, or the scene went inactive.
@@ -166,6 +170,10 @@ private struct HoldButton: View {
     /// Stops the press in progress; its release then does nothing.
     private func cancelPress() {
         stopRepeat()
-        if pressed { cancelled = true }
+        if pressed {
+            cancelled = true
+            // Without a gesture reset (e.g. onDisappear) the next touch must still start a fresh press.
+            interrupted = true
+        }
     }
 }
