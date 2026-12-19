@@ -97,3 +97,28 @@ items 13–20 were added after the final branch review; items 21–31 cover chan
 | 72 | Side menu › Thema shows Auto / Licht / Donker; a fresh install (and an update) starts on Auto. Auto follows the phone's dark mode (switch it in quick settings: the app changes with it); Licht and Donker stay put whatever the phone uses, also after a restart. | [x] | Pass (sixth run) |
 | 73 | Licht: every page is readable with dark text on a light background: all three modes (Kompas dial included), Trips, Instellingen, Constructie (list, dialogs; the marks on the map look as in Donker), Kalibreren door rijden (GPS chip), the clock and time sheets, and the GPS message bar. Status and navigation bar icons are dark. | [x] | Pass (sixth run) |
 | 74 | No flash at launch: Donker with the phone in light mode, and Auto with the phone in dark mode, both open on black (Android 12+: the splash screen too); Licht with the phone in dark mode opens on white. | [x] | Pass (sixth run) |
+
+## iOS (milestone 1: Average speed)
+
+Build the app from `ios/Tripmeter.xcodeproj` onto an iPhone and an iPad, walk every item and fill in the Result column.
+Items are numbered I1, I2, ... to keep them apart from the Android items.
+
+| Device | iOS version | Build (commit) | Date | Tester |
+|---|---|---|---|---|
+| | | | | |
+
+| # | Check | Done | Result |
+|---|---|---|---|
+| I1 | The app installs and asks for location ("Toestaan" in the app, then the system prompt). | [ ] | |
+| I2 | After tapping "Toestaan" and allowing location in the system prompt, the trips start counting without leaving the app. | [ ] | |
+| I3 | Driving: Trip 1, Trip 2, speed and average speed move. | [ ] | |
+| I4 | A known 1.00 km stretch reads 1.00 ± 0.02 km. | [ ] | |
+| I5 | Toolbar Reverse / Pauze / − / +: reverse counts down, pause freezes; holding − or + repeats and accelerates; a tap never also fires a hold step; sliding the finger off the button, or leaving the app, stops the repeating. | [ ] | |
+| I6 | A quick −/+ tap changes the trip by exactly 0.01. | [ ] | |
+| I7 | Tap on the screen resets Trip 1; long-press resets Trip 2 with a short buzz. | [ ] | |
+| I8 | Swipe the app away mid-trip and reopen: the trips continue from their saved values, with reversed/paused preserved. | [ ] | |
+| I9 | Lock the phone for 2 min mid-trip: elapsed time and average speed account for the locked time. Distance during the lock is not counted (no background GPS yet). | [ ] | |
+| I10 | After resuming the app away from where it was left, the trips include the straight-line distance between the two spots. This matches Android without background GPS. | [ ] | |
+| I11 | Deny location, reduce precision (Precise Location off) or turn Location Services off in Settings: the status bar shows the right message on return and its button leads to the relevant setting. | [ ] | |
+| I12 | The screen stays on while the app is in front. | [ ] | |
+| I13 | iPad: portrait and landscape layouts show all values without clipping. | [ ] | |

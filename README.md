@@ -9,6 +9,7 @@ rally clock, liaison time controls and calibration, built for glanceable use in 
 |---|---|
 | `engine/` | Kotlin Multiplatform module (`io.github.jlieuw.tripmeter.engine`): distance engine, trips, formatting, rally clock, liaison and calibration maths. No platform dependencies (`commonMain`); used by Android through its JVM target and by iOS as the `TripmeterEngine` framework. Fast unit tests (`commonTest`, plus JVM-only golden and parity tests in `jvmTest`). |
 | `app/` | Android app (`io.github.jlieuw.tripmeter.app`, applicationId `io.github.jlieuw.tripmeter`): Jetpack Compose UI, GPS, settings, trip persistence, background GPS service. |
+| `ios/` | iOS app (`Tripmeter.xcodeproj`, bundle id `io.github.jlieuw.tripmeter`): SwiftUI UI, CoreLocation, trip storage, on top of the engine. Milestone 1 shows the Average speed screen. |
 | `docs/DESIGN.md` | How the app behaves (screens, distance measurement, controls, Constructie page). |
 | `docs/ACCEPTANCE.md` | On-device test checklist. |
 | `docs/KNOWN-ISSUES.md` | Known minor issues deferred to later iterations. |
@@ -44,7 +45,8 @@ Requirements: Xcode and JDK 21. Open the project in Xcode and run the `Tripmeter
 "Build engine" script phase runs `./gradlew :engine:embedAndSignAppleFrameworkForXcode`, so the
 engine is rebuilt with the app. The script uses `JAVA_HOME` when set, otherwise
 `/usr/libexec/java_home -v 21`, otherwise Homebrew's `/opt/homebrew/opt/openjdk@21`. The engine has
-Apple Silicon targets only, so simulator builds are arm64.
+Apple Silicon targets only (no `iosX64` target), so simulator builds are arm64 only and need an Apple
+silicon Mac.
 
 Simulator builds need no signing. For a device, give Xcode your Apple developer Team ID in a local
 file that is not committed:

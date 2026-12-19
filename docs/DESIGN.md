@@ -8,6 +8,8 @@ dark theme by default (side menu › Thema: Auto follows the phone's dark mode, 
 large tabular numbers readable at a glance. No panel boxes: values are separated by thin
 lines only.
 
+The iOS app follows this spec; milestone 1 covers the Average speed screen only.
+
 ## Screens (modes)
 
 - **Average speed** (default): Trip 1 and Trip 2 (stacked when tall, side by side when wide) above

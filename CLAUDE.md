@@ -21,7 +21,7 @@ logo used with SARK's permission). An iOS version is being built.
   trips, formatting, rally clock, liaison and schedule, calibration, compass, construction). Targets:
   JVM (used by Android) and iOS (`TripmeterEngine` framework).
 - `app/`: Android (Jetpack Compose). `TripmeterRepository` wires GPS, trips and persistence.
-- `ios/`: the iOS app (to be created): SwiftUI on top of `TripmeterEngine`.
+- `ios/`: the iOS app: SwiftUI on top of `TripmeterEngine` (`Tripmeter.xcodeproj`, `Tripmeter/Core`, `Tripmeter/UI`).
 
 ## Build and test
 
@@ -56,9 +56,12 @@ logo used with SARK's permission). An iOS version is being built.
 
 ## iOS port
 
-Decided: same repo, shared engine, native SwiftUI UI (not Compose Multiplatform). Start by running the
-engine tests on the iOS simulator (the iOS targets were set up on Windows and have never been
-compiled), then create the Xcode project in `ios/` that embeds `TripmeterEngine.xcframework`.
+Decided: same repo, shared engine, native SwiftUI UI (not Compose Multiplatform). The Xcode project
+`ios/Tripmeter.xcodeproj` builds the engine through Gradle's `embedAndSignAppleFrameworkForXcode` in a
+Run Script phase. Milestone 1 (the Average speed screen with live GPS) is done. The next milestones
+follow the non-goals list in `docs/superpowers/specs/2026-12-19-ios-first-milestone-design.md`
+(background GPS, rally clock, Liaison, Kompas, Constructie, side menu, Settings, Trips page,
+calibration, theme, analytics, volume-key actions, App Store release).
 
 Map the Android behaviour (details in DESIGN.md) to iOS:
 
@@ -75,6 +78,6 @@ Map the Android behaviour (details in DESIGN.md) to iOS:
 | Firebase Analytics (only when config present) | Same events from `AnalyticsEvent`; ask the owner whether iOS gets analytics |
 | Camera/gallery/file image for Constructie | `PhotosPicker`, camera, `fileImporter` |
 
-Open questions for the owner (ask, don't assume): minimum iOS version, bundle id and Apple developer
-account, whether SARK's permission covers the App Store, iPad support, analytics on iOS, and which
-features go into the first iOS release.
+Open questions for the owner (ask, don't assume): whether SARK's permission covers the App Store,
+analytics on iOS, and which features go into the first iOS release. Already decided: minimum iOS 17,
+bundle id `io.github.jlieuw.tripmeter`, paid Apple developer account, iPhone and iPad.
