@@ -13,6 +13,8 @@ rally clock, liaison time controls and calibration, built for glanceable use in 
 | `docs/ACCEPTANCE.md` | On-device test checklist. |
 | `docs/KNOWN-ISSUES.md` | Known minor issues deferred to later iterations. |
 | `docs/SARK-RULES.md` | The SARK rules and rulings the features are built on, summarised. |
+| `docs/screenshots/` | Screenshots of the Android app. |
+| `CLAUDE.md` | Working notes for coding agents: rules, conventions and the iOS port plan. |
 
 ## Build
 
