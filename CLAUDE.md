@@ -11,7 +11,7 @@ logo used with SARK's permission). An iOS version is being built.
 - `docs/DESIGN.md`: how the app behaves. This is the spec for every platform.
 - `docs/SARK-RULES.md`: the rally rules behind the features. Features must follow these, not generic
   rally assumptions.
-- `docs/ACCEPTANCE.md`: on-device checklist (Android; reuse it for iOS). `docs/KNOWN-ISSUES.md`.
+- `docs/ACCEPTANCE.md`: on-device checklist (Android and iOS sections). `docs/KNOWN-ISSUES.md`.
 - `docs/screenshots/`: the Android UI (Liaison, Kompas with ray diagram A, Kompas with rose).
 - The UI is Dutch; texts are in `app/src/main/res/values/strings.xml` (reuse them on iOS).
 

@@ -109,16 +109,15 @@ Items are numbered I1, I2, ... to keep them apart from the Android items.
 
 | # | Check | Done | Result |
 |---|---|---|---|
-| I1 | The app installs and asks for location ("Toestaan" in the app, then the system prompt). | [ ] | |
+| I1 | The app installs and asks for location: either the system prompt appears at launch (location updates start before permission is decided) or after tapping "Toestaan" in the app. Both orders pass; note which happened. | [ ] | |
 | I2 | After tapping "Toestaan" and allowing location in the system prompt, the trips start counting without leaving the app. | [ ] | |
 | I3 | Driving: Trip 1, Trip 2, speed and average speed move. | [ ] | |
 | I4 | A known 1.00 km stretch reads 1.00 ± 0.02 km. | [ ] | |
 | I5 | Toolbar Reverse / Pauze / − / +: reverse counts down, pause freezes; holding − or + repeats and accelerates; a tap never also fires a hold step; sliding the finger off the button, or leaving the app, stops the repeating. | [ ] | |
 | I6 | A quick −/+ tap changes the trip by exactly 0.01. | [ ] | |
-| I7 | Tap on the screen resets Trip 1; long-press resets Trip 2 with a short buzz. | [ ] | |
+| I7 | Tap on the screen resets Trip 1; long-press resets Trip 2 with a short buzz. Trip 1 stays unchanged after a long press. | [ ] | |
 | I8 | Swipe the app away mid-trip and reopen: the trips continue from their saved values, with reversed/paused preserved. | [ ] | |
-| I9 | Lock the phone for 2 min mid-trip: elapsed time and average speed account for the locked time. Distance during the lock is not counted (no background GPS yet). | [ ] | |
-| I10 | After resuming the app away from where it was left, the trips include the straight-line distance between the two spots. This matches Android without background GPS. | [ ] | |
-| I11 | Deny location, reduce precision (Precise Location off) or turn Location Services off in Settings: the status bar shows the right message on return and its button leads to the relevant setting. | [ ] | |
-| I12 | The screen stays on while the app is in front. | [ ] | |
-| I13 | iPad: portrait and landscape layouts show all values without clipping. | [ ] | |
+| I9 | Lock the phone for 2 min mid-trip: elapsed time and average speed include the locked time; on unlock the trips add the straight-line distance between where it was locked and where it was unlocked (no background GPS yet). | [ ] | |
+| I10 | Deny location, reduce precision (Precise Location off) or turn Location Services off in Settings: the status bar shows the right message on return and its button leads to the relevant setting. | [ ] | |
+| I11 | The screen stays on while the app is in front. | [ ] | |
+| I12 | iPad: portrait and landscape layouts show all values without clipping. | [ ] | |
