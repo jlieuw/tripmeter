@@ -18,6 +18,6 @@ class JavaRandom(seed: Long) {
         const val MULTIPLIER = 0x5DEECE66DL
         const val ADDEND = 0xBL
         const val MASK = (1L shl 48) - 1
-        const val DOUBLE_UNIT = 1.0 / (1L shl 53)
+        val DOUBLE_UNIT = 1.0 / (1L shl 53)
     }
 }
