@@ -75,9 +75,10 @@ Map the Android behaviour (details in DESIGN.md) to iOS:
 | Keep screen on while visible | `UIApplication.shared.isIdleTimerDisabled` |
 | DataStore settings, `trips.json` (atomic write, fsync) | `UserDefaults` or files with the same JSON (`TripSnapshot`, `LiaisonState` are `@Serializable`) |
 | Volume-key actions | No public API to capture the volume buttons; ask the owner before adding a workaround |
-| Firebase Analytics (only when config present) | Same events from `AnalyticsEvent`; ask the owner whether iOS gets analytics |
+| Firebase Analytics (only when config present) | Firebase Analytics on iOS too, same events from `AnalyticsEvent`, only when `GoogleService-Info.plist` is present (not committed) |
 | Camera/gallery/file image for Constructie | `PhotosPicker`, camera, `fileImporter` |
 
-Open questions for the owner (ask, don't assume): whether SARK's permission covers the App Store,
-analytics on iOS, and which features go into the first iOS release. Already decided: minimum iOS 17,
-bundle id `io.github.jlieuw.tripmeter`, paid Apple developer account, iPhone and iPad.
+Decided: minimum iOS 17, bundle id `io.github.jlieuw.tripmeter`, paid Apple developer account,
+iPhone and iPad. The app is built for SARK directly, so the App Store is covered. iOS gets the same
+analytics as Android. The first App Store release has the complete Android feature set (all
+milestones above); earlier milestones only go to test devices.
